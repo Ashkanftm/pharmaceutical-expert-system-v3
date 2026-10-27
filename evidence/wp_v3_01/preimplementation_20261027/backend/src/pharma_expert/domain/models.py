@@ -1,0 +1,172 @@
+"""Validated domain records for evidence-linked assessments."""
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from urllib.parse import urlparse
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _require_text(value: str, field_name: str) -> None:
+    if not value or not value.strip():
+        raise ValueError(f"{field_name} must not be blank")
+
+
+def _require_aware(value: datetime, field_name: str) -> None:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{field_name} must include a timezone")
+
+
+def _require_unique(values: tuple[str, ...], field_name: str) -> None:
+    if len(values) != len(set(values)):
+        raise ValueError(f"{field_name} must not contain duplicates")
+
+
+class EvidenceKind(str, Enum):
+    DOCUMENT = "document"
+    DATASET = "dataset"
+    OBSERVATION = "observation"
+
+
+class ClaimStatus(str, Enum):
+    DRAFT = "draft"
+    UNDER_REVIEW = "under_review"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+
+
+class AssessmentStatus(str, Enum):
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    INCONCLUSIVE = "inconclusive"
+
+
+class AssessmentOutcome(str, Enum):
+    SUPPORTED = "supported"
+    NOT_SUPPORTED = "not_supported"
+    MIXED = "mixed"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
+class UncertaintyLevel(str, Enum):
+    LOW = "low"
+    MODERATE = "moderate"
+    HIGH = "high"
+    NOT_ESTIMATED = "not_estimated"
+
+
+class TaskStatus(str, Enum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True, slots=True)
+class Provenance:
+    source_title: str
+    source_uri: str
+    retrieved_at: datetime
+    locator: str | None = None
+
+    def __post_init__(self) -> None:
+        _require_text(self.source_title, "source_title")
+        _require_text(self.source_uri, "source_uri")
+        _require_aware(self.retrieved_at, "retrieved_at")
+        parsed = urlparse(self.source_uri)
+        if parsed.scheme not in {"https", "http", "urn"}:
+            raise ValueError("source_uri must use http, https, or urn")
+        if parsed.scheme in {"https", "http"} and not parsed.netloc:
+            raise ValueError("http source_uri must include a host")
+        if parsed.scheme == "urn" and not parsed.path:
+            raise ValueError("urn source_uri must include a namespace-specific string")
+        if self.locator is not None:
+            _require_text(self.locator, "locator")
+
+
+@dataclass(frozen=True, slots=True)
+class Evidence:
+    id: str
+    kind: EvidenceKind
+    summary: str
+    provenance: Provenance
+    recorded_at: datetime = field(default_factory=utc_now)
+
+    def __post_init__(self) -> None:
+        _require_text(self.id, "evidence id")
+        _require_text(self.summary, "evidence summary")
+        _require_aware(self.recorded_at, "recorded_at")
+
+
+@dataclass(frozen=True, slots=True)
+class Claim:
+    id: str
+    statement: str
+    evidence_ids: tuple[str, ...] = ()
+    status: ClaimStatus = ClaimStatus.DRAFT
+
+    def __post_init__(self) -> None:
+        _require_text(self.id, "claim id")
+        _require_text(self.statement, "claim statement")
+        _require_unique(self.evidence_ids, "evidence_ids")
+        for evidence_id in self.evidence_ids:
+            _require_text(evidence_id, "evidence id")
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceConflict:
+    evidence_ids: tuple[str, str]
+    description: str
+
+    def __post_init__(self) -> None:
+        if len(set(self.evidence_ids)) != 2:
+            raise ValueError("a conflict must reference two different evidence records")
+        for evidence_id in self.evidence_ids:
+            _require_text(evidence_id, "conflict evidence id")
+        _require_text(self.description, "conflict description")
+
+
+@dataclass(frozen=True, slots=True)
+class Assessment:
+    id: str
+    claim_id: str
+    status: AssessmentStatus = AssessmentStatus.PENDING
+    outcome: AssessmentOutcome | None = None
+    uncertainty: UncertaintyLevel | None = None
+    rationale: str | None = None
+    assessed_evidence_ids: tuple[str, ...] = ()
+    conflicts: tuple[EvidenceConflict, ...] = ()
+    updated_at: datetime = field(default_factory=utc_now)
+
+    def __post_init__(self) -> None:
+        _require_text(self.id, "assessment id")
+        _require_text(self.claim_id, "claim id")
+        _require_aware(self.updated_at, "updated_at")
+        _require_unique(self.assessed_evidence_ids, "assessed_evidence_ids")
+        if self.status in {AssessmentStatus.COMPLETED, AssessmentStatus.INCONCLUSIVE}:
+            if self.outcome is None or self.uncertainty is None or self.rationale is None:
+                raise ValueError("a final assessment requires outcome, uncertainty, and rationale")
+            _require_text(self.rationale, "assessment rationale")
+        elif any((self.outcome, self.uncertainty, self.rationale, self.assessed_evidence_ids, self.conflicts)):
+            raise ValueError("assessment findings may only be set on a final assessment")
+        referenced = set(self.assessed_evidence_ids)
+        for conflict in self.conflicts:
+            if not set(conflict.evidence_ids).issubset(referenced):
+                raise ValueError("conflicts must reference assessed evidence")
+
+
+@dataclass(frozen=True, slots=True)
+class TaskState:
+    id: str
+    status: TaskStatus = TaskStatus.QUEUED
+    detail: str | None = None
+    updated_at: datetime = field(default_factory=utc_now)
+
+    def __post_init__(self) -> None:
+        _require_text(self.id, "task id")
+        _require_aware(self.updated_at, "updated_at")

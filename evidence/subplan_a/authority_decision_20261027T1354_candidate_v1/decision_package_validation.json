@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-10-27",
+  "prior_manifest_rows": 34,
+  "prior_manifest_mismatches": [
+    "CHECKPOINT.md",
+    "clause_discrepancy_report_candidate_v1.csv",
+    "clause_matrix_candidate_corrected_v1.csv",
+    "clause_source_extract.json",
+    "extract_clause_rows.py",
+    "L03-S10-C05_diff.json"
+  ],
+  "identity_rows": 19,
+  "decision_rows": 9,
+  "clause_rows": 4,
+  "d02_rows": 30,
+  "d04_rows": 36,
+  "readiness_rows": 13,
+  "validation_failures": []
+}

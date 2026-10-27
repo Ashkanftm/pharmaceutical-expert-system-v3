@@ -1,0 +1,33 @@
+# V.3 readiness and Subplan A evidence status — 2026-10-27
+
+This is a repository evidence summary. It does not issue a source-authority decision, an execution authorization, or a formal S0-G0/G0 gate decision. The detailed exact-source and lineage findings are in `evidence/subplan_a/source_authority_and_gate_assessment.md`, the bounded execution record `evidence/subplan_a/subplan_a_execution_20261027.md`, and `evidence/subplan_a/authority_decision_20261027T1354_candidate_v1/`.
+
+## Subplan A status
+
+**HOLD / NOT PASSED for source-coverage and gate exit.** Structural inventory validation passes, but content and authority closure do not.
+
+## Source hierarchy and bounded owner decisions
+
+The only attributable current owner hierarchy established by recovered evidence is scoped to V.2 documentation: the 2026-10-27 owner successor selects archive SHA-256 `584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72` for active V.2 documentation and supersedes archive 090 only for that archive selection. It expressly leaves S0-G0/G0 statuses unchanged, makes no gate decision, and does not establish member-level approval or V.3 applicability. The exact owner record is byte-identified in `evidence/subplan_a/authority_decision_20261027T1354_candidate_v1/source_identity_hash_index_candidate_v1.csv` (successor SHA-256 `e47343e1a239ae34181394e1c9a2191d42a31211b68c0133965d1d3891f0be4a`).
+
+V.3 `DEC-002` currently defines V.2 documents as historical inputs unless a V.3 working requirement adopts them. Its D03 extraction decision names the D03 v1.0 member SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b` as a traceable working reference and explicitly leaves source approval history unchanged. This does not supply the competent source/member hierarchy, D02/D04 revision substitutions, or Catalog occurrence rule needed to close Subplan A. Decision-ready alternatives and required closure evidence remain in the SA-D02–SA-D09 register; it is unsigned candidate evidence, not approval.
+
+| Item | Evidence-backed status | Closure evidence required |
+|---|---|---|
+| Catalog clauses | 174 unique IDs; 170 exact unique text matches; four unresolved exact-text mismatches. Two are blank-paragraph separator differences; two contain later-section/version-note span contamination. The V.3 decision treats D03 v1.0 as a working reference only; canonical source/member authority and occurrence policy remain unresolved. | Competent source/member authority decision and disposition of L01-S01-C04, L01-S01-C05, L02-S10-C04, L03-S10-C05; review the complete mapping. |
+| Document 02 topics | 25 topic IDs AT-001–AT-025 inventoried from available rev15.7. Requested rev15.8 bytes are absent. Five open items remain OPEN. | Supply/hash/approve rev15.8 or record an authorized substitution; disposition open topics and all five open items with evidence. |
+| Document 04 architecture | A-01–A-17, nine contracts, and ten invariants inventoried from available v1.1. Requested v1.2 bytes are absent. Component-specific invariant allocation and implementation/acceptance are UNVERIFIED. | Supply/hash/approve v1.2 or record an authorized substitution; complete source-grounded traceability and downstream evidence. |
+| GAP-07 | OPEN. No dataset was used for this source reconciliation. | Before real dataset use: exact identity/hash, provenance, rights, permitted purpose, classification/access, retention, representativeness, and competent disposition. |
+| PA-00C | NOT AUTHORIZED to start in recovered closure evidence. | Resolve source/gate prerequisites and obtain attributable, explicit entry authority. |
+| PA-00D | BLOCKED; phase risks/dependencies remain open and proposed work packages are not authorized in recovered records. | Bind applicable Roadmap clause and obtain competent phase decision and accepted controls. |
+| PA-01 | UNVERIFIED; named two-subplan execution plan v2.1 bytes and acceptance/entry record are absent. | Supply exact plan and approval or record competent substitution, criteria, and authority. |
+| WP-00 | PARTIALLY VERIFIED. Workspace scaffold and prior inventory/snapshot exist, but Git has no commit/HEAD and no immutable accepted candidate revision. | After gate prerequisites, bind an authorized immutable candidate and reproducible environment/dependency/test baseline. |
+| S0-G0 | Historical bounded PASS/EXIT evidence exists, but applicability to the present source baseline/task is UNVERIFIED; later assessment and successor records do not constitute reaffirmation. | Competent applicability decision or criterion-level reassessment on the exact current scope and sources. |
+| G0 | HOLD / BLOCKED by conflicting historical dispositions and unresolved source authority; no current criterion-level pass. | Resolve source hierarchy and S0-G0 applicability first, then make a separate reproducible, attributable G0 decision. |
+| D07/D08 | v1.1 members are byte-identified in active V.2 archive 584; global absence is disproved. V.3 normative applicability/member approval scope is UNVERIFIED. | Competent V.3 applicability decision tied to exact member hashes and exclusions. |
+
+## Planning distinction
+
+The V.3 working baseline describes a bounded local, non-clinical engineering direction. It may guide planning but does not close V.2 source authority, PA entry controls, WP-00 baseline acceptance, S0-G0, or G0. A V.3 package definition or software check is not an execution authorization or formal gate PASS. Keep unresolved items UNVERIFIED, OPEN, BLOCKED, or HOLD as shown above.
+
+The available source and status evidence is summarized in the Subplan A authority assessment and decision package. Do not treat successful structural validation as closure of the four clause discrepancies, five D02 open items, missing requested source revisions/plan, or governance decisions.

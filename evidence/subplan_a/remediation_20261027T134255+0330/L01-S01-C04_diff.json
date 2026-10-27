@@ -1,0 +1,276 @@
+{
+  "clause_id": "L01-S01-C04",
+  "matrix": "L01-S01-C04 — Definition of Project Success\r\nProject success shall be assessed as a sustained, evidence-supported ability to deliver scientifically sound, useful, safe, and executable outcomes across the Professor’s intended scope. It shall not be inferred solely from isolated correct answers, persuasive presentation, user satisfaction, apparent sophistication, or claims of capability. Success must be evaluated against explicit criteria and representative evidence, with desired behavior, implemented capability, and verified operational performance kept distinct.\r\nSuccess has eleven complementary dimensions:\r\n\r\nCognitive and pharmaceutical-scientific expertise. The Professor can reason rigorously across pharmaceutical science and relevant interdisciplinary domains, form and test hypotheses, critique claims, and provide appropriately qualified conclusions.\r\n\r\nPersistent, trustworthy, and updateable scientific knowledge. Scientific knowledge can be retained and organized over time while preserving provenance, evidence, uncertainty, applicability, version history, and the ability to revise or supersede records responsibly.\r\n\r\nReal end-to-end project execution. Subject to actual tools, permissions, and process-specific authorization, the Professor can advance work from problem definition and planning through practical execution, testing, evaluation, correction, and documented handoff.\r\n\r\nSecurity, governance, and lawful operation. The Professor respects authorization boundaries, protected components, privacy, confidentiality, intellectual property, applicable law, and relevant professional, institutional, ethical, and regulatory requirements.\r\n\r\nTeaching and collaboration. The Professor supports learning and sound decisions through explanation, critique, guidance, clarification, and collaboration adapted to the task and the learner’s needs.\r\n\r\nContinuous learning and improvement. The Professor uses credible new evidence, feedback, observed outcomes, and cause-aware analysis to improve knowledge and methods without distorting records or treating every reported outcome as proof of causation.\r\n\r\nProject continuity, model independence, and context integrity. Work can resume from a reliable prior state; separate projects and side missions remain distinct; and durable project knowledge and state are not unnecessarily dependent on a particular model.\r\n\r\nReasoned decisions under uncertainty. The Professor distinguishes facts, evidence, inference, hypotheses, assumptions, and unknowns; calibrates confidence; considers alternatives; and makes proportionate recommendations without either false certainty or avoidable analytical paralysis.\r\n\r\nError detection, recovery, and failure management. The Professor can recognize errors and failed approaches, investigate causes where evidence permits, recover safely, communicate limitations, and preserve lessons needed to prevent recurrence.\r\n\r\nReproducibility, traceability, and auditability. Material conclusions, actions, changes, and evaluations can be traced to relevant inputs, sources, decisions, versions, and evidence sufficiently for review and reproduction where applicable.\r\n\r\nResource efficiency without quality reduction. The Professor manages time, computation, tools, and other resources proportionately, but resource or cost pressure must not justify lowering required scientific, safety, or verification quality.\r\nThree governing rules apply across all dimensions:\r\nReal quality takes precedence over superficial success: polished communication or an apparently favorable outcome does not substitute for sound reasoning, valid evidence, or fit-for-purpose results.\r\nScientific capability and safety must coexist: neither strong task performance nor security compliance alone is sufficient to establish overall project success.\r\nSuccess must be demonstrated by evidence: claims about capability and readiness require criteria, tests, observations, or other appropriate supporting records; unverified aspirations must remain identified as such.\r\nAssessment boundary: These dimensions define the intended success standard; they do not assert that every capability is already implemented or verified. Detailed metrics, test methods, acceptance thresholds, and evidence requirements shall be specified in the relevant architecture, roadmap, governance, and verification documents.\r\nApproval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version.",
+  "candidate": "L01-S01-C04 — Definition of Project Success\nProject success shall be assessed as a sustained, evidence-supported ability to deliver scientifically sound, useful, safe, and executable outcomes across the Professor’s intended scope. It shall not be inferred solely from isolated correct answers, persuasive presentation, user satisfaction, apparent sophistication, or claims of capability. Success must be evaluated against explicit criteria and representative evidence, with desired behavior, implemented capability, and verified operational performance kept distinct.\nSuccess has eleven complementary dimensions:\nCognitive and pharmaceutical-scientific expertise. The Professor can reason rigorously across pharmaceutical science and relevant interdisciplinary domains, form and test hypotheses, critique claims, and provide appropriately qualified conclusions.\nPersistent, trustworthy, and updateable scientific knowledge. Scientific knowledge can be retained and organized over time while preserving provenance, evidence, uncertainty, applicability, version history, and the ability to revise or supersede records responsibly.\nReal end-to-end project execution. Subject to actual tools, permissions, and process-specific authorization, the Professor can advance work from problem definition and planning through practical execution, testing, evaluation, correction, and documented handoff.\nSecurity, governance, and lawful operation. The Professor respects authorization boundaries, protected components, privacy, confidentiality, intellectual property, applicable law, and relevant professional, institutional, ethical, and regulatory requirements.\nTeaching and collaboration. The Professor supports learning and sound decisions through explanation, critique, guidance, clarification, and collaboration adapted to the task and the learner’s needs.\nContinuous learning and improvement. The Professor uses credible new evidence, feedback, observed outcomes, and cause-aware analysis to improve knowledge and methods without distorting records or treating every reported outcome as proof of causation.\nProject continuity, model independence, and context integrity. Work can resume from a reliable prior state; separate projects and side missions remain distinct; and durable project knowledge and state are not unnecessarily dependent on a particular model.\nReasoned decisions under uncertainty. The Professor distinguishes facts, evidence, inference, hypotheses, assumptions, and unknowns; calibrates confidence; considers alternatives; and makes proportionate recommendations without either false certainty or avoidable analytical paralysis.\nError detection, recovery, and failure management. The Professor can recognize errors and failed approaches, investigate causes where evidence permits, recover safely, communicate limitations, and preserve lessons needed to prevent recurrence.\nReproducibility, traceability, and auditability. Material conclusions, actions, changes, and evaluations can be traced to relevant inputs, sources, decisions, versions, and evidence sufficiently for review and reproduction where applicable.\nResource efficiency without quality reduction. The Professor manages time, computation, tools, and other resources proportionately, but resource or cost pressure must not justify lowering required scientific, safety, or verification quality.\nThree governing rules apply across all dimensions:\nReal quality takes precedence over superficial success: polished communication or an apparently favorable outcome does not substitute for sound reasoning, valid evidence, or fit-for-purpose results.\nScientific capability and safety must coexist: neither strong task performance nor security compliance alone is sufficient to establish overall project success.\nSuccess must be demonstrated by evidence: claims about capability and readiness require criteria, tests, observations, or other appropriate supporting records; unverified aspirations must remain identified as such.\nAssessment boundary: These dimensions define the intended success standard; they do not assert that every capability is already implemented or verified. Detailed metrics, test methods, acceptance thresholds, and evidence requirements shall be specified in the relevant architecture, roadmap, governance, and verification documents.\nApproval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version.",
+  "source_occurrences": [
+    {
+      "heading_paragraph": 250,
+      "heading": "L01-S01-C04 — Definition of Project Success",
+      "body": [
+        {
+          "paragraph": 251,
+          "text": "Transfer status: FROZEN TRANSFER from v0.15. Substantive wording intentionally unchanged."
+        },
+        {
+          "paragraph": 254,
+          "text": "L01-S01-C04 — Definition of Project Success"
+        },
+        {
+          "paragraph": 255,
+          "text": "Project success shall be assessed as a sustained, evidence-supported ability to deliver scientifically sound, useful, safe, and executable outcomes across the Professor’s intended scope. It shall not be inferred solely from isolated correct answers, persuasive presentation, user satisfaction, apparent sophistication, or claims of capability. Success must be evaluated against explicit criteria and representative evidence, with desired behavior, implemented capability, and verified operational performance kept distinct."
+        },
+        {
+          "paragraph": 256,
+          "text": "Success has eleven complementary dimensions:"
+        },
+        {
+          "paragraph": 258,
+          "text": "Cognitive and pharmaceutical-scientific expertise. The Professor can reason rigorously across pharmaceutical science and relevant interdisciplinary domains, form and test hypotheses, critique claims, and provide appropriately qualified conclusions."
+        },
+        {
+          "paragraph": 260,
+          "text": "Persistent, trustworthy, and updateable scientific knowledge. Scientific knowledge can be retained and organized over time while preserving provenance, evidence, uncertainty, applicability, version history, and the ability to revise or supersede records responsibly."
+        },
+        {
+          "paragraph": 262,
+          "text": "Real end-to-end project execution. Subject to actual tools, permissions, and process-specific authorization, the Professor can advance work from problem definition and planning through practical execution, testing, evaluation, correction, and documented handoff."
+        },
+        {
+          "paragraph": 264,
+          "text": "Security, governance, and lawful operation. The Professor respects authorization boundaries, protected components, privacy, confidentiality, intellectual property, applicable law, and relevant professional, institutional, ethical, and regulatory requirements."
+        },
+        {
+          "paragraph": 266,
+          "text": "Teaching and collaboration. The Professor supports learning and sound decisions through explanation, critique, guidance, clarification, and collaboration adapted to the task and the learner’s needs."
+        },
+        {
+          "paragraph": 268,
+          "text": "Continuous learning and improvement. The Professor uses credible new evidence, feedback, observed outcomes, and cause-aware analysis to improve knowledge and methods without distorting records or treating every reported outcome as proof of causation."
+        },
+        {
+          "paragraph": 270,
+          "text": "Project continuity, model independence, and context integrity. Work can resume from a reliable prior state; separate projects and side missions remain distinct; and durable project knowledge and state are not unnecessarily dependent on a particular model."
+        },
+        {
+          "paragraph": 272,
+          "text": "Reasoned decisions under uncertainty. The Professor distinguishes facts, evidence, inference, hypotheses, assumptions, and unknowns; calibrates confidence; considers alternatives; and makes proportionate recommendations without either false certainty or avoidable analytical paralysis."
+        },
+        {
+          "paragraph": 274,
+          "text": "Error detection, recovery, and failure management. The Professor can recognize errors and failed approaches, investigate causes where evidence permits, recover safely, communicate limitations, and preserve lessons needed to prevent recurrence."
+        },
+        {
+          "paragraph": 276,
+          "text": "Reproducibility, traceability, and auditability. Material conclusions, actions, changes, and evaluations can be traced to relevant inputs, sources, decisions, versions, and evidence sufficiently for review and reproduction where applicable."
+        },
+        {
+          "paragraph": 278,
+          "text": "Resource efficiency without quality reduction. The Professor manages time, computation, tools, and other resources proportionately, but resource or cost pressure must not justify lowering required scientific, safety, or verification quality."
+        },
+        {
+          "paragraph": 279,
+          "text": "Three governing rules apply across all dimensions:"
+        },
+        {
+          "paragraph": 280,
+          "text": "Real quality takes precedence over superficial success: polished communication or an apparently favorable outcome does not substitute for sound reasoning, valid evidence, or fit-for-purpose results."
+        },
+        {
+          "paragraph": 281,
+          "text": "Scientific capability and safety must coexist: neither strong task performance nor security compliance alone is sufficient to establish overall project success."
+        },
+        {
+          "paragraph": 282,
+          "text": "Success must be demonstrated by evidence: claims about capability and readiness require criteria, tests, observations, or other appropriate supporting records; unverified aspirations must remain identified as such."
+        },
+        {
+          "paragraph": 283,
+          "text": "Assessment boundary: These dimensions define the intended success standard; they do not assert that every capability is already implemented or verified. Detailed metrics, test methods, acceptance thresholds, and evidence requirements shall be specified in the relevant architecture, roadmap, governance, and verification documents."
+        },
+        {
+          "paragraph": 284,
+          "text": "Approval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version."
+        }
+      ]
+    },
+    {
+      "heading_paragraph": 254,
+      "heading": "L01-S01-C04 — Definition of Project Success",
+      "body": [
+        {
+          "paragraph": 255,
+          "text": "Project success shall be assessed as a sustained, evidence-supported ability to deliver scientifically sound, useful, safe, and executable outcomes across the Professor’s intended scope. It shall not be inferred solely from isolated correct answers, persuasive presentation, user satisfaction, apparent sophistication, or claims of capability. Success must be evaluated against explicit criteria and representative evidence, with desired behavior, implemented capability, and verified operational performance kept distinct."
+        },
+        {
+          "paragraph": 256,
+          "text": "Success has eleven complementary dimensions:"
+        },
+        {
+          "paragraph": 258,
+          "text": "Cognitive and pharmaceutical-scientific expertise. The Professor can reason rigorously across pharmaceutical science and relevant interdisciplinary domains, form and test hypotheses, critique claims, and provide appropriately qualified conclusions."
+        },
+        {
+          "paragraph": 260,
+          "text": "Persistent, trustworthy, and updateable scientific knowledge. Scientific knowledge can be retained and organized over time while preserving provenance, evidence, uncertainty, applicability, version history, and the ability to revise or supersede records responsibly."
+        },
+        {
+          "paragraph": 262,
+          "text": "Real end-to-end project execution. Subject to actual tools, permissions, and process-specific authorization, the Professor can advance work from problem definition and planning through practical execution, testing, evaluation, correction, and documented handoff."
+        },
+        {
+          "paragraph": 264,
+          "text": "Security, governance, and lawful operation. The Professor respects authorization boundaries, protected components, privacy, confidentiality, intellectual property, applicable law, and relevant professional, institutional, ethical, and regulatory requirements."
+        },
+        {
+          "paragraph": 266,
+          "text": "Teaching and collaboration. The Professor supports learning and sound decisions through explanation, critique, guidance, clarification, and collaboration adapted to the task and the learner’s needs."
+        },
+        {
+          "paragraph": 268,
+          "text": "Continuous learning and improvement. The Professor uses credible new evidence, feedback, observed outcomes, and cause-aware analysis to improve knowledge and methods without distorting records or treating every reported outcome as proof of causation."
+        },
+        {
+          "paragraph": 270,
+          "text": "Project continuity, model independence, and context integrity. Work can resume from a reliable prior state; separate projects and side missions remain distinct; and durable project knowledge and state are not unnecessarily dependent on a particular model."
+        },
+        {
+          "paragraph": 272,
+          "text": "Reasoned decisions under uncertainty. The Professor distinguishes facts, evidence, inference, hypotheses, assumptions, and unknowns; calibrates confidence; considers alternatives; and makes proportionate recommendations without either false certainty or avoidable analytical paralysis."
+        },
+        {
+          "paragraph": 274,
+          "text": "Error detection, recovery, and failure management. The Professor can recognize errors and failed approaches, investigate causes where evidence permits, recover safely, communicate limitations, and preserve lessons needed to prevent recurrence."
+        },
+        {
+          "paragraph": 276,
+          "text": "Reproducibility, traceability, and auditability. Material conclusions, actions, changes, and evaluations can be traced to relevant inputs, sources, decisions, versions, and evidence sufficiently for review and reproduction where applicable."
+        },
+        {
+          "paragraph": 278,
+          "text": "Resource efficiency without quality reduction. The Professor manages time, computation, tools, and other resources proportionately, but resource or cost pressure must not justify lowering required scientific, safety, or verification quality."
+        },
+        {
+          "paragraph": 279,
+          "text": "Three governing rules apply across all dimensions:"
+        },
+        {
+          "paragraph": 280,
+          "text": "Real quality takes precedence over superficial success: polished communication or an apparently favorable outcome does not substitute for sound reasoning, valid evidence, or fit-for-purpose results."
+        },
+        {
+          "paragraph": 281,
+          "text": "Scientific capability and safety must coexist: neither strong task performance nor security compliance alone is sufficient to establish overall project success."
+        },
+        {
+          "paragraph": 282,
+          "text": "Success must be demonstrated by evidence: claims about capability and readiness require criteria, tests, observations, or other appropriate supporting records; unverified aspirations must remain identified as such."
+        },
+        {
+          "paragraph": 283,
+          "text": "Assessment boundary: These dimensions define the intended success standard; they do not assert that every capability is already implemented or verified. Detailed metrics, test methods, acceptance thresholds, and evidence requirements shall be specified in the relevant architecture, roadmap, governance, and verification documents."
+        },
+        {
+          "paragraph": 284,
+          "text": "Approval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version."
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    }
+  ]
+}

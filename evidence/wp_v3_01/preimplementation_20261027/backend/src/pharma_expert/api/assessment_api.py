@@ -1,0 +1,132 @@
+"""JSON-compatible request adapter for assessment workflow use cases."""
+
+from dataclasses import asdict, is_dataclass
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+from pharma_expert.application import AssessmentWorkflow
+from pharma_expert.domain import (
+    AssessmentOutcome, Evidence, EvidenceConflict, EvidenceKind, Provenance,
+    UncertaintyLevel,
+)
+
+
+class RequestValidationError(ValueError):
+    """A request payload cannot be converted to valid domain input."""
+
+
+class AssessmentApi:
+    def __init__(self, workflow: AssessmentWorkflow) -> None:
+        self._workflow = workflow
+
+    def create_evidence(self, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            provenance = self._mapping(payload, "provenance")
+            item = Evidence(
+                id=self._text(payload, "id"),
+                kind=EvidenceKind(self._text(payload, "kind")),
+                summary=self._text(payload, "summary"),
+                provenance=Provenance(
+                    source_title=self._text(provenance, "source_title"),
+                    source_uri=self._text(provenance, "source_uri"),
+                    retrieved_at=self._timestamp(provenance, "retrieved_at"),
+                    locator=self._optional_text(provenance, "locator"),
+                ),
+                recorded_at=self._timestamp(payload, "recorded_at"),
+            )
+            return _json_value(self._workflow.register_evidence(item))
+        except (KeyError, TypeError, ValueError) as error:
+            raise RequestValidationError(str(error)) from error
+
+    def create_claim(self, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            evidence_ids = self._text_list(payload, "evidence_ids")
+            claim = self._workflow.submit_claim(
+                self._text(payload, "id"), self._text(payload, "statement"), evidence_ids
+            )
+            return _json_value(claim)
+        except (KeyError, TypeError, ValueError) as error:
+            raise RequestValidationError(str(error)) from error
+
+    def create_assessment(self, claim_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            conflicts = tuple(
+                EvidenceConflict(self._pair(item, "evidence_ids"), self._text(item, "description"))
+                for item in self._mapping_list(payload, "conflicts", default=[])
+            )
+            assessment = self._workflow.assess_claim(
+                claim_id,
+                outcome=AssessmentOutcome(self._text(payload, "outcome")),
+                uncertainty=UncertaintyLevel(self._text(payload, "uncertainty")),
+                rationale=self._text(payload, "rationale"),
+                assessed_evidence_ids=self._text_list(payload, "assessed_evidence_ids"),
+                conflicts=conflicts,
+            )
+            return _json_value(assessment)
+        except (KeyError, TypeError, ValueError) as error:
+            raise RequestValidationError(str(error)) from error
+
+    @staticmethod
+    def _text(payload: dict[str, Any], key: str) -> str:
+        value = payload[key]
+        if not isinstance(value, str) or not value.strip():
+            raise TypeError(f"{key} must be a non-blank string")
+        return value
+
+    @classmethod
+    def _optional_text(cls, payload: dict[str, Any], key: str) -> str | None:
+        return None if key not in payload or payload[key] is None else cls._text(payload, key)
+
+    @staticmethod
+    def _mapping(payload: dict[str, Any], key: str) -> dict[str, Any]:
+        value = payload[key]
+        if not isinstance(value, dict):
+            raise TypeError(f"{key} must be an object")
+        return value
+
+    @classmethod
+    def _text_list(cls, payload: dict[str, Any], key: str) -> tuple[str, ...]:
+        value = payload[key]
+        if not isinstance(value, list):
+            raise TypeError(f"{key} must be an array")
+        return tuple(cls._text({key: item}, key) for item in value)
+
+    @classmethod
+    def _pair(cls, payload: dict[str, Any], key: str) -> tuple[str, str]:
+        values = cls._text_list(payload, key)
+        if len(values) != 2:
+            raise ValueError(f"{key} must contain exactly two ids")
+        return values[0], values[1]
+
+    @staticmethod
+    def _mapping_list(payload: dict[str, Any], key: str, *, default: list[Any]) -> list[dict[str, Any]]:
+        value = payload.get(key, default)
+        if not isinstance(value, list) or any(not isinstance(item, dict) for item in value):
+            raise TypeError(f"{key} must be an array of objects")
+        return value
+
+    @classmethod
+    def _timestamp(cls, payload: dict[str, Any], key: str) -> datetime:
+        value = cls._text(payload, key)
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise ValueError(f"{key} must be an ISO 8601 timestamp") from error
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError(f"{key} must include a timezone")
+        return parsed
+
+
+def _json_value(value: Any) -> Any:
+    if is_dataclass(value) and not isinstance(value, type):
+        return _json_value(asdict(value))
+    if isinstance(value, dict):
+        return {key: _json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_value(item) for item in value]
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value

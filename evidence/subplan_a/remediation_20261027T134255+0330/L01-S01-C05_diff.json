@@ -1,0 +1,224 @@
+{
+  "clause_id": "L01-S01-C05",
+  "matrix": "L01-S01-C05 — Long-Term Vision versus Current Reality\r\nThe project shall maintain an explicit and evidence-based distinction between its long-term vision and the capabilities that are currently designed, implemented, and verified. Aspirational goals, architectural intentions, documented specifications, source-code presence, successful execution, and verified operational behavior are different forms of status and must not be treated as interchangeable.\r\nCapability status shall distinguish at least the following four categories:\r\n\r\nLong-Term Vision. Intended future capabilities and outcomes that define the direction of the project but are not claims of present capability.\r\n\r\nDesigned Capability. Capabilities specified in approved architecture, requirements, or design decisions, whether or not they have been implemented.\r\n\r\nImplemented Capability. Capabilities represented in code or other executable components. Implementation alone does not establish correctness, successful operation, acceptance, or readiness.\r\n\r\nVerified Capability. Capabilities supported by appropriate, reviewable verification evidence within explicitly stated conditions, scope, and limitations. Verification in one context does not guarantee performance in all contexts.\r\nThe following rules govern capability-status claims:\r\nA future capability shall not be represented as an existing capability.\r\nCapability status shall be assigned from reviewable evidence, not solely from design documents, code presence, or an AI agent’s assertion.\r\nVerification of a capability under specified conditions shall not be presented as a universal guarantee beyond those conditions.\r\nUnknown or insufficiently evidenced status shall remain explicitly unknown or unverified; it shall not be upgraded by assumption.\r\nA capability described as implemented but not verified shall remain a distinct and explicit status. The existence of a component, migration, test, or artifact does not by itself prove correctness, actual execution, live-system effect, acceptance, or readiness.\r\nScientific capability, execution capability, and security capability shall be assessed separately where relevant. Evidence supporting one category shall not automatically be treated as evidence for another. Status changes shall be traceable to the relevant evidence, evaluation, conditions, limitations, and decision.\r\nAssessment boundary: This clause establishes the status distinctions and governing rules. Detailed status schemas, evidence requirements, acceptance thresholds, and verification procedures shall be defined in the relevant governance and verification documents.\r\nApproval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version.",
+  "candidate": "L01-S01-C05 — Long-Term Vision versus Current Reality\nThe project shall maintain an explicit and evidence-based distinction between its long-term vision and the capabilities that are currently designed, implemented, and verified. Aspirational goals, architectural intentions, documented specifications, source-code presence, successful execution, and verified operational behavior are different forms of status and must not be treated as interchangeable.\nCapability status shall distinguish at least the following four categories:\nLong-Term Vision. Intended future capabilities and outcomes that define the direction of the project but are not claims of present capability.\nDesigned Capability. Capabilities specified in approved architecture, requirements, or design decisions, whether or not they have been implemented.\nImplemented Capability. Capabilities represented in code or other executable components. Implementation alone does not establish correctness, successful operation, acceptance, or readiness.\nVerified Capability. Capabilities supported by appropriate, reviewable verification evidence within explicitly stated conditions, scope, and limitations. Verification in one context does not guarantee performance in all contexts.\nThe following rules govern capability-status claims:\nA future capability shall not be represented as an existing capability.\nCapability status shall be assigned from reviewable evidence, not solely from design documents, code presence, or an AI agent’s assertion.\nVerification of a capability under specified conditions shall not be presented as a universal guarantee beyond those conditions.\nUnknown or insufficiently evidenced status shall remain explicitly unknown or unverified; it shall not be upgraded by assumption.\nA capability described as implemented but not verified shall remain a distinct and explicit status. The existence of a component, migration, test, or artifact does not by itself prove correctness, actual execution, live-system effect, acceptance, or readiness.\nScientific capability, execution capability, and security capability shall be assessed separately where relevant. Evidence supporting one category shall not automatically be treated as evidence for another. Status changes shall be traceable to the relevant evidence, evaluation, conditions, limitations, and decision.\nAssessment boundary: This clause establishes the status distinctions and governing rules. Detailed status schemas, evidence requirements, acceptance thresholds, and verification procedures shall be defined in the relevant governance and verification documents.\nApproval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version.",
+  "source_occurrences": [
+    {
+      "heading_paragraph": 287,
+      "heading": "L01-S01-C05 — Long-Term Vision versus Current Reality",
+      "body": [
+        {
+          "paragraph": 288,
+          "text": "Transfer status: FROZEN TRANSFER from v0.15. Substantive wording intentionally unchanged."
+        },
+        {
+          "paragraph": 291,
+          "text": "L01-S01-C05 — Long-Term Vision versus Current Reality"
+        },
+        {
+          "paragraph": 292,
+          "text": "The project shall maintain an explicit and evidence-based distinction between its long-term vision and the capabilities that are currently designed, implemented, and verified. Aspirational goals, architectural intentions, documented specifications, source-code presence, successful execution, and verified operational behavior are different forms of status and must not be treated as interchangeable."
+        },
+        {
+          "paragraph": 293,
+          "text": "Capability status shall distinguish at least the following four categories:"
+        },
+        {
+          "paragraph": 295,
+          "text": "Long-Term Vision. Intended future capabilities and outcomes that define the direction of the project but are not claims of present capability."
+        },
+        {
+          "paragraph": 297,
+          "text": "Designed Capability. Capabilities specified in approved architecture, requirements, or design decisions, whether or not they have been implemented."
+        },
+        {
+          "paragraph": 299,
+          "text": "Implemented Capability. Capabilities represented in code or other executable components. Implementation alone does not establish correctness, successful operation, acceptance, or readiness."
+        },
+        {
+          "paragraph": 301,
+          "text": "Verified Capability. Capabilities supported by appropriate, reviewable verification evidence within explicitly stated conditions, scope, and limitations. Verification in one context does not guarantee performance in all contexts."
+        },
+        {
+          "paragraph": 302,
+          "text": "The following rules govern capability-status claims:"
+        },
+        {
+          "paragraph": 303,
+          "text": "A future capability shall not be represented as an existing capability."
+        },
+        {
+          "paragraph": 304,
+          "text": "Capability status shall be assigned from reviewable evidence, not solely from design documents, code presence, or an AI agent’s assertion."
+        },
+        {
+          "paragraph": 305,
+          "text": "Verification of a capability under specified conditions shall not be presented as a universal guarantee beyond those conditions."
+        },
+        {
+          "paragraph": 306,
+          "text": "Unknown or insufficiently evidenced status shall remain explicitly unknown or unverified; it shall not be upgraded by assumption."
+        },
+        {
+          "paragraph": 307,
+          "text": "A capability described as implemented but not verified shall remain a distinct and explicit status. The existence of a component, migration, test, or artifact does not by itself prove correctness, actual execution, live-system effect, acceptance, or readiness."
+        },
+        {
+          "paragraph": 308,
+          "text": "Scientific capability, execution capability, and security capability shall be assessed separately where relevant. Evidence supporting one category shall not automatically be treated as evidence for another. Status changes shall be traceable to the relevant evidence, evaluation, conditions, limitations, and decision."
+        },
+        {
+          "paragraph": 309,
+          "text": "Assessment boundary: This clause establishes the status distinctions and governing rules. Detailed status schemas, evidence requirements, acceptance thresholds, and verification procedures shall be defined in the relevant governance and verification documents."
+        },
+        {
+          "paragraph": 310,
+          "text": "Approval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version."
+        }
+      ]
+    },
+    {
+      "heading_paragraph": 291,
+      "heading": "L01-S01-C05 — Long-Term Vision versus Current Reality",
+      "body": [
+        {
+          "paragraph": 292,
+          "text": "The project shall maintain an explicit and evidence-based distinction between its long-term vision and the capabilities that are currently designed, implemented, and verified. Aspirational goals, architectural intentions, documented specifications, source-code presence, successful execution, and verified operational behavior are different forms of status and must not be treated as interchangeable."
+        },
+        {
+          "paragraph": 293,
+          "text": "Capability status shall distinguish at least the following four categories:"
+        },
+        {
+          "paragraph": 295,
+          "text": "Long-Term Vision. Intended future capabilities and outcomes that define the direction of the project but are not claims of present capability."
+        },
+        {
+          "paragraph": 297,
+          "text": "Designed Capability. Capabilities specified in approved architecture, requirements, or design decisions, whether or not they have been implemented."
+        },
+        {
+          "paragraph": 299,
+          "text": "Implemented Capability. Capabilities represented in code or other executable components. Implementation alone does not establish correctness, successful operation, acceptance, or readiness."
+        },
+        {
+          "paragraph": 301,
+          "text": "Verified Capability. Capabilities supported by appropriate, reviewable verification evidence within explicitly stated conditions, scope, and limitations. Verification in one context does not guarantee performance in all contexts."
+        },
+        {
+          "paragraph": 302,
+          "text": "The following rules govern capability-status claims:"
+        },
+        {
+          "paragraph": 303,
+          "text": "A future capability shall not be represented as an existing capability."
+        },
+        {
+          "paragraph": 304,
+          "text": "Capability status shall be assigned from reviewable evidence, not solely from design documents, code presence, or an AI agent’s assertion."
+        },
+        {
+          "paragraph": 305,
+          "text": "Verification of a capability under specified conditions shall not be presented as a universal guarantee beyond those conditions."
+        },
+        {
+          "paragraph": 306,
+          "text": "Unknown or insufficiently evidenced status shall remain explicitly unknown or unverified; it shall not be upgraded by assumption."
+        },
+        {
+          "paragraph": 307,
+          "text": "A capability described as implemented but not verified shall remain a distinct and explicit status. The existence of a component, migration, test, or artifact does not by itself prove correctness, actual execution, live-system effect, acceptance, or readiness."
+        },
+        {
+          "paragraph": 308,
+          "text": "Scientific capability, execution capability, and security capability shall be assessed separately where relevant. Evidence supporting one category shall not automatically be treated as evidence for another. Status changes shall be traceable to the relevant evidence, evaluation, conditions, limitations, and decision."
+        },
+        {
+          "paragraph": 309,
+          "text": "Assessment boundary: This clause establishes the status distinctions and governing rules. Detailed status schemas, evidence requirements, acceptance thresholds, and verification procedures shall be defined in the relevant governance and verification documents."
+        },
+        {
+          "paragraph": 310,
+          "text": "Approval status: APPROVED by the project owner. This clause is frozen as approved content; any substantive change requires an explicit owner decision and a new catalog version."
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    }
+  ]
+}

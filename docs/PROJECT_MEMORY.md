@@ -1,0 +1,9 @@
+# Project memory
+
+- V.3 is a greenfield, local, non-clinical educational/presentation project. Its current working baseline is `docs/V3_WORKING_BASELINE.md`; V.2 documents are historical inputs unless a V.3 decision adopts them. Subplan A practical planning readiness is distinct from historical formal S0-G0/G0 gate status.
+- Read-only predecessor evidence is available under D:\Molecule to Market\V.2; generated Subplan A evidence belongs in V.3/evidence/subplan_a.
+- The 2026-10-27 owner disposition identifies archive SHA-256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72 as active for V.2 documentation and retains archive 090b... only as historical evidence. Approval scope must not transfer between distinct archives.
+- Recovered revisions do not match all requested revisions: D02 rev15.7 is available (rev15.8 absent), D04 v1.1 is available (v1.2 absent), Roadmap v1.7 is current with v1.6 an approved historical predecessor, and the named two-subplan execution plan v2.1 is absent/unverified.
+- Historical V.2 source-coverage and G0 records are not V.3 implementation authorizations. V.3 working traceability is in `evidence/subplan_a/v3_working_baseline/`; WP-V3-01 is the first bounded implementation package. GAP-07 remains open before use of a real dataset.
+- WP-V3-01 local assessment endpoint uses Python standard-library HTTP on 127.0.0.1:8000 with Vite on 127.0.0.1:5173. Each default assessment request has a fresh in-memory repository and no durable state. API results carry explicit non-clinical and not-validated labels. See `docs/DECISIONS.md` and README for the run boundary.
+- The next persistence work is an engineering interpretation because no WP-V3-02 specification is present. An optional SQLite adapter is available behind the repository boundary; the API remains temporary by default. Persistent mode stores locally and requires operator-managed retention/deletion. Use synthetic or rights-cleared data only.

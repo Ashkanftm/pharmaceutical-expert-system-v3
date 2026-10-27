@@ -1,0 +1,14 @@
+{
+  "source_count": 13,
+  "clause_rows": 174,
+  "clause_results": {
+    "EXACT_UNIQUE_MATCH": 170,
+    "MISMATCH_NO_EXACT_SEQUENCE": 4
+  },
+  "topic_rows": 25,
+  "open_item_rows": 5,
+  "component_rows": 17,
+  "contract_rows": 9,
+  "invariant_rows": 10,
+  "validation_failures": []
+}

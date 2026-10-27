@@ -1,0 +1,14 @@
+{
+  "topics": 25,
+  "open_items": 5,
+  "components": 17,
+  "requirements": 6,
+  "clauses": 174,
+  "corrected_clauses": [
+    "L01-S01-C04",
+    "L01-S01-C05",
+    "L02-S10-C04",
+    "L03-S10-C05"
+  ],
+  "failures": []
+}

@@ -1,0 +1,362 @@
+{
+  "clause_id": "L03-S10-C05",
+  "matrix": "L03-S10-C05 — نگهداری پس از تکمیل\r\nتکمیل نیاز به نگهداری را پایان نمی‌دهد. محرک‌های بازبینی مانند خطا، تغییر دامنه/مقررات، تغییر مرجع بالادستی یا شواهد جدید تعریف شوند؛ تاریخچه، دلیل و اقلام وابسته حفظ شوند.\r\nتصمیم‌های باز برای مالک پروژه\r\nواژگان و انتقال‌های وضعیت با سند ۳، دفتر تصمیم‌ها، چارچوب V&V و ثبت شواهد تطبیق داده شوند؛ این پیش‌نویس فهرست نهایی را تصویب نمی‌کند.\r\nسلسله‌مراتب حاکمیتی موجود فقط با ارجاع به مرجع رسمی اعمال شود و به اختلاف علمی/قانونی تعمیم نیابد.\r\nروابط ردیابی با واژه‌نامه و چارچوب V&V تطبیق داده شوند؛ مثال‌های انگلیسی هنوز رسمی نیستند.\r\nفراداده اجباری بر اساس نوع قلم، اهمیت تصمیم و ریسک تعریف و به اسناد تخصصی ارجاع داده شود.\r\nسوگیری و عدالت، چون محل حاکمیتی آن‌ها تعیین نشده، در این نسخه شناسه تازه نمی‌گیرند و نیازمند تصمیم جداگانه‌اند.\r\nوجود بند یا ماتریس ردیابی اثبات پیاده‌سازی نیست؛ ادعای اجرا نیازمند کد، پیکربندی، آزمون و شواهد اجرایی است.\r\nمبنای روش‌شناختی\r\nاین منابع روش‌شناختی‌اند و انطباق رسمی پروژه را اثبات نمی‌کنند:\r\n1. NASA Systems Engineering Handbook — Requirements Management: https://www.nasa.gov/reference/6-2-requirements-management/\r\n2. NASA Systems Engineering Handbook — Appendix C/D/E: https://www.nasa.gov/reference/system-engineering-handbook-appendix/\r\n3. NIST AI Risk Management Framework 1.0: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\r\n4. FDA/EMA — Guiding Principles of Good AI Practice in Drug Development (2026): https://www.fda.gov/about-fda/artificial-intelligence-drug-development/guiding-principles-good-ai-practice-drug-development\r\n5. FDA — AI to Support Regulatory Decision-Making for Drug and Biological Products, Draft Guidance (January 2025): https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological\r\nنتیجه\r\nاین سند، خط مبنای فریز‌شدهٔ بازبینی L03-DRAFT-v0.3-frozen-baseline است. به دستور صریح مالک پروژه در ۱۹ اکتبر ۲۰۲۶، همین محتوای موجود و سجل تصمیم‌های نقد به‌عنوان مبنای کنترل‌شدهٔ ادامهٔ کار فریز شد. این فریز، تصویب نهایی محتوای تخصصی/قانونی، اثبات انطباق، اجرای کنترل‌ها یا تکمیل ممیزی ۴۱ بند نیست. واژگان رسمی وضعیت، سلسله‌مراتب منابع و سیاست خط مبنا همچنان وابستگی‌های باز هستند. ممیزی کامل هم‌پوشانی و سازگاری هر ۴۱ بند هنوز انجام‌شده تلقی نمی‌شود؛ این موارد باید در تغییر بعدیِ کنترل‌شده بررسی شوند. ساختار ده‌بخشی و شناسه‌های ۴۱ بند حفظ شده‌اند.\r\n\r\nسجل تغییرات این بازبینی — پیوست کنترلی خارج از ساختار رسمی L03\r\nشناسه سند پایه: L03-DRAFT-v0.3-frozen-baseline. وضعیت: فریز‌شده به‌عنوان خط مبنای بازبینی، نه مصوب نهایی. این سجل خلاصه تغییرات این نوبت است و جایگزین مقایسه ماشینی/بندبه‌بند نسخه‌ها یا شواهد مستقل راستی‌آزمایی نیست.\r\nموارد نقد که در متن هنجاری L03 مستقیماً اعمال نشدند\r\nNAC-01 — تثبیت واژگان رسمی وضعیت‌ها\r\nقابل قبول به‌عنوان نیاز، اما نه به‌عنوان تعریف فوری در L03؛ نقد خود تأیید می‌کند که مرجع رسمی هنوز باید شناسایی شود. ساختن واژگان و انتقال‌های مجاز بدون آن مرجع می‌تواند با سند ۳، دفتر تصمیم‌ها یا V&V تعارض ایجاد کند. بنابراین به‌عنوان وابستگی باز حفظ شد.\r\nNAC-02 — تعیین سلسله‌مراتب منابع و سیاست خط مبنا در همین سند\r\nدر این مرحله اعمال نشد؛ L03 نباید بدون اختیار قواعد بالادستی پروژه را بازتعریف کند. متن فقط الزام به ارجاع به مرجع صالح را نگه می‌دارد و تعیین مرجع را برای تصمیم مالک/سند رسمی باز می‌گذارد.\r\nNAC-03 — ادعای تکمیل ممیزی ۴۱ بند\r\nاعمال نشد، چون ممیزی کامل در این مرحله اجرا نشده است. افزودن عبارت دال بر تکمیل، ادعای بدون شاهد ایجاد می‌کرد. نیاز به ممیزی به‌صراحت باز نگه داشته شد.\r\nNAC-04 — افزودن معیارهای تخصصی پذیرش به L03\r\nاعمال نشد؛ معیارهای علمی، فنی و مقرراتی باید از مرجع تخصصی صالح بیایند و L03 به‌تنهایی صلاحیت تعیین آن‌ها را ندارد.\r\nNAC-05 — انتقال سوگیری و عدالت به ساختار L03\r\nشناسه یا بند تازه‌ای اضافه نشد، چون محل حاکمیتی آن طبق سابقه تصمیم پروژه جداگانه باید تعیین شود. افزودن آن اکنون می‌توانست دامنه و ساختار تثبیت‌شده L03 را بی‌تصمیم گسترش دهد.\r\nNAC-06 — تلقی فهرست تغییرات به‌عنوان راستی‌آزمایی کامل\r\nرد شد؛ سجل تغییرات شفافیت می‌دهد اما به‌خودی‌خود اثبات نمی‌کند تمام متن‌ها، وابستگی‌ها یا رفتار اجرایی راستی‌آزمایی شده‌اند.\r\nثبت فریز خط مبنا — ۱۹ اکتبر ۲۰۲۶\r\nمبنای فریز: دستور صریح مالک پروژه برای اعمال، تثبیت و فریز نسخه پس از بررسی نقد.\r\nدامنه فریز: محتوای این فایل، ساختار ده‌بخشی، ۴۱ شناسه بند، اصلاحات پذیرفته‌شده و سجل تعیین تکلیف نقد؛ هر تغییر بعدی باید با شناسه نسخه جدید، دلیل، دامنه، مقایسه قبل/بعد و ارزیابی اثر ثبت شود.\r\nمرز فریز: فریز به معنی جلوگیری از تغییر بی‌ردپا در این خط مبناست؛ به معنی تصویب نهایی تمام بندها، بسته‌شدن وابستگی‌ها، تکمیل ممیزی ۴۱ بند، تأیید انطباق مقرراتی یا اثبات پیاده‌سازی اجرایی نیست.\r\nوابستگی‌های باز در زمان فریز: (۱) واژگان رسمی وضعیت و انتقال‌های مجاز، (۲) مرجع رسمی سلسله‌مراتب منابع، (۳) سیاست خط مبنا، (۴) ممیزی کامل هم‌پوشانی/تعارض ۴۱ بند، (۵) تطبیق با اسناد مرجع و V&V، (۶) معیارهای تخصصی پذیرش از مراجع صالح.\r\nقاعده تغییر پس از فریز: اصلاحات بعدی فقط در نسخه/تغییر کنترل‌شده انجام شوند؛ این فایل به‌عنوان سابقهٔ فریز‌شده حفظ شود و بی‌صدا بازنویسی نشود.\r\nVersion 0.7 — Applied corrections (20 October 2026)\r\n1. Added working definitions and permitted-value guidance for Content Type, Decision Status, and Maturity Stage. These are explicitly provisional and do not close L03’s controlled-vocabulary dependency.\r\n2. Updated stale consolidation metadata from v0.5 to v0.7 and corrected the document version in the cover metadata.\r\n3. Reordered the detailed body so the frozen L01-S01 block precedes L01-S02–S15, consistent with canonical section order.\r\n4. Corrected the C03 transfer heading to “Scientific Autonomy and Protected Governance” and removed the orphan duplicate C03 heading; clause body text was retained.\r\n5. Historical status statements in earlier revision notes are retained as historical record only. Current status: L01-S01-C01–C06, L01-S02–S15, L02-S01–S10, and L03 are OWNER-APPROVED as part of Catalog V2 v0.9 by explicit owner decision dated 21 October 2026. Earlier proposed/pending/review-baseline descriptions are superseded for current status.\r\n6. Remaining open items: complete source-to-clause traceability audit; confirm official controlled status vocabulary and transitions; define authoritative source precedence and baseline policy; complete L03 41-clause overlap/consistency audit; align L03 with V&V/reference documents; and obtain domain-specific acceptance criteria from competent authorities. No claim is made that these items are complete.",
+  "candidate": "L03-S10-C05 — نگهداری پس از تکمیل\nتکمیل نیاز به نگهداری را پایان نمی‌دهد. محرک‌های بازبینی مانند خطا، تغییر دامنه/مقررات، تغییر مرجع بالادستی یا شواهد جدید تعریف شوند؛ تاریخچه، دلیل و اقلام وابسته حفظ شوند.\nتصمیم‌های باز برای مالک پروژه\nواژگان و انتقال‌های وضعیت با سند ۳، دفتر تصمیم‌ها، چارچوب V&V و ثبت شواهد تطبیق داده شوند؛ این پیش‌نویس فهرست نهایی را تصویب نمی‌کند.\nسلسله‌مراتب حاکمیتی موجود فقط با ارجاع به مرجع رسمی اعمال شود و به اختلاف علمی/قانونی تعمیم نیابد.\nروابط ردیابی با واژه‌نامه و چارچوب V&V تطبیق داده شوند؛ مثال‌های انگلیسی هنوز رسمی نیستند.\nفراداده اجباری بر اساس نوع قلم، اهمیت تصمیم و ریسک تعریف و به اسناد تخصصی ارجاع داده شود.\nسوگیری و عدالت، چون محل حاکمیتی آن‌ها تعیین نشده، در این نسخه شناسه تازه نمی‌گیرند و نیازمند تصمیم جداگانه‌اند.\nوجود بند یا ماتریس ردیابی اثبات پیاده‌سازی نیست؛ ادعای اجرا نیازمند کد، پیکربندی، آزمون و شواهد اجرایی است.\nمبنای روش‌شناختی\nاین منابع روش‌شناختی‌اند و انطباق رسمی پروژه را اثبات نمی‌کنند:\n1. NASA Systems Engineering Handbook — Requirements Management: https://www.nasa.gov/reference/6-2-requirements-management/\n2. NASA Systems Engineering Handbook — Appendix C/D/E: https://www.nasa.gov/reference/system-engineering-handbook-appendix/\n3. NIST AI Risk Management Framework 1.0: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf\n4. FDA/EMA — Guiding Principles of Good AI Practice in Drug Development (2026): https://www.fda.gov/about-fda/artificial-intelligence-drug-development/guiding-principles-good-ai-practice-drug-development\n5. FDA — AI to Support Regulatory Decision-Making for Drug and Biological Products, Draft Guidance (January 2025): https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological\nنتیجه\nاین سند، خط مبنای فریز‌شدهٔ بازبینی L03-DRAFT-v0.3-frozen-baseline است. به دستور صریح مالک پروژه در ۱۹ اکتبر ۲۰۲۶، همین محتوای موجود و سجل تصمیم‌های نقد به‌عنوان مبنای کنترل‌شدهٔ ادامهٔ کار فریز شد. این فریز، تصویب نهایی محتوای تخصصی/قانونی، اثبات انطباق، اجرای کنترل‌ها یا تکمیل ممیزی ۴۱ بند نیست. واژگان رسمی وضعیت، سلسله‌مراتب منابع و سیاست خط مبنا همچنان وابستگی‌های باز هستند. ممیزی کامل هم‌پوشانی و سازگاری هر ۴۱ بند هنوز انجام‌شده تلقی نمی‌شود؛ این موارد باید در تغییر بعدیِ کنترل‌شده بررسی شوند. ساختار ده‌بخشی و شناسه‌های ۴۱ بند حفظ شده‌اند.\nسجل تغییرات این بازبینی — پیوست کنترلی خارج از ساختار رسمی L03\nشناسه سند پایه: L03-DRAFT-v0.3-frozen-baseline. وضعیت: فریز‌شده به‌عنوان خط مبنای بازبینی، نه مصوب نهایی. این سجل خلاصه تغییرات این نوبت است و جایگزین مقایسه ماشینی/بندبه‌بند نسخه‌ها یا شواهد مستقل راستی‌آزمایی نیست.\nموارد نقد که در متن هنجاری L03 مستقیماً اعمال نشدند\nNAC-01 — تثبیت واژگان رسمی وضعیت‌ها\nقابل قبول به‌عنوان نیاز، اما نه به‌عنوان تعریف فوری در L03؛ نقد خود تأیید می‌کند که مرجع رسمی هنوز باید شناسایی شود. ساختن واژگان و انتقال‌های مجاز بدون آن مرجع می‌تواند با سند ۳، دفتر تصمیم‌ها یا V&V تعارض ایجاد کند. بنابراین به‌عنوان وابستگی باز حفظ شد.\nNAC-02 — تعیین سلسله‌مراتب منابع و سیاست خط مبنا در همین سند\nدر این مرحله اعمال نشد؛ L03 نباید بدون اختیار قواعد بالادستی پروژه را بازتعریف کند. متن فقط الزام به ارجاع به مرجع صالح را نگه می‌دارد و تعیین مرجع را برای تصمیم مالک/سند رسمی باز می‌گذارد.\nNAC-03 — ادعای تکمیل ممیزی ۴۱ بند\nاعمال نشد، چون ممیزی کامل در این مرحله اجرا نشده است. افزودن عبارت دال بر تکمیل، ادعای بدون شاهد ایجاد می‌کرد. نیاز به ممیزی به‌صراحت باز نگه داشته شد.\nNAC-04 — افزودن معیارهای تخصصی پذیرش به L03\nاعمال نشد؛ معیارهای علمی، فنی و مقرراتی باید از مرجع تخصصی صالح بیایند و L03 به‌تنهایی صلاحیت تعیین آن‌ها را ندارد.\nNAC-05 — انتقال سوگیری و عدالت به ساختار L03\nشناسه یا بند تازه‌ای اضافه نشد، چون محل حاکمیتی آن طبق سابقه تصمیم پروژه جداگانه باید تعیین شود. افزودن آن اکنون می‌توانست دامنه و ساختار تثبیت‌شده L03 را بی‌تصمیم گسترش دهد.\nNAC-06 — تلقی فهرست تغییرات به‌عنوان راستی‌آزمایی کامل\nرد شد؛ سجل تغییرات شفافیت می‌دهد اما به‌خودی‌خود اثبات نمی‌کند تمام متن‌ها، وابستگی‌ها یا رفتار اجرایی راستی‌آزمایی شده‌اند.\nثبت فریز خط مبنا — ۱۹ اکتبر ۲۰۲۶\nمبنای فریز: دستور صریح مالک پروژه برای اعمال، تثبیت و فریز نسخه پس از بررسی نقد.\nدامنه فریز: محتوای این فایل، ساختار ده‌بخشی، ۴۱ شناسه بند، اصلاحات پذیرفته‌شده و سجل تعیین تکلیف نقد؛ هر تغییر بعدی باید با شناسه نسخه جدید، دلیل، دامنه، مقایسه قبل/بعد و ارزیابی اثر ثبت شود.\nمرز فریز: فریز به معنی جلوگیری از تغییر بی‌ردپا در این خط مبناست؛ به معنی تصویب نهایی تمام بندها، بسته‌شدن وابستگی‌ها، تکمیل ممیزی ۴۱ بند، تأیید انطباق مقرراتی یا اثبات پیاده‌سازی اجرایی نیست.\nوابستگی‌های باز در زمان فریز: (۱) واژگان رسمی وضعیت و انتقال‌های مجاز، (۲) مرجع رسمی سلسله‌مراتب منابع، (۳) سیاست خط مبنا، (۴) ممیزی کامل هم‌پوشانی/تعارض ۴۱ بند، (۵) تطبیق با اسناد مرجع و V&V، (۶) معیارهای تخصصی پذیرش از مراجع صالح.\nقاعده تغییر پس از فریز: اصلاحات بعدی فقط در نسخه/تغییر کنترل‌شده انجام شوند؛ این فایل به‌عنوان سابقهٔ فریز‌شده حفظ شود و بی‌صدا بازنویسی نشود.",
+  "source_occurrences": [
+    {
+      "heading_paragraph": 1320,
+      "heading": "L03-S10-C05 — نگهداری پس از تکمیل",
+      "body": [
+        {
+          "paragraph": 1321,
+          "text": "تکمیل نیاز به نگهداری را پایان نمی‌دهد. محرک‌های بازبینی مانند خطا، تغییر دامنه/مقررات، تغییر مرجع بالادستی یا شواهد جدید تعریف شوند؛ تاریخچه، دلیل و اقلام وابسته حفظ شوند."
+        },
+        {
+          "paragraph": 1322,
+          "text": "تصمیم‌های باز برای مالک پروژه"
+        },
+        {
+          "paragraph": 1323,
+          "text": "واژگان و انتقال‌های وضعیت با سند ۳، دفتر تصمیم‌ها، چارچوب V&V و ثبت شواهد تطبیق داده شوند؛ این پیش‌نویس فهرست نهایی را تصویب نمی‌کند."
+        },
+        {
+          "paragraph": 1324,
+          "text": "سلسله‌مراتب حاکمیتی موجود فقط با ارجاع به مرجع رسمی اعمال شود و به اختلاف علمی/قانونی تعمیم نیابد."
+        },
+        {
+          "paragraph": 1325,
+          "text": "روابط ردیابی با واژه‌نامه و چارچوب V&V تطبیق داده شوند؛ مثال‌های انگلیسی هنوز رسمی نیستند."
+        },
+        {
+          "paragraph": 1326,
+          "text": "فراداده اجباری بر اساس نوع قلم، اهمیت تصمیم و ریسک تعریف و به اسناد تخصصی ارجاع داده شود."
+        },
+        {
+          "paragraph": 1327,
+          "text": "سوگیری و عدالت، چون محل حاکمیتی آن‌ها تعیین نشده، در این نسخه شناسه تازه نمی‌گیرند و نیازمند تصمیم جداگانه‌اند."
+        },
+        {
+          "paragraph": 1328,
+          "text": "وجود بند یا ماتریس ردیابی اثبات پیاده‌سازی نیست؛ ادعای اجرا نیازمند کد، پیکربندی، آزمون و شواهد اجرایی است."
+        },
+        {
+          "paragraph": 1329,
+          "text": "مبنای روش‌شناختی"
+        },
+        {
+          "paragraph": 1330,
+          "text": "این منابع روش‌شناختی‌اند و انطباق رسمی پروژه را اثبات نمی‌کنند:"
+        },
+        {
+          "paragraph": 1331,
+          "text": "1. NASA Systems Engineering Handbook — Requirements Management: https://www.nasa.gov/reference/6-2-requirements-management/"
+        },
+        {
+          "paragraph": 1332,
+          "text": "2. NASA Systems Engineering Handbook — Appendix C/D/E: https://www.nasa.gov/reference/system-engineering-handbook-appendix/"
+        },
+        {
+          "paragraph": 1333,
+          "text": "3. NIST AI Risk Management Framework 1.0: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"
+        },
+        {
+          "paragraph": 1334,
+          "text": "4. FDA/EMA — Guiding Principles of Good AI Practice in Drug Development (2026): https://www.fda.gov/about-fda/artificial-intelligence-drug-development/guiding-principles-good-ai-practice-drug-development"
+        },
+        {
+          "paragraph": 1335,
+          "text": "5. FDA — AI to Support Regulatory Decision-Making for Drug and Biological Products, Draft Guidance (January 2025): https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological"
+        },
+        {
+          "paragraph": 1336,
+          "text": "نتیجه"
+        },
+        {
+          "paragraph": 1337,
+          "text": "این سند، خط مبنای فریز‌شدهٔ بازبینی L03-DRAFT-v0.3-frozen-baseline است. به دستور صریح مالک پروژه در ۱۹ اکتبر ۲۰۲۶، همین محتوای موجود و سجل تصمیم‌های نقد به‌عنوان مبنای کنترل‌شدهٔ ادامهٔ کار فریز شد. این فریز، تصویب نهایی محتوای تخصصی/قانونی، اثبات انطباق، اجرای کنترل‌ها یا تکمیل ممیزی ۴۱ بند نیست. واژگان رسمی وضعیت، سلسله‌مراتب منابع و سیاست خط مبنا همچنان وابستگی‌های باز هستند. ممیزی کامل هم‌پوشانی و سازگاری هر ۴۱ بند هنوز انجام‌شده تلقی نمی‌شود؛ این موارد باید در تغییر بعدیِ کنترل‌شده بررسی شوند. ساختار ده‌بخشی و شناسه‌های ۴۱ بند حفظ شده‌اند."
+        },
+        {
+          "paragraph": 1339,
+          "text": "سجل تغییرات این بازبینی — پیوست کنترلی خارج از ساختار رسمی L03"
+        },
+        {
+          "paragraph": 1340,
+          "text": "شناسه سند پایه: L03-DRAFT-v0.3-frozen-baseline. وضعیت: فریز‌شده به‌عنوان خط مبنای بازبینی، نه مصوب نهایی. این سجل خلاصه تغییرات این نوبت است و جایگزین مقایسه ماشینی/بندبه‌بند نسخه‌ها یا شواهد مستقل راستی‌آزمایی نیست."
+        },
+        {
+          "paragraph": 1341,
+          "text": "موارد نقد که در متن هنجاری L03 مستقیماً اعمال نشدند"
+        },
+        {
+          "paragraph": 1342,
+          "text": "NAC-01 — تثبیت واژگان رسمی وضعیت‌ها"
+        },
+        {
+          "paragraph": 1343,
+          "text": "قابل قبول به‌عنوان نیاز، اما نه به‌عنوان تعریف فوری در L03؛ نقد خود تأیید می‌کند که مرجع رسمی هنوز باید شناسایی شود. ساختن واژگان و انتقال‌های مجاز بدون آن مرجع می‌تواند با سند ۳، دفتر تصمیم‌ها یا V&V تعارض ایجاد کند. بنابراین به‌عنوان وابستگی باز حفظ شد."
+        },
+        {
+          "paragraph": 1344,
+          "text": "NAC-02 — تعیین سلسله‌مراتب منابع و سیاست خط مبنا در همین سند"
+        },
+        {
+          "paragraph": 1345,
+          "text": "در این مرحله اعمال نشد؛ L03 نباید بدون اختیار قواعد بالادستی پروژه را بازتعریف کند. متن فقط الزام به ارجاع به مرجع صالح را نگه می‌دارد و تعیین مرجع را برای تصمیم مالک/سند رسمی باز می‌گذارد."
+        },
+        {
+          "paragraph": 1346,
+          "text": "NAC-03 — ادعای تکمیل ممیزی ۴۱ بند"
+        },
+        {
+          "paragraph": 1347,
+          "text": "اعمال نشد، چون ممیزی کامل در این مرحله اجرا نشده است. افزودن عبارت دال بر تکمیل، ادعای بدون شاهد ایجاد می‌کرد. نیاز به ممیزی به‌صراحت باز نگه داشته شد."
+        },
+        {
+          "paragraph": 1348,
+          "text": "NAC-04 — افزودن معیارهای تخصصی پذیرش به L03"
+        },
+        {
+          "paragraph": 1349,
+          "text": "اعمال نشد؛ معیارهای علمی، فنی و مقرراتی باید از مرجع تخصصی صالح بیایند و L03 به‌تنهایی صلاحیت تعیین آن‌ها را ندارد."
+        },
+        {
+          "paragraph": 1350,
+          "text": "NAC-05 — انتقال سوگیری و عدالت به ساختار L03"
+        },
+        {
+          "paragraph": 1351,
+          "text": "شناسه یا بند تازه‌ای اضافه نشد، چون محل حاکمیتی آن طبق سابقه تصمیم پروژه جداگانه باید تعیین شود. افزودن آن اکنون می‌توانست دامنه و ساختار تثبیت‌شده L03 را بی‌تصمیم گسترش دهد."
+        },
+        {
+          "paragraph": 1352,
+          "text": "NAC-06 — تلقی فهرست تغییرات به‌عنوان راستی‌آزمایی کامل"
+        },
+        {
+          "paragraph": 1353,
+          "text": "رد شد؛ سجل تغییرات شفافیت می‌دهد اما به‌خودی‌خود اثبات نمی‌کند تمام متن‌ها، وابستگی‌ها یا رفتار اجرایی راستی‌آزمایی شده‌اند."
+        },
+        {
+          "paragraph": 1354,
+          "text": "ثبت فریز خط مبنا — ۱۹ اکتبر ۲۰۲۶"
+        },
+        {
+          "paragraph": 1355,
+          "text": "مبنای فریز: دستور صریح مالک پروژه برای اعمال، تثبیت و فریز نسخه پس از بررسی نقد."
+        },
+        {
+          "paragraph": 1356,
+          "text": "دامنه فریز: محتوای این فایل، ساختار ده‌بخشی، ۴۱ شناسه بند، اصلاحات پذیرفته‌شده و سجل تعیین تکلیف نقد؛ هر تغییر بعدی باید با شناسه نسخه جدید، دلیل، دامنه، مقایسه قبل/بعد و ارزیابی اثر ثبت شود."
+        },
+        {
+          "paragraph": 1357,
+          "text": "مرز فریز: فریز به معنی جلوگیری از تغییر بی‌ردپا در این خط مبناست؛ به معنی تصویب نهایی تمام بندها، بسته‌شدن وابستگی‌ها، تکمیل ممیزی ۴۱ بند، تأیید انطباق مقرراتی یا اثبات پیاده‌سازی اجرایی نیست."
+        },
+        {
+          "paragraph": 1358,
+          "text": "وابستگی‌های باز در زمان فریز: (۱) واژگان رسمی وضعیت و انتقال‌های مجاز، (۲) مرجع رسمی سلسله‌مراتب منابع، (۳) سیاست خط مبنا، (۴) ممیزی کامل هم‌پوشانی/تعارض ۴۱ بند، (۵) تطبیق با اسناد مرجع و V&V، (۶) معیارهای تخصصی پذیرش از مراجع صالح."
+        },
+        {
+          "paragraph": 1359,
+          "text": "قاعده تغییر پس از فریز: اصلاحات بعدی فقط در نسخه/تغییر کنترل‌شده انجام شوند؛ این فایل به‌عنوان سابقهٔ فریز‌شده حفظ شود و بی‌صدا بازنویسی نشود."
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\n\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r",
+      "candidate": ""
+    },
+    {
+      "kind": "delete",
+      "matrix": "\r\nVersion 0.7 — Applied corrections (20 October 2026)\r\n1. Added working definitions and permitted-value guidance for Content Type, Decision Status, and Maturity Stage. These are explicitly provisional and do not close L03’s controlled-vocabulary dependency.\r\n2. Updated stale consolidation metadata from v0.5 to v0.7 and corrected the document version in the cover metadata.\r\n3. Reordered the detailed body so the frozen L01-S01 block precedes L01-S02–S15, consistent with canonical section order.\r\n4. Corrected the C03 transfer heading to “Scientific Autonomy and Protected Governance” and removed the orphan duplicate C03 heading; clause body text was retained.\r\n5. Historical status statements in earlier revision notes are retained as historical record only. Current status: L01-S01-C01–C06, L01-S02–S15, L02-S01–S10, and L03 are OWNER-APPROVED as part of Catalog V2 v0.9 by explicit owner decision dated 21 October 2026. Earlier proposed/pending/review-baseline descriptions are superseded for current status.\r\n6. Remaining open items: complete source-to-clause traceability audit; confirm official controlled status vocabulary and transitions; define authoritative source precedence and baseline policy; complete L03 41-clause overlap/consistency audit; align L03 with V&V/reference documents; and obtain domain-specific acceptance criteria from competent authorities. No claim is made that these items are complete.",
+      "candidate": ""
+    }
+  ]
+}

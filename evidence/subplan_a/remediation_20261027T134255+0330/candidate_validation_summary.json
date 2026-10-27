@@ -1,0 +1,11 @@
+{
+  "candidate_clause_rows": 174,
+  "unique_clause_ids": 174,
+  "candidate_discrepancies": 4,
+  "topics": 25,
+  "open_items": 5,
+  "components": 17,
+  "contracts": 9,
+  "invariants": 10,
+  "failures": []
+}

@@ -12,13 +12,17 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "evidence" / "subplan_a"
-V2 = ROOT.parent / "V.2"
-RELEASE = V2 / "owner files" / "Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)" / "release"
+# V.3 is the authoritative working root. Its owner package is used for
+# current source bytes; the nested V.2 tree is retained only for historical
+# reports and comparison artifacts.
+V2 = ROOT / "V.2"
+OWNER_PACKAGE = ROOT / "owner files" / "Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)"
+RELEASE = OWNER_PACKAGE / "release"
 REPORTS = V2 / "06_REPORTS"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 SOURCES = {
-    "active_archive_584": V2 / "owner files" / "Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1).zip",
+    "active_archive_584": ROOT / "owner files" / "Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1).zip",
     "archive_090_historical": V2 / "08_ARCHIVE" / "derived_releases" / "Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1).zip",
     "document_02_rev15.7": RELEASE / "02_Architecture_Topics_and_Decisions_Register_rev15.7.docx",
     "document_03_v1.0": RELEASE / "03_Project_Catalog_v1.0_CONTENT_REISSUE.docx",

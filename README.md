@@ -12,11 +12,17 @@ V3 is an early implementation of an evidence-linked pharmaceutical assessment sy
 
 ## Backend
 
-Requires Python 3.11 or newer. From the repository root, install the package and run the unit tests:
+Requires Python 3.11 or newer. The backend uses a `src` layout, so from the repository root set `PYTHONPATH` to `backend/src` and run the unit tests:
 
 ```powershell
-python -m pip install ./backend
+$env:PYTHONPATH = (Resolve-Path .\backend\src).Path
 python -m unittest discover -s backend/tests -v
+```
+
+On a POSIX shell, run the equivalent command:
+
+```sh
+PYTHONPATH=backend/src python -m unittest discover -s backend/tests -v
 ```
 
 Build a wheel with `python -m pip wheel --no-deps ./backend --wheel-dir dist`. Start the API with `python -m pharma_expert.api.local_server --port 8000`.

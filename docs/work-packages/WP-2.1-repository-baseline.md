@@ -1,13 +1,13 @@
 ﻿# WP-2.1 — Repository baseline and Git hygiene
 
-**Audit date:** 2026-10-28 (Europe/Berlin)
-**Status:** PARTIAL; items remain independently tagged below. WP-2.2 and WP-2.3 are not started.
+**Audit date:** 2026-10-29 (Asia/Tehran)
+**Status:** PARTIAL pending commit of this reconciliation. The defined repository criteria are otherwise satisfied; WP-2.2 and WP-2.3 are not started.
 
 ## Observed repository state
 
-Commands were run from `D:\Molecule to Market\V.3`. Git root is that directory. Current branch is `main`; `HEAD` is commit `02e396a` (`chore: establish V3 application foundation`). No remote is configured. Author identity is already configured as `Ashkanftm <Ashkanftm73@gmail.com>` and was not changed.
+Commands were run from `D:\Molecule to Market\V.3`. Git root is that directory. Current branch is local `main`; `HEAD` is commit `3ebc2be4a118faafe08a3e3c480d2e70cf224e71` (`Reconcile V3 baseline validator paths`). Existing repository history is preserved; this is not an initial commit. No remote is configured, so only the local branch and commit are verifiable. Author identity is already configured as `Ashkanftm <Ashkanftm73@gmail.com>` and was not changed.
 
-The working tree was already dirty: `docs/EXECUTION_PLAN.md` and `reports/latest_task_report.md` are modified, and `docs/work-packages/` contains pre-existing untracked files. These paths are preserved and are not included in the WP-2.1 commit. Ignored local material includes `.phase1-check/`, `.vite/`, `frontend/node_modules/`, `frontend/dist/`, Python caches, build/egg-info output, and runtime logs.
+The current working tree reports only untracked `V.2/` and `owner files/`. Both are protected owner material and are intentionally excluded from staging; neither directory was modified or staged. Ignored local material includes `.phase1-check/`, `.vite/`, `frontend/node_modules/`, `frontend/dist/`, Python caches, build/egg-info output, and runtime logs.
 
 ## Item status and evidence
 
@@ -21,8 +21,8 @@ The working tree was already dirty: `docs/EXECUTION_PLAN.md` and `reports/latest
 | 2.1.6 generated-data policy | PASS | Policy below distinguishes synthetic fixtures from local/user-derived, licensed, sensitive, large, or runtime-generated data. |
 | 2.1.7 line endings | PASS | Added `.gitattributes` with `* text=auto`; no mass conversion was run. Existing Windows/Node/Python files retain their current content. |
 | 2.1.8 commit naming convention | PASS | This record defines `type: short imperative description`, with types `feat`, `fix`, `docs`, `test`, `build`, `chore`, and `refactor`; existing history is unchanged. |
-| 2.1.9 new V3 baseline commit | BLOCKED | Existing history is preserved (`02e396a`). Explicit staging was attempted only for the reviewed path list, but Git cannot create `.git/index.lock` (`Permission denied`); no staging or commit occurred. |
-| 2.1.10 working-tree artifact reconciliation | PARTIAL / BLOCKED | The active working matrix and validator summaries were retained. All three validators exit 0: 174 clauses, 170 exact matches, four explicitly corrected clauses, and zero failures. Superseded untracked iterations (`clause_matrix_candidate_corrected_v2.csv`, `_v3.csv`, `_v4.csv`, and `clause_matrix_v3_working.pre_hash_reconciliation.csv`) were removed as reproducible intermediate/candidate outputs; the final v1 candidate and checkpoint remain evidence. The tree cannot be declared clean because the required commit is blocked by Git index permissions and the reviewed changes remain in the worktree. |
+| 2.1.9 new V3 baseline commit | PASS (bounded local evidence) | Commit `3ebc2be4a118faafe08a3e3c480d2e70cf224e71` exists on local `main` and contains the reviewed baseline reconciliation. Existing history is preserved; no claim is made about a remote because none is configured. |
+| 2.1.10 working-tree artifact reconciliation | PASS (scoped) | Current status is limited to intentionally protected, untracked `V.2/` and `owner files/`; they are excluded from staging and were not modified. `git diff --check` exits 0. LF-to-CRLF messages are Git warnings from `core.autocrlf` handling, not whitespace errors; no mass normalization occurred. The baseline validator exits 0 with 25 topics, 5 open items, 17 components, 6 requirements, 174 clauses, four corrected clauses, and zero failures. The separate Subplan A structural validator exits 0 with 13 sources, 174 clause rows, 170 exact matches, 4 historical mismatches, and zero validation failures; this is not Subplan A gate acceptance. |
 
 ## Generated-data and commit policy
 
@@ -31,6 +31,10 @@ The working tree was already dirty: `docs/EXECUTION_PLAN.md` and `reports/latest
 - Commit messages use `<type>: <imperative summary>`; keep one bounded purpose per commit. Do not rewrite existing messages or history.
 
 ## Changelog
+
+- **2026-10-29 — commit retry outcome:** Explicit staging of only this WP-2.1 record and `reports/latest_task_report.md` was rejected because Git could not create `.git/index.lock` (`Permission denied`). No files were staged, no commit was created, and no permissions or protected directories were changed. The prior local baseline commit remains valid evidence, but this reconciliation is left uncommitted; status is therefore PARTIAL until the owner resolves the repository index permission issue.
+
+- **2026-10-29 — WP-2.1 closure reconciliation:** Rechecked the repository after commit `3ebc2be4a118faafe08a3e3c480d2e70cf224e71`. The prior blocked-commit statements are superseded: the bounded commit exists on local `main`, and `git diff --check` exits 0. No remote is configured, so remote default-branch or push state is outside evidence. Current untracked `V.2/` and `owner files/` are protected and intentionally excluded; the tree is not described as globally clean. LF-to-CRLF notices are warnings, not errors, and no mass normalization occurred. Both validators pass; the Subplan A historical mismatch count remains distinct from Subplan A gate acceptance.
 
 - **2026-10-29 — WP-2.1.1 remediation recheck:** Required read-only checks completed from the V3 root: branch `main`; recent history `8a09fc6`, `02e396a`, `8a09fc6` as reported by the bounded command; `.git/index.lock` absent; `.git` ACL output includes explicit deny entries for write/delete/read-permissions on the current sandbox principals. The current worktree contains modified `README.md`, `evidence/subplan_a/source_inventory.csv`, `reports/latest_task_report.md`, and `tools/validate_subplan_a.py`, plus untracked `V.2/` and `owner files/`. The exact reviewed candidate set required for staging is not unambiguous in the local baseline/report, and it does not match the current worktree snapshot. No staging, cached diff check, or commit was attempted. No ACLs, permissions, V.2 content, source authority, gates, or other work packages were changed.
 - **2026-10-29 — source-plan mismatch:** The available local WP-2.1 document defines clauses 2.1.1–2.1.10 only. No locally available 2.1.11 or 2.1.12 clause was found in the bounded baseline/report inspection; neither clause is marked PASS or added.

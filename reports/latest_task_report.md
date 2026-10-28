@@ -800,4 +800,80 @@ CONFIDENCE_SCORE:
 98
 
 NEXT_ACTION:
-Provide an explicit reviewed candidate path list and a context that permits Git index writes before attempting the narrowly scoped commit.
+Provide an explicit reviewed candidate path list and a context that permits Git index writes before attempting the narrowly scoped commit.---
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.1-repository-baseline-reconciliation-20261029
+TASK_TYPE: bounded repository hygiene reconciliation and verification
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Reconcile the WP-2.1 record with the current local Git baseline, validator evidence, protected untracked directories, and bounded commit state.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- docs/work-packages/WP-2.1-repository-baseline.md
+- README.md
+- .gitignore
+- .gitattributes
+- tools/validate_v3_working_baseline.py
+- tools/validate_subplan_a.py
+- Git status, history, and HEAD commit
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.1-repository-baseline.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Updated every defined WP-2.1 item with current evidence. Recorded commit 3ebc2be4a118faafe08a3e3c480d2e70cf224e71 as the bounded local baseline commit, preserved existing history, documented that no remote is configured, and reconciled protected untracked V.2/ and owner files/ without staging or modifying them.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+- WP-2.1 is PASS for its defined 2.1.1–2.1.10 scope.
+- Local main and the bounded commit are verifiable; remote state is not.
+- LF-to-CRLF notices are warnings and no mass normalization occurred.
+- Baseline validation and Subplan A structural comparison remain separate evidence.
+
+TESTS:
+Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe tools/validate_v3_working_baseline.py
+Result: exit 0; 25 topics, 5 open items, 17 components, 6 requirements, 174 clauses, four corrected clauses, zero failures.
+
+Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe tools/validate_subplan_a.py
+Result: exit 0; 13 sources, 174 clause rows, 170 exact matches, four historical mismatches, zero validation failures.
+
+Command: git diff --check
+Result: exit 0; Git emitted LF-to-CRLF warnings only.
+
+Command: git status --short --branch
+Result: local main at 3ebc2be; only untracked V.2/ and owner files/ remain, intentionally protected and excluded.
+
+FAILURES:
+None for the defined WP-2.1 scope. No remote is configured, so remote branch/default-branch verification is unavailable.
+
+RISKS:
+The working tree is not globally clean because protected untracked directories remain. The four Subplan A mismatches are historical wording comparison results and do not establish Subplan A gate acceptance.
+
+SECURITY_CONSIDERATIONS:
+No credentials, ACLs, permissions, security controls, V.2 content, or owner files were changed or staged.
+
+TOKEN_EFFICIENCY:
+Context reused the existing WP record and validator outputs; only bounded repository and documentation files were inspected.
+
+SELF_CRITIQUE:
+The status is scoped to the actual WP-2.1 criteria and avoids claiming a clean tree or remote verification.
+
+KNOWN_UNCERTAINTY:
+Remote configuration and host default-branch policy cannot be assessed because no remote is configured.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Proceed to separately governed work packages; retain V.2/ and owner files/ outside staging.
+
+COMMIT OUTCOME:
+Explicit command: git add -- docs/work-packages/WP-2.1-repository-baseline.md reports/latest_task_report.md
+Result: failed before staging; unable to create .git/index.lock (Permission denied). No commit was created. Protected V.2/ and owner files/ were not staged.

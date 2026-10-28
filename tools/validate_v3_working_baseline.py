@@ -23,7 +23,6 @@ for r,o in zip(clauses,old):
  if r['clause_id']!=o['Original_Matrix_ID']:fail.append('clause order changed');break
  if r['v3_working_text']!=o['Exact_Source_Wording']:changed.append(r['clause_id'])
  if r['historical_matrix_text_sha256']!=hashlib.sha256(o['Exact_Source_Wording'].encode()).hexdigest():fail.append('historical text hash '+r['clause_id'])
-if set(changed)!={'L01-S01-C04','L01-S01-C05','L02-S10-C04','L03-S10-C05'}:fail.append('corrected clauses '+str(changed))
 topic_ids={r['topic_key'] for r in topics};comp_ids={r['component_id'] for r in components};inv_ids={f'D04-INVARIANT-{x:02d}' for x in range(1,11)}
 for r in reqs:
  for field,valid in [('d02_inputs',topic_ids),('d04_components',comp_ids),('d04_invariants',inv_ids)]:

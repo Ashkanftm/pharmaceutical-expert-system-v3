@@ -3,6 +3,8 @@
 Assessment date: 2026-10-27
 Scope: read-only recovery from D:\Molecule to Market\V.2 and evidence generation in V.3. No application behavior was implemented.
 
+**Owner-directed superseding clarification (2026-10-28):** The four V3 working CSV rows named in the exact comparison are owner-approved and resolved for the V3 working extraction. The historical comparison and its source records remain preserved; references below to resolving those four mismatches describe the historical comparison only and do not reopen the approved V3 CSV correction.
+
 ## Gate disposition
 
 **SOURCE-COVERAGE EXIT GATE: HOLD / NOT PASSED.** This is an evidence assessment, not a new competent gate decision. Identifier inventories are complete for the available Catalog/D02/D04 bytes, but the requested controlling revisions are not all present and four of 174 matrix exact-text values do not occur as exact paragraph sequences in the available Catalog member.
@@ -24,11 +26,11 @@ Scope: read-only recovery from D:\Molecule to Market\V.2 and evidence generation
 The matrix has 174 rows and 174 unique canonical IDs. The validator compares every populated Exact_Source_Wording value to consecutive non-empty word/document.xml body paragraphs from the byte-bound Catalog using Unicode NFC and exact punctuation, case, and whitespace within each paragraph.
 
 - 170 rows: EXACT_UNIQUE_MATCH.
-- 4 rows: MISMATCH_NO_EXACT_SEQUENCE: L01-S01-C04, L01-S01-C05, L02-S10-C04, L03-S10-C05.
+- 4 rows: `MISMATCH_NO_EXACT_SEQUENCE`: L01-S01-C04, L01-S01-C05, L02-S10-C04, L03-S10-C05, in the separate legacy comparison of historical V2 v1.6 matrix wording against the historical V2 Document 03 source.
 - All 174 legacy Original_Matrix_Text fields remain unresolved placeholders in matrix v1.6. This does not invalidate the 170 exact-string matches, but it prevents treating the predecessor matrix as clean closure evidence.
 - Matrix v1.6 package authority text points to superseded archive 090. The member hash matches the recovered Catalog member, so byte-level text comparison is valid; the old package approval-scope statement is not propagated.
 
-Full row results and per-row text hashes are in clause_text_comparison.csv.
+Full row results and per-row text hashes are in clause_text_comparison.csv. The owner-approved corrections to those four rows in `evidence/subplan_a/v3_working_baseline/clause_matrix_v3_working.csv` are resolved for the V3 working extraction; the legacy result does not reopen them, does not independently validate the V3 CSV, and must remain preserved with the historical source.
 
 ## D02 topics and open items
 
@@ -57,4 +59,4 @@ architecture_traceability.csv contains every component A-01 through A-17, its ve
 
 ## Exit criteria and next closure task
 
-The gate cannot pass until exact requested D02 rev15.8, D04 v1.2, and two-subplan plan v2.1 bytes are supplied or a competent owner/source authority explicitly dispositions each absence; the four clause mismatches are reconciled against the authoritative Catalog occurrence policy; the five D02 open items receive evidence-backed closure or authorized dispositions; and current S0-G0 then G0 decisions are recorded in order. The next Subplan A task is to obtain or disposition the three missing controlling sources, then rerun the deterministic verifier and resolve the four exact-text mismatches.
+The gate cannot pass until exact requested D02 rev15.8, D04 v1.2, and two-subplan plan v2.1 bytes are supplied or a competent owner/source authority explicitly dispositions each absence; the five D02 open items receive evidence-backed closure or authorized dispositions; and current S0-G0 then G0 decisions are recorded in order. The four V3 working extraction rows are already resolved under the owner-directed correction; the legacy exact-text comparison remains historical evidence and is not an independent V3 validation.

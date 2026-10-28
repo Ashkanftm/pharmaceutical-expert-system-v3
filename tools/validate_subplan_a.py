@@ -211,7 +211,9 @@ def main() -> int:
         failures.append(f"D04 expected 9 contracts/10 invariants, found {len(contracts)}/{len(invariants)}")
 
     summary = {
-        "source_count": len(inventory), "clause_rows": len(comparisons), "clause_results": dict(result_counts),
+        "source_count": len(inventory), "clause_rows": len(comparisons),
+        "clause_comparison_scope": "Historical V2 matrix wording against historical V2 Document 03; separate from the owner-approved V3 working extraction corrections",
+        "clause_results": dict(result_counts),
         "topic_rows": len(topics), "open_item_rows": len(issues), "component_rows": len(components),
         "contract_rows": len(contracts), "invariant_rows": len(invariants), "validation_failures": failures,
     }

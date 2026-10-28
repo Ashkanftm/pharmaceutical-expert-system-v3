@@ -1,6 +1,7 @@
 {
   "source_count": 13,
   "clause_rows": 174,
+  "clause_comparison_scope": "Historical V2 matrix wording against historical V2 Document 03; separate from the owner-approved V3 working extraction corrections",
   "clause_results": {
     "EXACT_UNIQUE_MATCH": 170,
     "MISMATCH_NO_EXACT_SEQUENCE": 4

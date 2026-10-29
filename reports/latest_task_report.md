@@ -965,3 +965,11 @@ Effective identity: desktop-02lj9epcodexsandboxonline. .git and .git/HEAD ACLs c
 
 VERIFICATION:
 The requested moves completed. git diff --cached --check and staged scope review could not run for the intended complete candidate because staging was blocked. No commit hash exists. The original user-staged baseline/report changes remain staged; this task's remaining changes and Document/ remain unstaged. WP status remains PARTIAL / NOT VERIFIED.
+## Repository Evidence Update - 2026-10-30
+- Commit: `3139934` - `chore: track PA-00B-010 snapshot contents`.
+- Result: `Document/V.2/09_SNAPSHOT_PA-00B-010` is tracked as ordinary repository files; the previous mode-160000 gitlink was removed.
+- Commit summary: 48 files changed; 2,508 insertions and one deletion.
+- Historical snapshot contents were preserved. Existing whitespace issues were not normalized; the commit used command-scoped whitespace configuration.
+- Nested Git metadata was retained separately at `Document/V.2/09_SNAPSHOT_PA-00B-010.git-metadata-hold/`, with an additional backup under the user's local Temp directory.
+- The metadata-hold directory and an unrelated malformed-name untracked item remain excluded from the commit.
+- This records repository structure and commit evidence only; it does not establish semantic traceability, approval validity, or gate passage.

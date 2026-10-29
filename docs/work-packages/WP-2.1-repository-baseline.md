@@ -5,9 +5,9 @@
 
 ## Observed repository state
 
-Commands were run from `D:\Molecule to Market\V.3`. Git root is that directory. Current branch is local `main`; the WP-2.1 baseline commit is `3ebc2be4a118faafe08a3e3c480d2e70cf224e71` (`Reconcile V3 baseline validator paths`), and the latest documentation closure commit is `1b0c0a2752fc1c24a872bdf14b7eb1be1d3b213a` (`docs: close WP-2.1 repository baseline`). Existing repository history is preserved; this is not an initial commit. No remote is configured, so only the local branch and commits are verifiable. Author identity is already configured as `Ashkanftm <Ashkanftm73@gmail.com>` and was not changed.
+Commands were run from `D:\Molecule to Market\V.3`. Git root is that directory. Current branch is local `main`; verified `HEAD` is `3c3ca49f858eea270aa23a3ec4bef9a24b4922e7` (`docs: finalize WP-2.1 status`). Existing repository history is preserved; this is not an initial commit. No remote is configured, so only the local branch and commits are verifiable. Author identity is already configured as `Ashkanftm <Ashkanftm73@gmail.com>` and was not changed.
 
-The current working tree reports only untracked `V.2/` and `owner files/`. Both are protected owner material and are intentionally excluded from staging; neither directory was modified or staged. Ignored local material includes `.phase1-check/`, `.vite/`, `frontend/node_modules/`, `frontend/dist/`, Python caches, build/egg-info output, and runtime logs.
+The current working tree reports modified, uncommitted `reports/latest_task_report.md`, plus untracked `V.2/` and `owner files/`. The report is a known, intentionally uncommitted documentation/evidence artifact; its historical status statement omitted its own modification. Both protected directories are intentionally excluded from staging and remain untouched. Ignored local material includes `.phase1-check/`, `.vite/`, `frontend/node_modules/`, `frontend/dist/`, Python caches, build/egg-info output, and runtime logs.
 
 ## Item status and evidence
 
@@ -22,7 +22,7 @@ The current working tree reports only untracked `V.2/` and `owner files/`. Both 
 | 2.1.7 line endings | PASS | Added `.gitattributes` with `* text=auto`; no mass conversion was run. Existing Windows/Node/Python files retain their current content. |
 | 2.1.8 commit naming convention | PASS | This record defines `type: short imperative description`, with types `feat`, `fix`, `docs`, `test`, `build`, `chore`, and `refactor`; existing history is unchanged. |
 | 2.1.9 new V3 baseline commit | PASS (bounded local evidence) | Commit `3ebc2be4a118faafe08a3e3c480d2e70cf224e71` exists on local `main` and contains the reviewed baseline reconciliation. Existing history is preserved; no claim is made about a remote because none is configured. |
-| 2.1.10 working-tree artifact reconciliation | PASS (scoped) | Current status is limited to intentionally protected, untracked `V.2/` and `owner files/`; they are excluded from staging and were not modified. `git diff --check` exits 0. LF-to-CRLF messages are Git warnings from `core.autocrlf` handling, not whitespace errors; no mass normalization occurred. The baseline validator exits 0 with 25 topics, 5 open items, 17 components, 6 requirements, 174 clauses, four corrected clauses, and zero failures. The separate Subplan A structural validator exits 0 with 13 sources, 174 clause rows, 170 exact matches, 4 historical mismatches, and zero validation failures; this is not Subplan A gate acceptance. |
+| 2.1.10 working-tree artifact reconciliation | PASS (scoped) | Current status includes the known, intentionally uncommitted `reports/latest_task_report.md` documentation/evidence artifact and protected, untracked `V.2/` and `owner files/`; the report is not a repository baseline input, and the protected directories remain excluded from staging and untouched. `git diff --check` exits 0. LF-to-CRLF messages are Git warnings from `core.autocrlf` handling, not whitespace errors; no mass normalization occurred. The baseline validator exits 0 with 25 topics, 5 open items, 17 components, 6 requirements, 174 clauses, four corrected clauses, and zero failures. The separate Subplan A structural validator exits 0 with 13 sources, 174 clause rows, 170 exact matches, 4 historical mismatches, and zero validation failures; this is not Subplan A gate acceptance. Clauses 2.1.1–2.1.9 remain satisfied by the repository, policy, and validator evidence recorded above; the known report modification is documented and does not invalidate those scoped checks. |
 
 ## Generated-data and commit policy
 
@@ -31,6 +31,8 @@ The current working tree reports only untracked `V.2/` and `owner files/`. Both 
 - Commit messages use `<type>: <imperative summary>`; keep one bounded purpose per commit. Do not rewrite existing messages or history.
 
 ## Changelog
+
+- **2026-10-29 — working-tree evidence correction:** Corrected the observed-state record: `reports/latest_task_report.md` remains modified and uncommitted as a known documentation/evidence artifact, while protected untracked `V.2/` and `owner files/` remain untouched and excluded from staging. The report's historical status statement omitted its own modification. Scoped PASS for clauses 2.1.1–2.1.10 is retained because the report change is explicitly documented, the protected directories were not changed, and the repository, policy, and validator evidence for the clauses remains valid; the tree is not described as clean.
 
 - **2026-10-29 — commit retry outcome:** Explicit staging of only this WP-2.1 record and `reports/latest_task_report.md` was rejected because Git could not create `.git/index.lock` (`Permission denied`). No files were staged, no commit was created, and no permissions or protected directories were changed. The prior local baseline commit remains valid evidence, but this reconciliation is left uncommitted; status is therefore PARTIAL until the owner resolves the repository index permission issue.
 

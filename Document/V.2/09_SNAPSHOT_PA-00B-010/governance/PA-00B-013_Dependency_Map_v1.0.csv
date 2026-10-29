@@ -1,0 +1,6 @@
+"ID","Depends_On","Relationship","Status","Evidence"
+"DEP-01","APR-2026-10-23-MASTER-PACKAGE-V2.2 sidecar","Binds exact selected outer archive","SATISFIED","PA-00B-012 decision; sidecar hash fields"
+"DEP-02","Package 090","Contains exact Catalog member bytes","SATISFIED","ECR-PA-00B-013 member SHA-256"
+"DEP-03","Matrix v1.5","Provides prior row IDs and field schema","SATISFIED","Matrix v1.6 CSV successor"
+"DEP-04","Roadmap v1.7 and GDODR v1.0","Define G0 criteria and permitted bounded disposition","SATISFIED","PA-00B-013 G0 decision"
+"DEP-05","Snapshot manifest and Git history","Bind final documentary evidence","PENDING SNAPSHOT FINALIZATION","Snapshot receipt after content commit"

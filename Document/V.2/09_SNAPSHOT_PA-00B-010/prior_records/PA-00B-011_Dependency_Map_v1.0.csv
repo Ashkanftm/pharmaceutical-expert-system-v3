@@ -1,0 +1,7 @@
+ID,Depends_On,Relationship,State,Effect
+DEP-011-01,External package sidecar,Exact 090 package identity approval,Verified,Identifies documentary archive
+DEP-011-02,Selected Catalog DOCX hash,Main-body text extraction,Verified,Text readable; does not prove semantic authority
+DEP-011-03,Owner/source authority,cb639-to-090 lineage disposition,Unresolved,Blocks G0 requirement source closure
+DEP-011-04,Original matrix v1.3,174 unique input IDs and placeholder strings,Verified,IDs retained without invented source wording
+DEP-011-05,Snapshot Git repository,Documentary snapshot revision and integrity,Verified,Does not reproduce application behavior
+DEP-011-06,Task owner authorization,Bounded documentary work,Authorized,Not a separate G0 gate decision

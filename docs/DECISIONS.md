@@ -1,5 +1,14 @@
 # Architecture decisions
 
+## WP-2.2 technology stack (bounded selection)
+
+Decision: Retain Python `>=3.11,<3.15` and TypeScript 7.0.2 with React 19.3.1. Pin setuptools 84.2.1 as build backend, optional pytest 9.2.0 and Ruff 0.16.9. Keep an explicit project-local Ruff configuration (`py311`, line length 88, select E4/E7/E9/F/I/UP; exclude UP042 to preserve existing str/Enum interfaces). Generate and check in `backend/uv.lock`. Backend dependencies remain empty; local HTTP and validation remain standard-library/domain based.
+
+Reason: Matches the modular local application and reproducible setup without adding unsupported computation, chemistry, ORM, or schema dependencies.
+
+Status: CLOSED / VERIFIED. Lock consistency, install, lint, format, unittest, pytest, frontend install/tests/build passed. Only `backend/src` and `backend/tests` were mechanically formatted/lint-corrected, and tests were rerun. Evidence and exact commands are recorded in `docs/work-packages/WP-2.2-technology-stack.md`.
+
+Date: 2026-10-30
 ## Controlling owner direction and source authority baseline
 
 Decision: Explicit owner instructions and exact-scope owner decisions are mandatory within their stated scope. Apply the latest attributable decision that explicitly supersedes an earlier decision for that same scope; preserve earlier records as history. A decision about an archive selection, document baseline, or work package does not silently extend to other scopes. Where owner records conflict and no later competent decision resolves the conflict, record the conflict as open and do not infer approval, authority, or gate status.
@@ -8,7 +17,7 @@ Current V.3 direction: V.3 is a greenfield, personal, local, non-clinical educat
 
 Source precedence: (1) current explicit owner instructions and exact-scope owner decisions; (2) exact-byte, currently approved sources within the authority and scope they establish; (3) source registers, change records, and derived readiness/evidence records within their stated evidentiary scope; (4) V.3 working interpretations and implementation records. Derived records cannot approve source packages, appoint roles, grant permissions, authorize execution, or decide gates. Keep ownership, access/change permission, process authorization, and authority to alter protected rules separate.
 
-Resolved scoped precedence: owner disposition PA-PHASEA-OWNER-DISPOSITION-2026-10-27-01 selects archive SHA-256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72 for active V.2 documentation/PA-00A archive selection, superseding the 090 archive only for that selection. The separate exact v2.2 package approval sidecar binds SHA-256 090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8. Later PA-00B lineage report records that the 584 archive differs in Documents 06–09 and 13 package-control members and says approval applicability remains open; release index v2.5 repeats that boundary. Because these records conflict in release recency and scope interpretation, do not treat 584 as extending the sidecar approval to those differing members. For exact package-approval claims, 090 remains the sidecar-bound artifact; 584 remains the owner-selected archive for the limited PA-00A selection.
+Resolved scoped precedence: owner disposition PA-PHASEA-OWNER-DISPOSITION-2026-10-27-01 selects archive SHA-256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72 for active V.2 documentation/PA-00A archive selection, superseding the 090 archive only for that selection. The separate exact v2.2 package approval sidecar binds SHA-256 090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8. Later PA-00B lineage report records that the 584 archive differs in Documents 06â€“09 and 13 package-control members and says approval applicability remains open; release index v2.5 repeats that boundary. Because these records conflict in release recency and scope interpretation, do not treat 584 as extending the sidecar approval to those differing members. For exact package-approval claims, 090 remains the sidecar-bound artifact; 584 remains the owner-selected archive for the limited PA-00A selection.
 
 Other currently bounded V.2 controls recorded by PA-FU release v2.5 and the lineage report: Roadmap v1.7, GDODR v1.0, governance/readiness requirements v1.3, and Project Catalog v1.0 under DCR-PA-FU-011. Their documentary authority does not itself appoint roles, grant permissions, authorize execution, or pass gates. Open decisions include package approval applicability/CON-01, missing requested D02 rev15.8 and D04 v1.2, missing named two-subplan plan v2.1, S0-G0 applicability/current G0 status, and GAP-07 readiness requirements. Resolve each only through competent attributable exact-scope evidence.
 
@@ -24,7 +33,7 @@ Decision: Use one bounded assessment request through a Python standard-library H
 
 Reason: WP-V3-01 permits temporary state. A per-request store keeps the first vertical slice deterministic and avoids adding a database or file-data lifecycle. The result records a human-entered assessment; it never treats linked evidence as scientific validation.
 
-Status: ACTIVE — local educational flow only. Real datasets, public exposure, clinical use and authentication infrastructure remain out of scope.
+Status: ACTIVE â€” local educational flow only. Real datasets, public exposure, clinical use and authentication infrastructure remain out of scope.
 
 Date: 2026-10-27
 
@@ -36,7 +45,7 @@ Reason: The owner's current V.3 direction is greenfield and practical. Requiring
 
 Impact: First package is WP-V3-01 in `docs/V3_FIRST_IMPLEMENTATION_PACKAGE.md`. No clinical claims, drug recommendations, external action, sensitive patient data, or production use is in scope. A change to those boundaries needs a separate decision.
 
-Status: ACTIVE — V.3 working decision. Historical source approvals unchanged.
+Status: ACTIVE â€” V.3 working decision. Historical source approvals unchanged.
 
 Date: 2026-10-27
 
@@ -46,7 +55,7 @@ Decision: Preserve the historical D03 matrix unchanged. In the V.3 working matri
 
 Reason: The comparison is reproducible and the extra text belongs outside the identified clauses. No corrected row is automatically adopted as a V.3 software requirement.
 
-Status: ACTIVE — working extraction only; source approval history is not amended.
+Status: ACTIVE â€” working extraction only; source approval history is not amended.
 
 Date: 2026-10-27
 
@@ -70,7 +79,7 @@ None
 Date:
 2026-10-27
 
-## WP-V3-02 persistence adapter — bounded engineering interpretation
+## WP-V3-02 persistence adapter â€” bounded engineering interpretation
 
 Decision:
 Because no WP-V3-02 objective or criteria were defined in the project records, implement the smallest next package implied by the working baseline: add an opt-in SQLite repository adapter behind the existing AssessmentRepository protocol. Preserve temporary in-memory request storage as the default. Configure persistent mode only through an explicit local database file path.
@@ -82,7 +91,7 @@ Data boundary:
 The SQLite file is local and may contain user-entered assessment data. The containing directory must already exist; the application does not create arbitrary directories. The status endpoint and assessment responses identify persistent mode. The operator stops the server before deleting the file. No encryption, authentication, backups, automated retention, or personal-data processing is introduced. Synthetic or rights-cleared data only.
 
 Status:
-IMPLEMENTED — bounded next-package interpretation, not a previously approved WP-V3-02 specification.
+IMPLEMENTED â€” bounded next-package interpretation, not a previously approved WP-V3-02 specification.
 
 Date:
 2026-10-27

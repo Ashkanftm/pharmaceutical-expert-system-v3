@@ -13,6 +13,7 @@ dist/
 backend/build/
 backend/*.egg-info/
 .phase1-check/
+.npm-cache-wp22/
 
 reports/*.log
 **/*.egg-info/

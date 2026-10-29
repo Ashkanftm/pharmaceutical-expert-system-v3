@@ -1,19 +1,28 @@
 """SQLite adapter for locally retained assessment records."""
 
+import json
+import os
+import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import datetime
-import json
-import os
 from pathlib import Path
-import sqlite3
 from typing import Any
 
 from pharma_expert.application.assessment_workflow import DuplicateRecordError
 from pharma_expert.domain import (
-    Assessment, AssessmentOutcome, AssessmentStatus, Claim, ClaimStatus, Evidence,
-    EvidenceConflict, EvidenceKind, Provenance, UncertaintyLevel,
+    Assessment,
+    AssessmentOutcome,
+    AssessmentStatus,
+    Claim,
+    ClaimStatus,
+    Evidence,
+    EvidenceConflict,
+    EvidenceKind,
+    Provenance,
+    UncertaintyLevel,
 )
+
 
 class StorageUnavailableError(RuntimeError):
     """The configured local database could not complete an operation."""
@@ -72,7 +81,9 @@ class SQLiteAssessmentRepository:
                     "CREATE INDEX IF NOT EXISTS assessments_by_claim ON assessments(claim_id)"
                 )
         except sqlite3.Error as error:
-            raise ValueError("database file could not be opened or initialized") from error
+            raise ValueError(
+                "database file could not be opened or initialized"
+            ) from error
 
     def _validate_existing_schema(self) -> None:
         if not self.database_path.exists():
@@ -80,15 +91,20 @@ class SQLiteAssessmentRepository:
         try:
             with closing(sqlite3.connect(self.database_path, timeout=5)) as connection:
                 existing = {
-                    row[0] for row in connection.execute(
+                    row[0]
+                    for row in connection.execute(
                         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
                     )
                 }
         except sqlite3.Error as error:
-            raise ValueError("existing database file is not a readable SQLite database") from error
+            raise ValueError(
+                "existing database file is not a readable SQLite database"
+            ) from error
         expected = {"evidence", "claims", "assessments"}
         if existing and not existing.issubset(expected):
-            raise ValueError("database contains unrelated tables; choose a dedicated database file")
+            raise ValueError(
+                "database contains unrelated tables; choose a dedicated database file"
+            )
         required_columns = {
             "evidence": {"id", "record_json"},
             "claims": {"id", "record_json"},
@@ -100,26 +116,44 @@ class SQLiteAssessmentRepository:
                     table_info = list(connection.execute(f"PRAGMA table_info({table})"))
                     columns = {row[1] for row in table_info}
                     if columns != required_columns[table]:
-                        raise ValueError("database schema is incompatible; choose a dedicated database file")
-                    primary_key_columns = [row[1] for row in sorted(table_info, key=lambda row: row[5]) if row[5] > 0]
+                        raise ValueError(
+                            "database schema is incompatible; choose a dedicated database file"
+                        )
+                    primary_key_columns = [
+                        row[1]
+                        for row in sorted(table_info, key=lambda row: row[5])
+                        if row[5] > 0
+                    ]
                     if primary_key_columns != ["id"]:
-                        raise ValueError("database schema is incompatible; choose a dedicated database file")
+                        raise ValueError(
+                            "database schema is incompatible; choose a dedicated database file"
+                        )
                     if table == "assessments":
-                        foreign_keys = list(connection.execute("PRAGMA foreign_key_list(assessments)"))
-                        if not any(row[2:5] == ("claims", "claim_id", "id") for row in foreign_keys):
-                            raise ValueError("database schema is incompatible; choose a dedicated database file")
+                        foreign_keys = list(
+                            connection.execute("PRAGMA foreign_key_list(assessments)")
+                        )
+                        if not any(
+                            row[2:5] == ("claims", "claim_id", "id")
+                            for row in foreign_keys
+                        ):
+                            raise ValueError(
+                                "database schema is incompatible; choose a dedicated database file"
+                            )
         except sqlite3.Error as error:
-            raise ValueError("existing database file has an unreadable schema") from error
+            raise ValueError(
+                "existing database file has an unreadable schema"
+            ) from error
 
     @contextmanager
     def transaction(self) -> Iterator["SQLiteAssessmentRepository._Transaction"]:
         """Group a multi-record workflow request into one database transaction."""
         try:
-            with closing(self._connect()) as connection:
-                with connection:
-                    yield SQLiteAssessmentRepository._Transaction(self, connection)
+            with closing(self._connect()) as connection, connection:
+                yield SQLiteAssessmentRepository._Transaction(self, connection)
         except sqlite3.OperationalError as error:
-            raise StorageUnavailableError("local assessment storage is unavailable") from error
+            raise StorageUnavailableError(
+                "local assessment storage is unavailable"
+            ) from error
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path, timeout=5)
@@ -128,19 +162,27 @@ class SQLiteAssessmentRepository:
         return connection
 
     class _Transaction:
-        def __init__(self, repository: "SQLiteAssessmentRepository", connection: sqlite3.Connection) -> None:
+        def __init__(
+            self,
+            repository: "SQLiteAssessmentRepository",
+            connection: sqlite3.Connection,
+        ) -> None:
             self.repository = repository
             self.connection = connection
 
         def add_evidence(self, evidence: Evidence) -> None:
-            self.repository._insert_on(self.connection, "evidence", evidence.id, _encode(evidence))
+            self.repository._insert_on(
+                self.connection, "evidence", evidence.id, _encode(evidence)
+            )
 
         def get_evidence(self, evidence_id: str) -> Evidence | None:
             data = self.repository._get_on(self.connection, "evidence", evidence_id)
             return _evidence(data) if data is not None else None
 
         def add_claim(self, claim: Claim) -> None:
-            self.repository._insert_on(self.connection, "claims", claim.id, _encode(claim))
+            self.repository._insert_on(
+                self.connection, "claims", claim.id, _encode(claim)
+            )
 
         def get_claim(self, claim_id: str) -> Claim | None:
             data = self.repository._get_on(self.connection, "claims", claim_id)
@@ -157,7 +199,11 @@ class SQLiteAssessmentRepository:
         return _evidence(data) if data is not None else None
 
     def add_claim(self, claim: Claim) -> None:
-        self._write(lambda connection: self._insert_on(connection, "claims", claim.id, _encode(claim)))
+        self._write(
+            lambda connection: self._insert_on(
+                connection, "claims", claim.id, _encode(claim)
+            )
+        )
 
     def get_claim(self, claim_id: str) -> Claim | None:
         data = self._get("claims", claim_id)
@@ -171,39 +217,66 @@ class SQLiteAssessmentRepository:
         return _assessment(data) if data is not None else None
 
     def _insert(self, table: str, record_id: str, data: dict) -> None:
-        self._write(lambda connection: self._insert_on(connection, table, record_id, data))
+        self._write(
+            lambda connection: self._insert_on(connection, table, record_id, data)
+        )
 
     def _write(self, operation) -> None:
         try:
             with closing(self._connect()) as connection, connection:
                 operation(connection)
         except sqlite3.OperationalError as error:
-            raise StorageUnavailableError("local assessment storage is unavailable") from error
+            raise StorageUnavailableError(
+                "local assessment storage is unavailable"
+            ) from error
 
     @staticmethod
-    def _insert_on(connection: sqlite3.Connection, table: str, record_id: str, data: dict[str, Any]) -> None:
+    def _insert_on(
+        connection: sqlite3.Connection, table: str, record_id: str, data: dict[str, Any]
+    ) -> None:
         try:
             connection.execute(
                 f"INSERT INTO {table} (id, record_json) VALUES (?, ?)",
                 (record_id, json.dumps(data, sort_keys=True)),
             )
         except sqlite3.IntegrityError as error:
-            raise DuplicateRecordError(f"{table[:-1]} '{record_id}' already exists") from error
+            raise DuplicateRecordError(
+                f"{table[:-1]} '{record_id}' already exists"
+            ) from error
 
-    def _add_assessment_on(self, connection: sqlite3.Connection, assessment: Assessment) -> None:
+    def _add_assessment_on(
+        self, connection: sqlite3.Connection, assessment: Assessment
+    ) -> None:
         try:
             connection.execute(
                 "INSERT INTO assessments (id, claim_id, record_json) VALUES (?, ?, ?)",
-                (assessment.id, assessment.claim_id, json.dumps(_encode(assessment), sort_keys=True)),
+                (
+                    assessment.id,
+                    assessment.claim_id,
+                    json.dumps(_encode(assessment), sort_keys=True),
+                ),
             )
         except sqlite3.IntegrityError as error:
-            if connection.execute("SELECT 1 FROM claims WHERE id=?", (assessment.claim_id,)).fetchone() is None:
-                raise ValueError(f"claim '{assessment.claim_id}' does not exist") from error
-            raise DuplicateRecordError(f"assessment '{assessment.id}' already exists") from error
+            if (
+                connection.execute(
+                    "SELECT 1 FROM claims WHERE id=?", (assessment.claim_id,)
+                ).fetchone()
+                is None
+            ):
+                raise ValueError(
+                    f"claim '{assessment.claim_id}' does not exist"
+                ) from error
+            raise DuplicateRecordError(
+                f"assessment '{assessment.id}' already exists"
+            ) from error
 
     @staticmethod
-    def _get_on(connection: sqlite3.Connection, table: str, record_id: str) -> dict[str, Any] | None:
-        row = connection.execute(f"SELECT record_json FROM {table} WHERE id=?", (record_id,)).fetchone()
+    def _get_on(
+        connection: sqlite3.Connection, table: str, record_id: str
+    ) -> dict[str, Any] | None:
+        row = connection.execute(
+            f"SELECT record_json FROM {table} WHERE id=?", (record_id,)
+        ).fetchone()
         return json.loads(row["record_json"]) if row is not None else None
 
     def _get(self, table: str, record_id: str) -> dict | None:
@@ -211,7 +284,9 @@ class SQLiteAssessmentRepository:
             with closing(self._connect()) as connection, connection:
                 return self._get_on(connection, table, record_id)
         except sqlite3.OperationalError as error:
-            raise StorageUnavailableError("local assessment storage is unavailable") from error
+            raise StorageUnavailableError(
+                "local assessment storage is unavailable"
+            ) from error
 
 
 def _encode(value: Any) -> Any:
@@ -226,28 +301,53 @@ def _encode(value: Any) -> Any:
     if isinstance(value, dict):
         return {key: _encode(item) for key, item in value.items()}
     if hasattr(value, "__dataclass_fields__"):
-        return {name: _encode(getattr(value, name)) for name in value.__dataclass_fields__}
+        return {
+            name: _encode(getattr(value, name)) for name in value.__dataclass_fields__
+        }
     return value
 
 
 def _provenance(data: dict[str, Any]) -> Provenance:
-    return Provenance(data["source_title"], data["source_uri"], datetime.fromisoformat(data["retrieved_at"]), data["locator"])
+    return Provenance(
+        data["source_title"],
+        data["source_uri"],
+        datetime.fromisoformat(data["retrieved_at"]),
+        data["locator"],
+    )
 
 
 def _evidence(data: dict[str, Any]) -> Evidence:
-    return Evidence(data["id"], EvidenceKind(data["kind"]), data["summary"], _provenance(data["provenance"]), datetime.fromisoformat(data["recorded_at"]))
+    return Evidence(
+        data["id"],
+        EvidenceKind(data["kind"]),
+        data["summary"],
+        _provenance(data["provenance"]),
+        datetime.fromisoformat(data["recorded_at"]),
+    )
 
 
 def _claim(data: dict[str, Any]) -> Claim:
-    return Claim(data["id"], data["statement"], tuple(data["evidence_ids"]), ClaimStatus(data["status"]))
+    return Claim(
+        data["id"],
+        data["statement"],
+        tuple(data["evidence_ids"]),
+        ClaimStatus(data["status"]),
+    )
 
 
 def _assessment(data: dict[str, Any]) -> Assessment:
-    conflicts = tuple(EvidenceConflict(tuple(item["evidence_ids"]), item["description"]) for item in data["conflicts"])
+    conflicts = tuple(
+        EvidenceConflict(tuple(item["evidence_ids"]), item["description"])
+        for item in data["conflicts"]
+    )
     return Assessment(
-        data["id"], data["claim_id"], AssessmentStatus(data["status"]),
+        data["id"],
+        data["claim_id"],
+        AssessmentStatus(data["status"]),
         AssessmentOutcome(data["outcome"]) if data["outcome"] else None,
         UncertaintyLevel(data["uncertainty"]) if data["uncertainty"] else None,
-        data["rationale"], tuple(data["assessed_evidence_ids"]), conflicts,
+        data["rationale"],
+        tuple(data["assessed_evidence_ids"]),
+        conflicts,
         datetime.fromisoformat(data["updated_at"]),
     )

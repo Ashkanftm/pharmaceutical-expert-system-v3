@@ -1,8 +1,8 @@
 """Application use cases for the pharmaceutical assessment workflow."""
 
 from .assessment_workflow import (
-    AssessmentWorkflow,
     AssessmentRepository,
+    AssessmentWorkflow,
     DuplicateRecordError,
     InMemoryAssessmentRepository,
     RecordNotFoundError,
@@ -10,8 +10,8 @@ from .assessment_workflow import (
 )
 
 __all__ = [
-    "AssessmentWorkflow",
     "AssessmentRepository",
+    "AssessmentWorkflow",
     "DuplicateRecordError",
     "InMemoryAssessmentRepository",
     "RecordNotFoundError",

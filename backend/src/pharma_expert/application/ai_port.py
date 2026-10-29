@@ -1,4 +1,5 @@
 """Boundary for future AI orchestration; no model behavior is defined here."""
+
 from typing import Protocol
 
 

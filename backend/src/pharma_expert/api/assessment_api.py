@@ -7,7 +7,11 @@ from typing import Any
 
 from pharma_expert.application import AssessmentWorkflow
 from pharma_expert.domain import (
-    AssessmentOutcome, Evidence, EvidenceConflict, EvidenceKind, Provenance,
+    AssessmentOutcome,
+    Evidence,
+    EvidenceConflict,
+    EvidenceKind,
+    Provenance,
     UncertaintyLevel,
 )
 
@@ -43,16 +47,22 @@ class AssessmentApi:
         try:
             evidence_ids = self._text_list(payload, "evidence_ids")
             claim = self._workflow.submit_claim(
-                self._text(payload, "id"), self._text(payload, "statement"), evidence_ids
+                self._text(payload, "id"),
+                self._text(payload, "statement"),
+                evidence_ids,
             )
             return _json_value(claim)
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
-    def create_assessment(self, claim_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def create_assessment(
+        self, claim_id: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
         try:
             conflicts = tuple(
-                EvidenceConflict(self._pair(item, "evidence_ids"), self._text(item, "description"))
+                EvidenceConflict(
+                    self._pair(item, "evidence_ids"), self._text(item, "description")
+                )
                 for item in self._mapping_list(payload, "conflicts", default=[])
             )
             assessment = self._workflow.assess_claim(
@@ -76,7 +86,11 @@ class AssessmentApi:
 
     @classmethod
     def _optional_text(cls, payload: dict[str, Any], key: str) -> str | None:
-        return None if key not in payload or payload[key] is None else cls._text(payload, key)
+        return (
+            None
+            if key not in payload or payload[key] is None
+            else cls._text(payload, key)
+        )
 
     @staticmethod
     def _mapping(payload: dict[str, Any], key: str) -> dict[str, Any]:
@@ -100,9 +114,13 @@ class AssessmentApi:
         return values[0], values[1]
 
     @staticmethod
-    def _mapping_list(payload: dict[str, Any], key: str, *, default: list[Any]) -> list[dict[str, Any]]:
+    def _mapping_list(
+        payload: dict[str, Any], key: str, *, default: list[Any]
+    ) -> list[dict[str, Any]]:
         value = payload.get(key, default)
-        if not isinstance(value, list) or any(not isinstance(item, dict) for item in value):
+        if not isinstance(value, list) or any(
+            not isinstance(item, dict) for item in value
+        ):
             raise TypeError(f"{key} must be an array of objects")
         return value
 

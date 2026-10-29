@@ -1,13 +1,13 @@
 """Validated domain records for evidence-linked assessments."""
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from urllib.parse import urlparse
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _require_text(value: str, field_name: str) -> None:
@@ -151,11 +151,27 @@ class Assessment:
         _require_aware(self.updated_at, "updated_at")
         _require_unique(self.assessed_evidence_ids, "assessed_evidence_ids")
         if self.status in {AssessmentStatus.COMPLETED, AssessmentStatus.INCONCLUSIVE}:
-            if self.outcome is None or self.uncertainty is None or self.rationale is None:
-                raise ValueError("a final assessment requires outcome, uncertainty, and rationale")
+            if (
+                self.outcome is None
+                or self.uncertainty is None
+                or self.rationale is None
+            ):
+                raise ValueError(
+                    "a final assessment requires outcome, uncertainty, and rationale"
+                )
             _require_text(self.rationale, "assessment rationale")
-        elif any((self.outcome, self.uncertainty, self.rationale, self.assessed_evidence_ids, self.conflicts)):
-            raise ValueError("assessment findings may only be set on a final assessment")
+        elif any(
+            (
+                self.outcome,
+                self.uncertainty,
+                self.rationale,
+                self.assessed_evidence_ids,
+                self.conflicts,
+            )
+        ):
+            raise ValueError(
+                "assessment findings may only be set on a final assessment"
+            )
         referenced = set(self.assessed_evidence_ids)
         for conflict in self.conflicts:
             if not set(conflict.evidence_ids).issubset(referenced):

@@ -1,9 +1,14 @@
 """One-request, non-clinical assessment using temporary in-memory records."""
-from datetime import datetime, timezone
+
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from pharma_expert.api.assessment_api import AssessmentApi, RequestValidationError
-from pharma_expert.application import AssessmentWorkflow, InMemoryAssessmentRepository, WorkflowError
+from pharma_expert.application import (
+    AssessmentWorkflow,
+    InMemoryAssessmentRepository,
+    WorkflowError,
+)
 
 NOTICE = "Educational, non-clinical record. Evidence links do not establish scientific or clinical validity."
 
@@ -18,24 +23,46 @@ def assess_local_request(
         raise RequestValidationError("request must be an object")
     allowed = {"evidence", "claim", "assessment"}
     if set(payload) != allowed:
-        raise RequestValidationError("request must contain evidence, claim, and assessment only")
+        raise RequestValidationError(
+            "request must contain evidence, claim, and assessment only"
+        )
     evidence_payloads = payload["evidence"]
-    if not isinstance(evidence_payloads, list) or not evidence_payloads or len(evidence_payloads) > 10:
+    if (
+        not isinstance(evidence_payloads, list)
+        or not evidence_payloads
+        or len(evidence_payloads) > 10
+    ):
         raise RequestValidationError("evidence must contain 1 to 10 records")
     if any(not isinstance(item, dict) for item in evidence_payloads):
         raise RequestValidationError("each evidence record must be an object")
-    if not isinstance(payload["claim"], dict) or not isinstance(payload["assessment"], dict):
+    if not isinstance(payload["claim"], dict) or not isinstance(
+        payload["assessment"], dict
+    ):
         raise RequestValidationError("claim and assessment must be objects")
     repository = repository_factory()
     transaction_factory = getattr(repository, "transaction", None)
     if transaction_factory is not None:
         with transaction_factory() as transactional_repository:
-            return _record_assessment(payload, evidence_payloads, transactional_repository, storage_mode, repository_factory)
-    return _record_assessment(payload, evidence_payloads, repository, storage_mode, repository_factory)
+            return _record_assessment(
+                payload,
+                evidence_payloads,
+                transactional_repository,
+                storage_mode,
+                repository_factory,
+            )
+    return _record_assessment(
+        payload, evidence_payloads, repository, storage_mode, repository_factory
+    )
 
 
-def _record_assessment(payload, evidence_payloads, repository, storage_mode, repository_factory):
-    workflow = AssessmentWorkflow(repository, clock=lambda: datetime.now(timezone.utc), id_factory=lambda: str(uuid4()))
+def _record_assessment(
+    payload, evidence_payloads, repository, storage_mode, repository_factory
+):
+    workflow = AssessmentWorkflow(
+        repository,
+        clock=lambda: datetime.now(UTC),
+        id_factory=lambda: str(uuid4()),
+    )
     api = AssessmentApi(workflow)
     try:
         evidence = [api.create_evidence(item) for item in evidence_payloads]
@@ -48,8 +75,11 @@ def _record_assessment(payload, evidence_payloads, repository, storage_mode, rep
         "evidence": evidence,
         "assessment": assessment,
         "notice": NOTICE,
-        "storage": storage_mode or (
-            "temporary_request_only" if repository_factory is InMemoryAssessmentRepository else "persistent_local_file"
+        "storage": storage_mode
+        or (
+            "temporary_request_only"
+            if repository_factory is InMemoryAssessmentRepository
+            else "persistent_local_file"
         ),
         "substantiation": "not_validated",
     }

@@ -1,0 +1,9 @@
+Risk_ID,Risk,Probability,Impact,Status,Control_or_Evidence,Mitigation_or_Next_Action,Authority_Boundary
+R-01,Wrong archive/member scope used for source mapping,Possible,High,OPEN,Distinct 090/584 hashes and 17 differing normalized members; no selection,Competent exact-scope decision before mapping,No archive choice by assessor
+R-02,Historical G0 PASS is treated as current progression authority,Possible,High,OPEN,S0-G0/G0 contrary records and canonical sequence,Competent S0-G0 review then separate G0 decision,This package passes no gate
+R-03,Incorrect or fabricated nine-ID mapping/similarity result,Possible,High,OPEN,No authoritative target set or candidates established,Recover only from authorized source text and approved method,No IDs or scores invented
+R-04,Dataset use exceeds rights or purpose,Unknown,High,OPEN,No data used here; no rights assessed,Per-dataset rights decision before access/use,No rights inferred
+R-05,Documentary inventory misrepresented as executable candidate baseline,Possible,High,OPEN,No accepted app revision/dependency inventory/harness,Establish bounded candidate and WP-00 acceptance,No feature work authorized
+R-06,Prior report conflicts silently harmonized,Possible,Medium,OPEN,Conflicting PA-00C manifest/status claims retained,Record each exact claim and use append-only successor evidence,Prior reports unchanged
+R-07,Fresh inventory/hash procedure failure or incomplete output,Possible,Medium,MITIGATED,Successful attached member hashes and normalized comparison; failures retained,Re-read package files and verify package manifest,No modification to archives
+R-08,No independent reviewer/role appointment evidence,Unknown,High,OPEN,No current appointment or independence evidence reviewed,Competent owner appoints reviewer as required by scope/risk,Assessor cannot self-appoint

@@ -2,6 +2,10 @@
 
 **Status:** Practical engineering baseline for a solo educational/presentation project. Historical V.2 formal gate records remain historical. This record sets the current V.3 working direction; it does not assert regulatory approval, source-document approval, or completed implementation.
 
+## Controlling owner direction
+
+Owner instructions and exact-scope owner decisions are mandatory within their scope. Apply explicit supersession only to the scope stated; preserve prior evidence and record unresolved conflicts without inferring approval or authority. The consolidated source/authority interpretation is in `docs/DECISIONS.md`. The selected 584 archive controls the bounded PA-00A V.2 archive selection; the distinct 090 archive remains the exact sidecar-approved package. Approval applicability to differing 584 package members remains unresolved. V.2 gate history does not authorize V.3 work, and Subplan A remains HOLD / NOT PASSED.
+
 ## Scope and source use
 
 V.3 is a greenfield implementation. V.2 documents are historical design inputs unless a V.3 engineering decision adopts a specific requirement or design element. The available D02 rev15.7, D03 v1.0 content reissue, D04 v1.1, D07/D08 v1.1, and Roadmap v1.7 are byte-identified in `evidence/subplan_a/source_inventory.csv`. Missing claimed later revisions and the named plan v2.1 do not define this working software baseline. The 2026-10-27 owner disposition selects archive 584 for V.2 documentation only.

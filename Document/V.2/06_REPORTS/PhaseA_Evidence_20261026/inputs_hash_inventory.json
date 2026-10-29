@@ -1,0 +1,110 @@
+﻿[
+    {
+        "path":  "08_ARCHIVE\\derived_releases\\Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1).zip",
+        "bytes":  508950,
+        "sha256":  "090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8",
+        "lastWriteTime":  "2026-10-24T09:33:27.1959135+03:30"
+    },
+    {
+        "path":  "08_ARCHIVE\\derived_releases\\Master_Project_Documentation_Package_v2.2_OWNER_APPROVED.zip",
+        "bytes":  509997,
+        "sha256":  "584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72",
+        "lastWriteTime":  "2026-10-24T09:33:27.2096258+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B_174_clause_traceability_matrix_v1.6.csv",
+        "bytes":  447689,
+        "sha256":  "f313333149ef47825590c65f89809bd04c0b7dc66be2988f3ce042d752a6767e",
+        "lastWriteTime":  "2026-10-26T15:00:30.4061082+03:30"
+    },
+    {
+        "path":  "00_GOVERNANCE\\roadmap\\DOC-05_Project_Roadmap_v1.7_OWNER_APPROVED_CURRENT.docx",
+        "bytes":  68789,
+        "sha256":  "3f971687fe93e06a59fce76e0694b3820144c27ee4702701074b1f8428c29a75",
+        "lastWriteTime":  "2026-10-24T09:33:28.6503988+03:30"
+    },
+    {
+        "path":  "00_GOVERNANCE\\roadmap\\Gate_Definition_and_Ordering_Decision_Record_GDODR-2026-10-23_v1.0.md",
+        "bytes":  18257,
+        "sha256":  "264e284160a7ac4d5149a17752af9393b51bbe2f2e154d051d413bf11bd180b8",
+        "lastWriteTime":  "2026-10-24T09:33:28.6541566+03:30"
+    },
+    {
+        "path":  "00_GOVERNANCE\\source_controls\\Roadmap_v1.7_Exact_Baseline_Approval_Record_v1.0.md",
+        "bytes":  1902,
+        "sha256":  "7ae636f1ba3ee1b8b9036377d7bf688dda8c6237ef9f3806d500575918f15277",
+        "lastWriteTime":  "2026-10-24T09:33:28.5594828+03:30"
+    },
+    {
+        "path":  "00_GOVERNANCE\\PA-FU_Delegated_Owner_Approval_and_Closeout_Record_v1.4.md",
+        "bytes":  2309,
+        "sha256":  "05a201f128fc766173f39faae0af53d6f794f9bda30c930aba9ba4e4ef56642c",
+        "lastWriteTime":  "2026-10-24T10:07:49.4330583+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\Owner_Decision_Addendum_Issues_1-7_2026-10-26.md",
+        "bytes":  4191,
+        "sha256":  "d1e2b342eceac99fbb22b339d16700abb9bdc376176ad6ff46e41c69a6f9ee6e",
+        "lastWriteTime":  "2026-10-26T22:05:21.6930705+03:30"
+    },
+    {
+        "path":  "03_RISK_AND_DEPENDENCIES\\PA-00A_conflict_gap_register.csv",
+        "bytes":  7373,
+        "sha256":  "937e98cedc532ec6c82f0e7032883b1dd572abad6b167437b99b01aac8dbfd7b",
+        "lastWriteTime":  "2026-10-24T16:07:51.2407440+03:30"
+    },
+    {
+        "path":  "03_RISK_AND_DEPENDENCIES\\PA-00B-017_Risk_Register_v2.0.csv",
+        "bytes":  1809,
+        "sha256":  "fbbbc7268bc8700dda8d40203af2b5114a571f0a0851f86614468a30cbdbd727",
+        "lastWriteTime":  "2026-10-26T21:46:42.6086096+03:30"
+    },
+    {
+        "path":  "03_RISK_AND_DEPENDENCIES\\PA-00B-017_Dependency_Map_v2.0.csv",
+        "bytes":  1840,
+        "sha256":  "6e219f71547cb6646eaa31280b32bfe3955cd5a4b06097bac4c3416306ea6a69",
+        "lastWriteTime":  "2026-10-26T21:46:42.6066010+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B_S0G0_Evidence_Package_20261026\\09_S0G0_DECISION_RECORD_v2.md",
+        "bytes":  4098,
+        "sha256":  "53668bd73e85800e39db12e555c9f84fdbbd6f9839fad4ead1ddb96112794c50",
+        "lastWriteTime":  "2026-10-26T13:57:12.0159497+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B_S0G0_Evidence_Package_20261026\\01_S0G0_CRITERION_EVIDENCE_MATRIX_v2.csv",
+        "bytes":  4391,
+        "sha256":  "04e720df067f091179b7e13983092c30dca4489e7afb23069cdd1b37ea6f8e7b",
+        "lastWriteTime":  "2026-10-26T13:56:59.0156859+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B_S0G0_Evidence_Package_20261026\\07_RISK_AND_CONFLICT_REGISTER_v2.csv",
+        "bytes":  1749,
+        "sha256":  "50060d5c25e8fd95ca467ad74dc8d3b181610fcbfd2a771bf2d5e018a6d5c31f",
+        "lastWriteTime":  "2026-10-26T13:59:01.9217659+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B-016_Conflict_Gap_Register_v3.0.csv",
+        "bytes":  1580,
+        "sha256":  "fee82e0f196b83c0bdae8776cff0f7e5497fbb5d295fd8d5ba575d9bf186da02",
+        "lastWriteTime":  "2026-10-26T20:38:02.3654732+03:30"
+    },
+    {
+        "path":  "06_REPORTS\\PA-00B-013_Final_Disposition_Report_v1.0.md",
+        "bytes":  1352,
+        "sha256":  "c0cfd1f84c3829a6672d0911d09039c8f7c5d280c94b7207ad494047ee570d47",
+        "lastWriteTime":  "2026-10-26T14:59:08.1420509+03:30"
+    },
+    {
+        "path":  "reports\\PA-00B-012_latest_task_report.md",
+        "bytes":  2962,
+        "sha256":  "dd67b8ada2190186867b0d529c699711558b4f8c5162ec72b605ff4063c859f8",
+        "lastWriteTime":  "2026-10-26T14:51:19.7676748+03:30"
+    },
+    {
+        "path":  "README.md",
+        "bytes":  2524,
+        "sha256":  "0952448c3f735de59907542c59d4ebbedb97cea03c3250eee0fc0c930c05fcdb",
+        "lastWriteTime":  "2026-10-24T16:38:16.4960287+03:30"
+    }
+]

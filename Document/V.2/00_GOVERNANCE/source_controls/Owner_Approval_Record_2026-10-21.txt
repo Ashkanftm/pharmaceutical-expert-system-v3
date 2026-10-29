@@ -1,0 +1,13 @@
+OWNER APPROVAL RECORD
+Date: 2026-10-21
+
+Explicit owner approvals received in the project conversation:
+1. Release Document 02 rev15.6 — APPROVED; released as the controlled baseline.
+2. Updated Technical Decision Manifest v0.9 — APPROVED as the decision-control artifact. Approval does not approve each proposed implementation default.
+3. Acceptance and evidence framework — APPROVED.
+4. Measurable evaluation criteria — APPROVED.
+
+Control boundary: approval of a criterion is not a test result. No implementation, software test, scientific validation, live repository/runtime state, external permission, or regulatory compliance status is asserted by this record. Criteria requiring workload-specific or benchmark-specific numeric thresholds must have those thresholds recorded before execution.
+
+
+Propagation correction recorded in package v1.0: owner approvals are reflected in the released Document 02 and supporting control artifacts. This is not a claim that all canonical Documents 01–09 have been updated. See the updated propagation and reconciliation registers for per-document status.

@@ -1,0 +1,5 @@
+ID,Risk,Impact,Control,Residual_Status
+RISK-011-01,Incorrect source lineage assigned to requirements,Incomplete or wrong baseline,Keep package hashes separate and gate on authority disposition,OPEN BLOCKING
+RISK-011-02,Package approval confused with member/application acceptance,Overstated authority,Record each status dimension separately,CONTROLLED
+RISK-011-03,Clinical use inferred from educational prototype,Unsafe real-world reliance,Explicit non-clinical boundary; no clinical validation,CONTROLLED
+RISK-011-04,Historical manifests treated as current snapshot proof,False integrity claim,Separate immutable historical anomalies from new manifest,CONTROLLED

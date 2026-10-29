@@ -1,0 +1,9 @@
+Dependency_ID,Sequence,Depends_On,Status,Authority_Owner,Required_Evidence,Acceptance_or_Stop,Source
+DEP-01,1,Current task authorization,SATISFIED,Owner,Explicit bounded documentary authorization,Only this assessment scope,Current owner task
+DEP-02,2,Exact archive/member authority decision,OPEN,Competent source authority,Exact archive/member hashes scope and precedence decision,Stop source-bound mapping absent decision,CG-01
+DEP-03,3,Criterion-specific S0-G0 disposition,OPEN,Competent system-governance authority,Criterion evidence review and attributable dated decision,Must occur before G0 decision,GDODR; CG-02
+DEP-04,4,Separate G0 decision,OPEN,Competent gate authority,Exact baseline and G0 criterion evidence after S0-G0,No progression on historical claim alone,GDODR; CG-03
+DEP-05,5,Authoritative nine-ID and candidate scope,OPEN,Source custodian and competent reviewer,IDs source/member hashes exact candidates and locator policy,No scores/mappings until bound and method defined,CG-04
+DEP-06,6,GAP-07 scope/rights disposition,OPEN,Data custodian/rightsholder and competent authority,Bounded no-data decision or per-dataset rights/provenance/purpose/privacy/retention,No dataset access/use before decision,CG-05
+DEP-07,7,WP-00 accepted environment baseline,OPEN,Owner/custodian and designated acceptor,Candidate/revision inventory dependencies/runtime harness permissions and acceptance,No implementation until applicable scope accepted,CG-06
+DEP-08,8,Separate implementation readiness and execution authorization,NOT_AUTHORIZED,Competent owner/delegate,Approved phase/work package criteria roles resources duration outputs and stop rules,Explicit separate authorization required,Addendum v1.0

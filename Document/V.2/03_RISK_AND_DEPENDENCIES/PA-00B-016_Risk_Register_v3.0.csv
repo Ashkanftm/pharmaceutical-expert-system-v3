@@ -1,0 +1,6 @@
+Risk_ID,Risk,Impact,Control_or_Evidence,Status,Owner_or_Action
+R-01,Wrong archive selected for clean rebuild,Source baseline invalid,090 and 584 exact hashes preserved; conflict register,OPEN,Owner resolves source authority
+R-02,Duplicate explanatory mentions mistaken for clause text,False traceability result,Row CSV retains all candidate paragraph locators; no silent selection,OPEN,Authority defines canonical occurrence rule
+R-03,No repository/candidate or dependency inventory,WP-00 baseline unreproducible,Existing 45-file documentary manifest verified only,OPEN,Authorized baseline custodian supplies candidate snapshot
+R-04,Contradictory G0 decisions relied on selectively,Unauthorized progression,PA-00B-012/-013 preserved; G0 assessment HOLD,OPEN,Competent gate authority reconciles
+R-05,Dataset use inferred from absent evidence,Unjustified rights claim,No dataset used; GAP-07 N/A only proposed,CONTROLLED,No use absent specific rights/authorization

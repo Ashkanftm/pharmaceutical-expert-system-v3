@@ -1,0 +1,9 @@
+﻿Dependency_ID,Predecessor,Successor,Status,Evidence,Exit_Criteria,Authority_Input
+D-01,Archive authority decision,174-row comparison and nine-ID mappings,BLOCKED,Archive member comparison and conflicting approval records,Bind exact bytes members scope and precedence,Qualified source authority
+D-02,Competent S0-G0 review,G0 decision,BLOCKED,GDODR order and historical conflict,Attributable S0-G0 disposition,System authority
+D-03,G0 decision,PA-00C readiness,BLOCKED,PA-00B-016 Gate Assessment,Decision only after S0-G0,Gate authority
+D-04,Archive binding,Traceability recovery,BLOCKED,Matrix v1.6 and PhaseA report,Authorized IDs candidates locators and comparison,Source custodian
+D-05,Scope definition,Dataset rights or bounded no-data N/A,BLOCKED,PhaseA and PA-00B-017,Competent disposition before data use,Owner or rights holder
+D-06,Candidate boundary,WP-00 baseline,BLOCKED,Environment inventory,Immutable revision dependencies harness and acceptance,Owner/custodian/acceptor
+D-07,Resource permission,Any execution,NOT ASSESSED,Root ACL and allowed roots only,Effective permission and role evidence,Owner/security authority
+D-08,All prerequisites,Separate implementation authorization,BLOCKED,Addendum section 8,Written scope candidate environment actions and stop rules,Competent authority

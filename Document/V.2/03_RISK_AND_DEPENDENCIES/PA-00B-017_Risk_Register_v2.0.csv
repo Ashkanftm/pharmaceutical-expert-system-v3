@@ -1,0 +1,9 @@
+﻿Risk_ID,Risk,Impact,Control_or_Evidence,Status,Owner_or_Action
+R-017-01,Conflicting 090 sidecar and PA-00A 584 selection,Wrong source baseline or approval scope,Retain both exact identities and obtain competent successor decision,OPEN,Owner/source authority decides exact scope
+R-017-02,Duplicate-ID wording treated as equivalent from counts,False traceability closure,All nine duplicate cases remain unresolved; 165 other rows remain authority-unresolved,OPEN,Qualified reviewer checks approved source and exact locators
+R-017-03,S0-G0 limited-proceed authority confused with gate exit,Unauthorized progression,Decision explicitly says S0-G0 NOT PASSED; separate gate status reporting,OPEN,Competent system-governance authority reviews applicability
+R-017-04,PA-00B-012 HOLD and PA-00B-013 PASS conflated,False G0 passage,Preserve both; no current G0 PASS,OPEN,Competent gate authority issues successor decision
+R-017-05,No candidate/repository/dependency baseline,Unreproducible future implementation,Bounded scan found no candidate or locks; Git exit 128,OPEN,Owner/custodian supplies immutable baseline and environment inventory
+R-017-06,Data-rights gap prematurely marked N/A,Unauthorized or untraceable data use,GAP-07 stays OPEN; per-dataset rights assessment before use,OPEN,Data/source authority documents rights or formally excludes datasets
+R-017-07,PA-00C readiness confused with administrative closure,Premature phase entry or implementation,Separate seven status dimensions in Addendum v2.0,OPEN,Resolve dependencies and obtain explicit entry authorization
+R-017-08,Manifest count/scope claims conflict with listed artifacts,Incomplete provenance,Legacy v1.0 retained; successor v1.1 enumerates actual scoped files,OPEN,Recompute successor manifest/receipt on each immutable artifact change

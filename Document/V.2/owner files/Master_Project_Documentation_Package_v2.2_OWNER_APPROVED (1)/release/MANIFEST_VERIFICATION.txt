@@ -1,0 +1,1 @@
+Manifest entries are SHA-256 checked. Manifest excludes itself. Source inventory excludes itself and MANIFEST_AND_CHECKSUMS.json to prevent circular hashes. ZIP SHA-256 is recorded outside the archive. Owner approval record: APR-2026-10-23-MASTER-PACKAGE-V2.2.

@@ -1,0 +1,9 @@
+ID,Predecessor,Successor_or_Action,Dependency,Exit_Evidence,Scope_Status
+DEP-010-01,S0-G0 PASS/EXIT,Bind exact source package and member scope,Existing bounded disposition; sidecar/package inspection,Decision and source register,Completed package identity; internal lineage conflict retained
+DEP-010-02,DEP-010-01,Close 174 exact wording and locators,Selected Catalog member and independent paragraph reconciliation,Exact text/member/locator and verification,OPEN; all rows unresolved
+DEP-010-03,DEP-010-02,Approve applicability and acceptance mapping,Scope owner decision and criteria,Per-ID applicability and evidence,OPEN
+DEP-010-04,DEP-010-01,Snapshot source/workspace,Filtered inventory and manifest,README, manifest, Git commit, verification,COMPLETED documentary snapshot
+DEP-010-05,DEP-010-04,Resolve historic manifest anomalies,Authorized provenance review,Controlled successor reconciliation,OPEN
+DEP-010-06,DEP-010-02+DEP-010-03+DEP-010-05,Assemble G0 criterion evidence,All applicable criteria/conflicts bounded,Criterion evidence package and risk review,OPEN
+DEP-010-07,DEP-010-06,Record G0 disposition,Competent gate authority and explicit decision,Criterion-level decision,NOT AUTHORIZED/PERFORMED
+DEP-010-08,G0 PASS/EXIT,Enter G1,Separate authorization and entry evidence,G1 entry record,NOT AUTHORIZED

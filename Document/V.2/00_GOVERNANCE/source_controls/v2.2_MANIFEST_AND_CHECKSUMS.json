@@ -1,0 +1,111 @@
+{
+  "package_id": "Master Project Documentation Package v2.2 \u2014 Corrected Review Package",
+  "status": "PROPOSED FOR OWNER REVIEW \u2014 NOT OWNER-APPROVED",
+  "prepared_date": "2026-10-23",
+  "hash_algorithm": "SHA-256",
+  "manifest_excludes_itself": true,
+  "source_inventory_excludes_itself_and_manifest": true,
+  "zip_sha256_recorded_outside_archive": true,
+  "files": [
+    {
+      "path": "01_Complete_Project_History_v1.1.docx",
+      "size_bytes": 52006,
+      "sha256": "21abea89751f3b67c4cd68a4d49fcc6045623d7d16dfb839ab38877b402dc969"
+    },
+    {
+      "path": "02_Architecture_Topics_and_Decisions_Register_rev15.7.docx",
+      "size_bytes": 54242,
+      "sha256": "b495cd1e8eda991a6c7259977c2fb5d0640ebe7a2450ac93b20fe2be458a831f"
+    },
+    {
+      "path": "03_Project_Catalog_v1.0_CONTENT_REISSUE.docx",
+      "size_bytes": 78508,
+      "sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b"
+    },
+    {
+      "path": "04_Architecture_v1.1_APPROVED_CONTROLLED_REISSUE.docx",
+      "size_bytes": 98874,
+      "sha256": "482a0c7c9cdd5edc4f024aa1a5b4b3964caecf3d7ba26cb6d1fc54daad2fea56"
+    },
+    {
+      "path": "05_Project_Roadmap_v1.5_REFERENCE_ALIGNMENT.docx",
+      "size_bytes": 62794,
+      "sha256": "a1ece77e772dccd4fe84299b045a8bf383d831caa26a9f7bc42cd7e50f4d6592"
+    },
+    {
+      "path": "06_Project_Checklist_v1.1_PROPOSED.docx",
+      "size_bytes": 41541,
+      "sha256": "f4e8e852a2a4631886a52b0c11203f278fa2d6a78c66f893bd2c94fc5ac3ba56"
+    },
+    {
+      "path": "07_Project_Governance_and_Control_Protocol_v1.1_PROPOSED.docx",
+      "size_bytes": 42318,
+      "sha256": "5ec925a7bcb7051cd6287c1e58dee504966a55fb6535b29d40b0e3101081f036"
+    },
+    {
+      "path": "08_Verification_and_Validation_Framework_v1.1_PROPOSED.docx",
+      "size_bytes": 42807,
+      "sha256": "585dfba96f13336855b322fbb3149d13e2a02443b0169a94b1e09e8c83dc69a2"
+    },
+    {
+      "path": "09_Project_Records_and_Evidence_Registry_v1.1_PROPOSED.docx",
+      "size_bytes": 42198,
+      "sha256": "1b46ba1e4d841d47af99acedb7fb4e012dde0a80285599adaabfb30738f8aba3"
+    },
+    {
+      "path": "CHANGE_IMPACT_AND_PROPAGATION_REGISTER.csv",
+      "size_bytes": 1931,
+      "sha256": "0574afea026d12cee94acc781b3873a2730ef4d51014427e06205af809a0df43"
+    },
+    {
+      "path": "COVERAGE_AND_VERIFICATION_REPORT_v2.2.json",
+      "size_bytes": 1637,
+      "sha256": "88ab6c4735c7e64d4d13d1e81ecad2d29e6c7f8f7ef964d147a42b0c25a54f87"
+    },
+    {
+      "path": "CROSS_DOCUMENT_CONSISTENCY_MATRIX.csv",
+      "size_bytes": 3800,
+      "sha256": "ca73ddb399dcb07bde6645a5dad3af51187e83df40a15b0076625feaed4685c3"
+    },
+    {
+      "path": "EXECUTION_LEDGER.txt",
+      "size_bytes": 1243,
+      "sha256": "b6db1a60a38f73701c511daaf9d9395b5f328a88620dae8acc1a2cf1307db864"
+    },
+    {
+      "path": "FINAL_VALIDATION_REPORT.txt",
+      "size_bytes": 944,
+      "sha256": "39127396b714a353f9e26ec454d18ba85ad9cb586793fac46451085e7f8bd5b9"
+    },
+    {
+      "path": "MANIFEST_VERIFICATION.txt",
+      "size_bytes": 202,
+      "sha256": "4b143ae1edb30aac17e6fa502c9baac64f9c58b7571d7b78b6d5e40f15bb0d0a"
+    },
+    {
+      "path": "README_AND_PACKAGE_STATUS.txt",
+      "size_bytes": 1694,
+      "sha256": "0dc5cfe1e8e74215b98cfc2ed0143d0fdba9d8c0904caa48b5d3f4ecef1c612c"
+    },
+    {
+      "path": "RELEASE_NOTE.txt",
+      "size_bytes": 1394,
+      "sha256": "9ddb014209ab8136b02ec040fa717c3ee9e832788962a05cf07b140a4dc43368"
+    },
+    {
+      "path": "SOURCE_INVENTORY_AND_HASHES_v2.2.csv",
+      "size_bytes": 2156,
+      "sha256": "e145586f8355cb89d65d7c7fcffb442914b9ef5cb8c79a6049d12c62728ff7fe"
+    },
+    {
+      "path": "document_version_register.csv",
+      "size_bytes": 1923,
+      "sha256": "8a970ffdb6d54daf2d803527fbaa232db7a3ceaea8ea4d7f01da515a2832743b"
+    },
+    {
+      "path": "source_authority_register.csv",
+      "size_bytes": 2332,
+      "sha256": "806163d2f12af44dc4317f147337c5c2103cb06c03806e2ad7dd44f592b6519f"
+    }
+  ]
+}

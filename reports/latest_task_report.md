@@ -772,7 +772,7 @@ LOW
 DECISIONS:
 - Preserve all existing worktree changes and V.2 historical content.
 - Do not bypass ACLs, force Git, or stage an unreviewed set.
-- Record the local source mismatch: WP-2.1 defines clauses 2.1.1â€“2.1.10; no 2.1.11/2.1.12 source was found.
+- Record the local source mismatch: WP-2.1 defines clauses 2.1.1?2.1.10; no 2.1.11/2.1.12 source was found.
 
 TESTS:
 Command: `git status --short; git log -3 --oneline; git branch --show-current; Test-Path .git\index.lock; Get-Acl .git | Format-List`
@@ -832,7 +832,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
-- WP-2.1 is PASS for its defined 2.1.1–2.1.10 scope.
+- WP-2.1 is PASS for its defined 2.1.1?2.1.10 scope.
 - Local main and the bounded commit are verifiable; remote state is not.
 - LF-to-CRLF notices are warnings and no mass normalization occurred.
 - Baseline validation and Subplan A structural comparison remain separate evidence.
@@ -877,3 +877,91 @@ Proceed to separately governed work packages; retain V.2/ and owner files/ outsi
 COMMIT OUTCOME:
 Explicit command: git add -- docs/work-packages/WP-2.1-repository-baseline.md reports/latest_task_report.md
 Result: failed before staging; unable to create .git/index.lock (Permission denied). No commit was created. Protected V.2/ and owner files/ were not staged.
+
+---
+REPORT_VERSION: 1.2
+
+
+TASK_ID: WP-2.1-owner-baseline-consolidation-20261030
+TASK_TYPE: repository organization, owner-decision reconciliation, local commit
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Move V.2 and owner files under Document/, commit the report, reconcile owner decisions, and record evidence without claiming gates.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+- WP-2.1 baseline and staged diff
+- latest task report and staged diff
+- DECISIONS, V3_WORKING_BASELINE, V3_FIRST_IMPLEMENTATION_PACKAGE
+- V.2 release v2.5, PA-00B readiness/lineage records, and owner-decision register
+
+FILES_CHANGED:
+- Document/V.2/ (moved with contents preserved)
+- Document/owner files/ (moved with contents preserved)
+- docs/work-packages/WP-2.1-repository-baseline.md
+- docs/DECISIONS.md
+- docs/V3_WORKING_BASELINE.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Moved both directories. Added controlling owner direction and cross-reference. 584 archive selection is distinguished from exact 090 sidecar approval; differing-member applicability remains unresolved.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+- Owner decisions mandatory within stated scope; supersession is scoped.
+- 584 selected for PA-00A archive choice; 090 is sidecar-approved package. No approval transfer inferred.
+- Subplan A HOLD / NOT PASSED; WP-2.1 PARTIAL / NOT VERIFIED.
+
+TESTS:
+
+Command: git status --short --branch before and after move
+Result: Initially staged report/baseline and untracked V.2/ and owner files/; afterward staged modifications and untracked Document/.
+
+Command: PowerShell Move-Item for V.2 and owner files into Document/
+Result: Completed; destination tree present.
+
+Command: pending git diff --cached --check, staged review, commit and post-commit status
+Result: Pending.
+
+FAILURES:
+Archive approval applicability for differing members unresolved. No gate or package acceptance inferred.
+
+RISKS:
+Requested archive contents will be included in local commit; staged review verifies scope.
+
+SECURITY_CONSIDERATIONS:
+No ACL, permission, credential, remote, or security-control change; no secrets read.
+
+TOKEN_EFFICIENCY:
+Context reused: staged diffs and current owner release/readiness/lineage records.
+Context avoided: broad app source and generated output.
+Potential waste: broad search output truncated; conclusions use directly read controlling records.
+
+SELF_CRITIQUE:
+Historical WP entries preserved; current status appended without rewriting prior evidence.
+
+KNOWN_UNCERTAINTY:
+No competent decision resolves 584/090 applicability for differing members. Requested D02 rev15.8, D04 v1.2, plan v2.1 not located in bounded evidence.
+
+CONFIDENCE_SCORE:
+90
+
+NEXT_ACTION:
+Complete staged review and local commit; retain open authority issues.
+
+
+
+COMMIT OUTCOME:
+Staging command: git add -- Document/ docs/work-packages/WP-2.1-repository-baseline.md reports/latest_task_report.md docs/DECISIONS.md docs/V3_WORKING_BASELINE.md
+Result: failed; Git could not create .git/index.lock (Permission denied). No new paths were staged and no commit was created.
+
+ACL EVIDENCE:
+Effective identity: desktop-02lj9epcodexsandboxonline. .git and .git/HEAD ACLs contain explicit deny ACEs for two unresolved SIDs, including write/delete/read-permissions rights; .git/index also has explicit deny ACEs. The current identity has allow entries, but effective denial is present. No index.lock exists. The SID owners/scopes were not established, so no deny ACE was removed or changed.
+
+VERIFICATION:
+The requested moves completed. git diff --cached --check and staged scope review could not run for the intended complete candidate because staging was blocked. No commit hash exists. The original user-staged baseline/report changes remain staged; this task's remaining changes and Document/ remain unstaged. WP status remains PARTIAL / NOT VERIFIED.

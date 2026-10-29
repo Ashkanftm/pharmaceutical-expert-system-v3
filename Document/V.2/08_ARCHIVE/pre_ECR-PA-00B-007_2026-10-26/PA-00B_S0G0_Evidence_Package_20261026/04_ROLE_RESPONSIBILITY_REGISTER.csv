@@ -1,0 +1,6 @@
+Role,Named_Person,Scope_and_Responsibility,Authority_or_Appointment_Evidence,Qualification_or_Conflict_Evidence,Status
+Owner/acceptor/decision authority,Human user/owner,Owns and accepts restricted prototype scope and S0-G0 disposition,Explicit instruction in active task; no signature represented,Owner role by instruction; no independent assessment claimed,RECORDED FOR LIMITED SCOPE
+Preparer/documentary coordinator,Professor/AI,Prepare and coordinate documentary package under owner instruction,Explicit task instruction,AI preparer; not an independent human assessor,ASSIGNED FOR TASK
+Independent specialist reviewer,Not required for restricted scope only,No independent specialist assessment performed,GDODR risk-proportionate review applied to stated low-risk exclusions,No human assessment or qualification claim,NOT REQUIRED FOR THIS SCOPE ONLY
+Resource owner/permission authority,Not separately identified,External resource access excluded; workspace task scope bounded by gateway root,Task environment provides allowed-root scope,No OS ACL/effective permission claim,NOT ASSERTED BEYOND TASK SCOPE
+Evidence custodian,Task workspace records,Documentary evidence maintained in workspace successor package,Task-authorized documentary operations,No separate custodian appointment claimed,BOUNDED TO TASK

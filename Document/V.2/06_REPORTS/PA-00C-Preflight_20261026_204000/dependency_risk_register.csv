@@ -1,0 +1,15 @@
+ID,Type,Statement,Status,Required_predecessor,Next_action,Owner_or_authority
+DR-01,Dependency,Exact source archive/member authority is required for reproducible baseline and G0,OPEN - HOLD,None,Bind exact package/member scope and reconcile lineage,Competent source authority
+DR-02,Dependency,S0-G0 disposition precedes G0 by Roadmap v1.7 and GDODR v1.0,NOT PASSED FOR PROGRESSION,DR-01 as relevant,Review S0-G0 evidence then record disposition,Competent governance authority
+DR-03,Dependency,G0 requires S0-G0 exit and authorized reproducible baseline,UNRESOLVED - HOLD,DR-01; DR-02,Assess each criterion after prior decisions,Competent gate authority
+DR-04,Dependency,Nine-ID traceability requires authoritative IDs and source paragraph/member mappings,NOT IDENTIFIED,DR-01,Provide exact scope/mappings and reproduce comparison,Source custodian/requirements authority
+DR-05,Dependency,Any future dataset use requires rights and scope evidence,OPEN - CONDITIONAL,Defined dataset and purpose,Document provenance rights privacy purpose and retention before use,Data-rights authority
+DR-06,Dependency,WP-00 acceptance requires authorized candidate/revision and applicable environment manifests,ABSENT,Source boundary and candidate supplied,Record snapshot dependencies harness and acceptance evidence,Owner/environment custodian
+DR-07,Dependency,PA-00C entry requires explicit competent authorization,NOT ESTABLISHED,Applicable prerequisites reviewed,Issue dated scope/role/resource/output authorization,Project owner/competent authority
+RK-01,Risk,Incorrect archive binding may corrupt requirements baseline,POSSIBLE - HIGH,DR-01,Decide exact bytes and member approval scope,Source authority
+RK-02,Risk,Historical G0 PASS may be mistaken for progression authority,POSSIBLE - HIGH,DR-02; DR-03,Preserve ordered decisions and evidence limits,Governance/gate authority
+RK-03,Risk,Invented candidate mappings or scores may misstate traceability,POSSIBLE - HIGH,DR-04,Use authoritative candidate pairs and recorded method only,Requirements authority
+RK-04,Risk,Future data use may exceed rights/privacy/purpose,UNKNOWN - HIGH,DR-05,No data use until permission evidence exists,Data-rights authority
+RK-05,Risk,Document inventory may be mistaken for executable baseline,POSSIBLE - HIGH,DR-06,Supply candidate and applicable manifests; keep status partial,Environment custodian
+RK-06,Risk,Environment state may be incomplete due tool limitations,OBSERVED - MEDIUM,DR-06,Repeat only in prepared authorized toolchain and retain errors,Environment custodian
+RK-07,Risk,Effective permissions/reviewer independence are unverified,UNKNOWN - HIGH,DR-07 as applicable,Obtain competent permission and appointment evidence,Control owner

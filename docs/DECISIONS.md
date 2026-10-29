@@ -1,5 +1,23 @@
 # Architecture decisions
 
+## Controlling owner direction and source authority baseline
+
+Decision: Explicit owner instructions and exact-scope owner decisions are mandatory within their stated scope. Apply the latest attributable decision that explicitly supersedes an earlier decision for that same scope; preserve earlier records as history. A decision about an archive selection, document baseline, or work package does not silently extend to other scopes. Where owner records conflict and no later competent decision resolves the conflict, record the conflict as open and do not infer approval, authority, or gate status.
+
+Current V.3 direction: V.3 is a greenfield, personal, local, non-clinical educational/presentation project. V.2 is documentary lineage and historical input unless an exact V.3 requirement adopts it. Historical V.2 gate records do not authorize V.3 implementation. Use synthetic or rights-cleared data; exclude identifiable patient data, clinical claims/recommendations, public exposure, external actions, and production use absent a separate decision. Subplan A source/gate status remains HOLD / NOT PASSED; structural validators and WP completion do not pass gates.
+
+Source precedence: (1) current explicit owner instructions and exact-scope owner decisions; (2) exact-byte, currently approved sources within the authority and scope they establish; (3) source registers, change records, and derived readiness/evidence records within their stated evidentiary scope; (4) V.3 working interpretations and implementation records. Derived records cannot approve source packages, appoint roles, grant permissions, authorize execution, or decide gates. Keep ownership, access/change permission, process authorization, and authority to alter protected rules separate.
+
+Resolved scoped precedence: owner disposition PA-PHASEA-OWNER-DISPOSITION-2026-10-27-01 selects archive SHA-256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72 for active V.2 documentation/PA-00A archive selection, superseding the 090 archive only for that selection. The separate exact v2.2 package approval sidecar binds SHA-256 090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8. Later PA-00B lineage report records that the 584 archive differs in Documents 06–09 and 13 package-control members and says approval applicability remains open; release index v2.5 repeats that boundary. Because these records conflict in release recency and scope interpretation, do not treat 584 as extending the sidecar approval to those differing members. For exact package-approval claims, 090 remains the sidecar-bound artifact; 584 remains the owner-selected archive for the limited PA-00A selection.
+
+Other currently bounded V.2 controls recorded by PA-FU release v2.5 and the lineage report: Roadmap v1.7, GDODR v1.0, governance/readiness requirements v1.3, and Project Catalog v1.0 under DCR-PA-FU-011. Their documentary authority does not itself appoint roles, grant permissions, authorize execution, or pass gates. Open decisions include package approval applicability/CON-01, missing requested D02 rev15.8 and D04 v1.2, missing named two-subplan plan v2.1, S0-G0 applicability/current G0 status, and GAP-07 readiness requirements. Resolve each only through competent attributable exact-scope evidence.
+
+Controlling V.3 implementation boundary is detailed in `docs/V3_WORKING_BASELINE.md`; repository/application architecture decisions below remain subordinate to these scope and authority limits. `evidence/subplan_a/authority_decision_20261027T1354_candidate_v1/` and V.2 records are retained evidence, not new owner decisions.
+
+Status: ACTIVE CONSOLIDATED INTERPRETATION; explicit package approval conflict and listed source/gate issues remain OPEN.
+
+Date: 2026-10-30
+
 ## WP-V3-01 temporary local transport
 
 Decision: Use one bounded assessment request through a Python standard-library HTTP server on 127.0.0.1:8000. Vite serves the frontend on 127.0.0.1:5173 and proxies /api locally. Each request creates a fresh in-memory repository; no records persist across requests or page refresh. The UI and response state this plainly.

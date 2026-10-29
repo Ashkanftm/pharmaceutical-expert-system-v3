@@ -1,0 +1,10 @@
+﻿Document ID,Title,Version,Document Status,Package Status,Disposition,Approval Basis / Notes
+01,Complete Project History,v1.1,Owner-Approved under predecessor v2.0,PROPOSED FOR OWNER REVIEW,carried forward unchanged,Approval record APR-2026-10-22-MASTER-PACKAGE-V2.0 applies to predecessor package/document set; v2.2 package approval pending.
+02,Architecture Topics and Decisions Register,rev15.7,Owner-Approved under predecessor v2.0,PROPOSED FOR OWNER REVIEW,carried forward unchanged,Historical document approval remains scoped to predecessor baseline.
+03,Project Catalog,v1.0,Owner-Approved under predecessor v2.0,PROPOSED FOR OWNER REVIEW,carried forward unchanged,174 clauses; mapping approval as recorded in predecessor baseline; semantic equivalence not independently re-proven in this revision.
+04,Architecture,v1.1,Owner-Approved under predecessor v2.0,PROPOSED FOR OWNER REVIEW,carried forward unchanged,Approval is not implementation/runtime/test/scientific validation evidence.
+05,Project Roadmap,v1.5,Owner-Approved under predecessor v2.0,PROPOSED FOR OWNER REVIEW,carried forward unchanged,Controls canonical project gate identifiers and sequencing until a controlled amendment is approved.
+06,Project Checklist,v1.1,Proposed for Review,PROPOSED FOR OWNER REVIEW,corrected revision,Checklist-only checkpoints C0–C7 explicitly separated from canonical project gates.
+07,Project Governance and Control Protocol,v1.1,Proposed for Review,PROPOSED FOR OWNER REVIEW,corrected revision,"Normative authority, status, and conflict resolution model added."
+08,Verification and Validation Framework,v1.1,Proposed for Review,PROPOSED FOR OWNER REVIEW,corrected revision,"Required evidence record, sufficiency criteria, and gate crosswalk added."
+09,Project Records and Evidence Registry,v1.1,Proposed for Review,PROPOSED FOR OWNER REVIEW,corrected revision,Field-level status and hash/closure rules added.

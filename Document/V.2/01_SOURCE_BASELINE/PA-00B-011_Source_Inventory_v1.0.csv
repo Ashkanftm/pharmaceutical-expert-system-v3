@@ -1,0 +1,8 @@
+Record_ID,Artifact,Identity,Authority_Status,Relevance,Disposition
+SRC-011-01,Package 090 sidecar-bound,508950 bytes SHA256 090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8,External sidecar binds exact package identity,Selected documentary archive baseline,Selected
+SRC-011-02,Package 584 derivative,509997 bytes SHA256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72,Distinct derivative; its register says Docs 06-09 proposed/pending,Approval lineage comparison,Not selected
+SRC-011-03,Package cb639 source archive,507602 bytes SHA256 cb6398530bb72a8972ef987d73103620e298931c3592ca0615b8d001626d3c46,Prior records identify owner-approved source; current bytes unavailable for rehash,Authority precedent and intended comparison source,Lineage unresolved
+SRC-011-04,Selected Catalog member,03_Project_Catalog_v1.0_CONTENT_REISSUE.docx SHA256 87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b,Member of selected 090 package,Text extraction source only,Semantic equivalence unresolved
+SRC-011-05,Roadmap v1.7,68789 bytes SHA256 3f971687fe93e06a59fce76e0694b3820144c27ee4702701074b1f8428c29a75,Owner-approved current roadmap,Controls G0,Rehashed in predecessor/current records
+SRC-011-06,GDODR v1.0,18257 bytes SHA256 264e284160a7ac4d5149a17752af9393b51bbe2f2e154d051d413bf11bd180b8,Effective gate decision record,Controls G0 criteria and independence trigger,Rehashed in predecessor/current records
+SRC-011-07,Matrix v1.3,174 unique IDs; text placeholders,Historical successor,Input only,Preserved unchanged

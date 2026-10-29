@@ -1,0 +1,8 @@
+Role,Named_Person,Scope_and_Responsibility,Authority_or_Appointment_Evidence,Qualification_or_Conflict_Evidence,Status
+Owner/delegating principal,Current user (identity not restated),Personal hobby scope and human control,Explicit current task instruction dated 2026-10-26,Owner authorization only; not independent review,DELEGATION RECORDED
+Preparer,Professor (AI task agent),Bounded documentary preparation and low-risk preparatory assistance,Current task instruction,Evidence preparer; not independent assessor,ASSIGNED FOR BOUNDED TASK
+S0-G0 decision recorder/decider,Professor under owner delegation,Record limited bounded disposition within authority,Explicit current owner instruction,No independent assessor role claimed,DELEGATED LIMITED AUTHORITY
+Independent qualified assessor,UNASSIGNED,Assess where criterion/risk requires independent review,No person-specific appointment,No competence/conflict evidence supplied,OPEN WHEN REQUIRED
+Security/privacy/data-rights specialist,UNASSIGNED,Review if triggered by scope/risk or material uncertainty,No appointment,No specialist competence evidence supplied,OPEN WHEN REQUIRED
+Resource/data owner,UNVERIFIED / UNASSIGNED,Grant/deny resource or data access,No grant verified,No rights evidence for particular datasets,OPEN PER RESOURCE
+Evidence custodian,Owner for local hobby records unless separately assigned,Retain task evidence and source records,Owner retains human control under task instruction,No formal independent custody process claimed,BOUNDED OWNER CONTROL

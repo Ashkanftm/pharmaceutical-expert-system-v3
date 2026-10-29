@@ -1,0 +1,9 @@
+﻿Dependency_ID,Dependency,Status,Evidence,Required_Closure
+DEP-01,Competent source authority adjudication 090 versus 584,OPEN,PA-00B-017 Addendum v2.0 and decision request v1.0,Attributable dated successor binds exact archive/member scope and reconciles predecessor records
+DEP-02,Independent exact 174-row traceability and occurrence disposition,OPEN,PA-00B-016 row comparison v3.0; nine duplicate rows remain ungrounded,Authorized source plus row-level wording/locator review and independent check
+DEP-03,S0-G0 competent review and current decision,NOT PASSED,PA-00B S0-G0 decision v2.0 states NOT PASSED with limited proceed only,Competent system-governance review and applicable criterion-level decision
+DEP-04,Separate G0 decision in canonical order,HOLD,PA-00B-012 HOLD; PA-00B-013 PASS claim; PA-00B-016 v3.0 assessment,Competent gate authority resolves historic contradiction and records current G0 disposition
+DEP-05,Immutable application candidate and dependency/runtime baseline,ABSENT,PA-00B-016 WP00 v3.0; bounded candidate/lockfile scan; Git exit 128,Authorized custodian supplies immutable candidate/revision and complete applicable environment/dependency identity
+DEP-06,GAP-07 rights and data-use disposition,OPEN,No dataset used in this documentary task; planned scientific evidence may entail data use,Per-dataset documented provenance/rights/purpose/permission or competent formally bounded no-data scope
+DEP-07,PA-00C entry authorization,NOT AUTHORIZED,PA-00C entry work package v1.0; prerequisites remain unsatisfied,Explicit competent authorization after preceding dependencies close in canonical order
+DEP-08,Independent and specialist role appointments where risk requires,OPEN,GDODR v1.0; PA-00C entry work package v1.0,Attributable scoped appointments qualifications independence/conflicts and review evidence

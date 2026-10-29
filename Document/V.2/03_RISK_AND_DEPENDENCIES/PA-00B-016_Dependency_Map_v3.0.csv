@@ -1,0 +1,8 @@
+Dependency_ID,Depends_On,Status,Owner_or_Authority,Effect
+DEP-01,Competent source-authority decision,OPEN,Owner/source authority,Required before controlling Catalog occurrence selection
+DEP-02,Source selection and occurrence policy,OPEN,Owner/source authority,Required before exact 174-row comparison closure
+DEP-03,Immutable project candidate and repository revision,ABSENT,Owner and baseline custodian,Required for complete WP-00 baseline
+DEP-04,Applicable dependency/runtime inventory,ABSENT,Owner and baseline custodian,Required for reproducible environment baseline
+DEP-05,S0-G0 criterion-level reliance review,OPEN,System-governance authority,Required before G0 entry
+DEP-06,G0 competent decision authority and explicit delegation,UNESTABLISHED,Owner/delegated gate authority,Required before binding G0 outcome
+DEP-07,Dataset rights and intended-use permission,NOT USED,Resource authority,Required only before any dataset use

@@ -1,0 +1,117 @@
+{
+  "package_id": "Master Project Documentation Package v2.2 — Owner-Approved Release",
+  "status": "OWNER-APPROVED",
+  "prepared_date": "2026-10-23",
+  "approval_record_id": "APR-2026-10-23-MASTER-PACKAGE-V2.2",
+  "hash_algorithm": "SHA-256",
+  "manifest_excludes_itself": true,
+  "source_inventory_excludes_itself_and_manifest": true,
+  "zip_sha256_recorded_outside_archive": true,
+  "files": [
+    {
+      "path": "01_Complete_Project_History_v1.1.docx",
+      "size_bytes": 52006,
+      "sha256": "21abea89751f3b67c4cd68a4d49fcc6045623d7d16dfb839ab38877b402dc969"
+    },
+    {
+      "path": "02_Architecture_Topics_and_Decisions_Register_rev15.7.docx",
+      "size_bytes": 54242,
+      "sha256": "b495cd1e8eda991a6c7259977c2fb5d0640ebe7a2450ac93b20fe2be458a831f"
+    },
+    {
+      "path": "03_Project_Catalog_v1.0_CONTENT_REISSUE.docx",
+      "size_bytes": 78508,
+      "sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b"
+    },
+    {
+      "path": "04_Architecture_v1.1_APPROVED_CONTROLLED_REISSUE.docx",
+      "size_bytes": 98874,
+      "sha256": "482a0c7c9cdd5edc4f024aa1a5b4b3964caecf3d7ba26cb6d1fc54daad2fea56"
+    },
+    {
+      "path": "05_Project_Roadmap_v1.5_REFERENCE_ALIGNMENT.docx",
+      "size_bytes": 62794,
+      "sha256": "a1ece77e772dccd4fe84299b045a8bf383d831caa26a9f7bc42cd7e50f4d6592"
+    },
+    {
+      "path": "06_Project_Checklist_v1.1_OWNER_APPROVED.docx",
+      "size_bytes": 41585,
+      "sha256": "1b81e9c942214d7ed963457169eaf635efbbd1c360bb91608550d19455817cb6"
+    },
+    {
+      "path": "07_Project_Governance_and_Control_Protocol_v1.1_OWNER_APPROVED.docx",
+      "size_bytes": 42352,
+      "sha256": "b094aaaf05417ffc8f217d7423d3b02b7489f76e683afc312db2522105de0cc9"
+    },
+    {
+      "path": "08_Verification_and_Validation_Framework_v1.1_OWNER_APPROVED.docx",
+      "size_bytes": 42855,
+      "sha256": "461a36c78260655ae224d0b60d47ddd1a1a0446da6ba3c24d5f2ce3c487a01fc"
+    },
+    {
+      "path": "09_Project_Records_and_Evidence_Registry_v1.1_OWNER_APPROVED.docx",
+      "size_bytes": 42244,
+      "sha256": "28d5f34dd941bb6b698a9ebac115f2c14738323abcf4392b3f5c01ddb2081e20"
+    },
+    {
+      "path": "CHANGE_IMPACT_AND_PROPAGATION_REGISTER.csv",
+      "size_bytes": 2323,
+      "sha256": "3dee36ca29417af24acdd8fb79914ecca30b88358d05ac06c18ba110b6d58da0"
+    },
+    {
+      "path": "COVERAGE_AND_VERIFICATION_REPORT_v2.2.json",
+      "size_bytes": 2154,
+      "sha256": "079783282dd4c96392bb84b1b47b6cc46f174fe956640c6a63d185b7cc2ff61c"
+    },
+    {
+      "path": "CROSS_DOCUMENT_CONSISTENCY_MATRIX.csv",
+      "size_bytes": 3800,
+      "sha256": "ca73ddb399dcb07bde6645a5dad3af51187e83df40a15b0076625feaed4685c3"
+    },
+    {
+      "path": "EXECUTION_LEDGER.txt",
+      "size_bytes": 1629,
+      "sha256": "fb6361050263d0516327c4c6ebd4e5a810e224ffa749908883ee4b390ed3d5ad"
+    },
+    {
+      "path": "FINAL_VALIDATION_REPORT.txt",
+      "size_bytes": 1148,
+      "sha256": "c63dbb82441c93410a9b0304657c8e15d6ec67067c6e26f87aabd54d5ce60b3c"
+    },
+    {
+      "path": "MANIFEST_VERIFICATION.txt",
+      "size_bytes": 261,
+      "sha256": "e73dff7963a9aee80fb4b62c34fe3cee3bc71cc35c0ec9b526bdb85b336f5736"
+    },
+    {
+      "path": "OWNER_APPROVAL_RECORD_APR-2026-10-23-MASTER-PACKAGE-V2.2.txt",
+      "size_bytes": 1703,
+      "sha256": "781e2696bf46a9a4639426b23dc079653d783f9db3b0efe586e30657b219fb20"
+    },
+    {
+      "path": "README_AND_PACKAGE_STATUS.txt",
+      "size_bytes": 1655,
+      "sha256": "ab2e491ee3418b53f5e12bd073b0d7fd26805e579565838293b3513ed5b54a9d"
+    },
+    {
+      "path": "RELEASE_NOTE.txt",
+      "size_bytes": 1628,
+      "sha256": "98235c5aab9f2bffe3b6adf79a986cb7e975269eb1d8bffb3b6dd05aad081a0e"
+    },
+    {
+      "path": "SOURCE_INVENTORY_AND_HASHES_v2.2.csv",
+      "size_bytes": 2313,
+      "sha256": "5a0c39082c2a0b314ecc890981fa857aa531882d3d3a4a671425a346cb8dd2b2"
+    },
+    {
+      "path": "document_version_register.csv",
+      "size_bytes": 2370,
+      "sha256": "15bd8d988b4d7e7b47228c05976caba8a4a78200be060d979af4486ff2be5d82"
+    },
+    {
+      "path": "source_authority_register.csv",
+      "size_bytes": 2890,
+      "sha256": "b92255ceecc1255d984453a5b6367768a7094f48f4bda65e7769f880faec0453"
+    }
+  ]
+}

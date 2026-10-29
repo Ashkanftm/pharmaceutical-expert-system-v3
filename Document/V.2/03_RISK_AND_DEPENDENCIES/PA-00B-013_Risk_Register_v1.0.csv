@@ -1,0 +1,5 @@
+"Risk_ID","Risk","Scope/Impact","Control_or_Disposition","Status","Trigger"
+"R-013-01","Package version differs in metadata from Catalog self-label","Documentary source metadata","Record both labels; exact member hash and ID/text mapping verified","BOUNDED","Authority or intended-use change"
+"R-013-02","DOC-06–09 lack individual approval","Normative reliance beyond current bounded scope","Preserve proposed/non-normative status; do not infer member approval","BOUNDED","Any use as application requirements"
+"R-013-03","No clause-level implementation evidence","Feature readiness or behavior acceptance","Implementation unknown/not evidenced; G1 not started","OUT OF SCOPE","New implementation authorization"
+"R-013-04","No semantic equivalence finding between Catalog editions","Historical content lineage beyond member byte identity","Only selected member bytes mapped; no broad semantic equivalence claim","BOUNDED","Semantic lineage becomes necessary"

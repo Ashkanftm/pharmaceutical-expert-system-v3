@@ -1,0 +1,12 @@
+﻿Source ID,Source,Authority class,Use in package,Limit / precedence
+SA-01,Master Project Documentation Package v2.0; APR-2026-10-22-MASTER-PACKAGE-V2.0,Owner-approved predecessor baseline,Controls the five carried-forward documents and historical approval scope,Does not approve package v2.2 or new v1.1 documents.
+SA-02,Document 01 v1.1,Approved project history in predecessor baseline,Historical facts and prior decisions,Does not prove current implementation; preserved byte-for-byte.
+SA-03,Document 02 rev15.7,Approved decision register in predecessor baseline,Accepted/provisional decision statuses,No inferred decisions; preserved byte-for-byte.
+SA-04,Document 03 v1.0,Approved Catalog in predecessor baseline,174 clauses and approved mappings as previously recorded,Semantic equivalence not independently machine-proven in this revision.
+SA-05,Document 04 v1.1,Approved Architecture in predecessor baseline,"System intent, design, and authority boundaries",Documentation does not prove implementation; preserved byte-for-byte.
+SA-06,Document 05 v1.5,Approved Roadmap in predecessor baseline,"Project sequence, canonical gates, work packages",Controls gate IDs until approved amendment; does not prove completion.
+SA-07,"Project Memory Update — Architecture, Roadmap, and Session Operating Model",Supporting project context,"Codex-led workflow, authority hierarchy, handoff, epistemic boundaries","If conflict with canonical sources, log and escalate; no silent override."
+SA-08,DOMAIN_AGNOSTIC_AI_ORCHESTRATION_DECISION.md,Proposed architecture input / accepted direction with provisional details,"Provider independence, bounded routing, no blanket implementation authorization",Requires formal reconciliation into the accepted decision register and Roadmap.
+SA-09,EMA ICH E6 Good Clinical Practice page,"Official external guidance, contextual only",Risk-based quality and GCP context,Not a compliance determination for this project.
+SA-10,"FDA Computer Software Assurance guidance, February 2026","Official external guidance, contextual only",Risk-based assurance concepts for stated medical-device/QMS context,Applicability is not asserted.
+SA-11,FedRAMP/NIST configuration-management controls,"Official control reference, contextual only",Configuration/change-control concepts,No project compliance claim.

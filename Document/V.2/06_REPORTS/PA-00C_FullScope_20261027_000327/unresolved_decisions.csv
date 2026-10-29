@@ -1,0 +1,8 @@
+﻿Decision_ID,Question,Status,Required_Authority,Dependency,Boundary
+UD-01,Which archive bytes and members are approved?,BLOCKED,Competent source authority,Before traceability,No selection
+UD-02,Is S0-G0 applicable and are criteria met?,BLOCKED,Competent system governance authority,First gate review,Do not pass
+UD-03,What is G0 disposition?,BLOCKED,Competent gate authority,After S0-G0 and source binding,Do not pass
+UD-04,What are the authoritative nine target IDs and mappings?,BLOCKED,Source custodian and qualified reviewer,After UD-01,No IDs/mappings/scores fabricated
+UD-05,What is GAP-07 no-data scope or dataset-rights decision?,BLOCKED,Competent scope authority/rightsholder,Before data use,No rights inferred
+UD-06,What candidate revision defines WP-00?,BLOCKED,Owner/custodian and acceptor,Before readiness,No implementation
+UD-07,Who has effective permissions and independent roles?,BLOCKED,Owner and security/control authority,Before affected action,Task scope is not resource permission

@@ -1867,3 +1867,11 @@ CONFIDENCE_SCORE: 97
 
 NEXT_ACTION:
 Create a non-draft PR targeting main using authenticated GitHub access, then inspect every hosted job/log and update the WP-2.2 reports. Do not merge.
+
+## WP-2.2 follow-up: hosted Mypy path correction (2026-10-30)
+
+**Status: PARTIAL; local correction verified, hosted verification pending.** PR #2 is open and non-draft, targeting `main`: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2. Hosted run 41085687750 failed in backend **Static type check** with `error: Project directory backend does not exist`. The Mypy step used `working-directory: backend` and `--project backend`, so uv resolved a nested `backend/backend` path. This is distinct from the original uvx dependency visibility failure; the locked backend environment correctly installs FastAPI, Pydantic, and Mypy.
+
+**Correction:** Removed `working-directory: backend`; the step runs from repository root using `uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src`. The locked backend sync retains `--extra mypy`. No dependency pins, lockfiles, app source, Mypy strictness, or unrelated jobs changed.
+
+**Verification:** Exact corrected Mypy command passed locally: `Success: no issues found in 15 source files`. `git diff --check` and the final changed-file inventory are recorded after report updates. The correction is being committed and pushed to the existing branch; PR #2 will receive it automatically. No hosted success is claimed until the next run is green. WP-2.2 remains open pending hosted verification.

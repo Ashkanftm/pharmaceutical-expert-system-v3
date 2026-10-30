@@ -51,8 +51,7 @@ jobs:
         run: uv sync --project backend --locked --extra test --extra lint --extra mypy
 
       - name: Static type check
-        working-directory: backend
-        run: uv run --project backend --extra mypy mypy --config-file pyproject.toml src
+        run: uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src
 
       - name: Ruff lint
         run: uv run --project backend --extra lint ruff check backend/src backend/tests

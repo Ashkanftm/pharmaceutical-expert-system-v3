@@ -92,4 +92,9 @@ Final local verification passed: uv 0.13.6 lock check and locked sync (29 packag
 
 Python/npm audits are dependency vulnerability audits only, not SAST/CodeQL, secret scanning, runtime security testing, or a general source security assessment. No Code Scanning/Dependabot inventory status is inferred.
 
-Branch wp-2.2-mypy-environment-fix was pushed at bd60d5231aa03f6fa930b1d677cb13796c28d22f. Suggested PR URL: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/compare/main...wp-2.2-mypy-environment-fix?expand=1. REST PR creation returned 401 Requires authentication; the public Actions API returned 404, leaving hosted run state/logs inaccessible. The branch is unmerged. Hosted verification is pending authenticated PR/Actions access; no hosted pass is claimed.
+
+## Follow-up: PR #2 nested project path correction (2026-10-30)
+
+PR #2 is open, non-draft, and targets `main`: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2. Run 41085687750 failed in backend **Static type check** with `error: Project directory backend does not exist`. The Mypy step's `working-directory: backend` combined with `--project backend`, making uv look for `backend/backend`. This failure is distinct from the earlier uvx dependency visibility issue; the locked backend environment now installs FastAPI, Pydantic, and Mypy correctly.
+
+The follow-up removes `working-directory: backend` and runs from repository root: `uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src`. The exact command passed locally with no issues in 15 source files. The locked sync retains `--extra mypy`; no pins, lockfiles, application source, Mypy strictness, or unrelated workflow jobs changed. The correction is being committed and pushed on the existing branch, and the existing PR will receive it. The next hosted run must pass before WP-2.2 is fully closed; no hosted success is claimed yet.

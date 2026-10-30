@@ -39,7 +39,7 @@ class AssessmentApi:
                 ),
                 recorded_at=self._timestamp(payload, "recorded_at"),
             )
-            return _json_value(self._workflow.register_evidence(item))
+            return _json_object(self._workflow.register_evidence(item))
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -51,7 +51,7 @@ class AssessmentApi:
                 self._text(payload, "statement"),
                 evidence_ids,
             )
-            return _json_value(claim)
+            return _json_object(claim)
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -73,7 +73,7 @@ class AssessmentApi:
                 assessed_evidence_ids=self._text_list(payload, "assessed_evidence_ids"),
                 conflicts=conflicts,
             )
-            return _json_value(assessment)
+            return _json_object(assessment)
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -134,6 +134,13 @@ class AssessmentApi:
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise ValueError(f"{key} must include a timezone")
         return parsed
+
+
+def _json_object(value: Any) -> dict[str, Any]:
+    result = _json_value(value)
+    if not isinstance(result, dict):
+        raise TypeError("serialized assessment record must be an object")
+    return result
 
 
 def _json_value(value: Any) -> Any:

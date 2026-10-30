@@ -1,4 +1,4 @@
-REPORT_VERSION: 1.2
+﻿REPORT_VERSION: 1.2
 TASK_ID: WP-2.3-quality-checks-20261030
 TASK_TYPE: quality tooling implementation and verification
 TASK_COMPLEXITY: high
@@ -2107,3 +2107,32 @@ The separate `.github/workflows/quality.yml` Quality checks workflow failed its 
 Branch protection required-check status could not be inspected: the GitHub endpoint returned 403 `Resource not accessible by integration`. PR metadata reports PR #2 open, non-draft, and mergeable, but this does not establish whether required checks are satisfied. PR #2 remains open and unmerged. No WP-2.3 work was started.
 
 Dependency audits cover known dependency vulnerabilities only; no SAST/CodeQL or secret scanning is claimed.
+
+## WP-2.3 Prettier correction and hosted evidence (2026-10-30)
+
+Supplied GitHub evidence supersedes the earlier blocked status. PR #3 is open and unmerged against main. At prior SHA 45dd888046715122398d0bc4ae66e3874529c432, Continuous Integration push run 41101621650 and PR run 41114395395 succeeded with all three jobs passing. Quality checks push run 41101621530 and PR run 41114395250 failed because Prettier targeted nonexistent ../package.json; these failures are historical. The invalid target was removed, preserving all other formatting targets.
+
+Criterion 2.3.7: PASS. Exact aggregate: python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py. Temporary fixture backend/tests/test_wp23_acceptance_237_injected_failure.py (Acceptance237InjectedFailure.test_intentionally_fails) failed at unittest; aggregate exit 1. Fixture removed; clean aggregate exit 0.
+
+Criterion 2.3.8 remains PARTIAL pending both hosted PR workflows succeeding on the new exact head SHA. WP-2.3 remains IN PROGRESS; no merge.
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-prettier-target-evidence-20261030
+TASK_TYPE: CI correction and evidence update
+TASK_COMPLEXITY: medium
+OBJECTIVE: Correct invalid Prettier target and publish accurate evidence without merging.
+STATUS: PARTIAL pending hosted PR runs.
+FILES_ANALYZED: frontend/package.json, WP-2.3 package and reports, branch/worktree metadata.
+FILES_CHANGED: frontend/package.json; docs/work-packages/WP-2.3-basic-quality-checks.md; reports/wp-2.3-execution-report.md; reports/latest_task_report.md.
+IMPLEMENTATION_SUMMARY: Removed only nonexistent target. Recorded historical run evidence, 2.3.7 PASS, and 2.3.8 PARTIAL.
+ARCHITECTURE_IMPACT: LOW
+DECISIONS: Preserve branch/history; do not merge, modify main, create root manifest, or work on WP-2.4. Keep WP-2.3 IN PROGRESS until both workflows pass on the same SHA.
+TESTS: Local format and aggregate exit 0; 50 backend tests (2 Windows skips), 15 frontend tests, audits clear. pip-audit cache warning did not fail.
+FAILURES: Historical old-SHA Quality checks failures documented; no new hosted results available.
+RISKS: 2.3.8 remains partial pending hosted verification.
+SECURITY_CONSIDERATIONS: No credentials, controls, protected rules, or unrelated branches changed.
+TOKEN_EFFICIENCY: Context reused supplied run evidence and prior aggregate evidence; unrelated work omitted; no material waste.
+SELF_CRITIQUE: Claims tied to exact SHA and run IDs; no new hosted result inferred.
+KNOWN_UNCERTAINTY: New hosted conclusions unavailable until after push.
+CONFIDENCE_SCORE: 97
+NEXT_ACTION: Push existing branch, then inspect both workflows on exact pushed SHA.

@@ -81,3 +81,15 @@ At that time, the in-place frontend clean `npm ci` and hosted CI had not been ve
 ## Frontend clean install disposition
 
 In-place frontend npm ci: NOT PASS, EPERM while unlinking the loaded Rolldown native binary. `Get-CimInstance Win32_Process` was Access Denied and prevented command-line inspection; no process was terminated. Fresh isolated copy `.wp23-frontend-clean-20261030`: normal-script npm ci PASS, with exact manifest/lock SHA-256 matches. Dependency tree, lint, typecheck, build, 15 tests, and npm audit pass. Prettier check flags only reports/latest_task_report.md as unformatted. Clause 2.3.5 remains time-bound; 2.3.6 aggregate remains PASS; 2.3.8 remains PARTIAL pending hosted CI. WP-2.3 remains OPEN.
+
+## Hosted evidence correction and current disposition (2026-10-30)
+
+Supplied authenticated GitHub evidence supersedes the earlier blocked status. PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) is open and unmerged, targets `main`, and points to `wp-2.3-automated-quality-checks`. At prior head `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration succeeded for push run `41101621650` and PR run `41114395395`; all three jobs passed in each. Quality checks failed for push run `41101621530` and PR run `41114395250`, because frontend Prettier was asked to check nonexistent `../package.json` and exited 2. Those failures are historical.
+
+### 2.3.7 — PASS
+
+Exact aggregate command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py`. Temporary discovered unittest fixture `backend/tests/test_wp23_acceptance_237_injected_failure.py`, test `Acceptance237InjectedFailure.test_intentionally_fails`, failed at the backend unittest stage; aggregate exit 1. Fixture removed; clean aggregate rerun exit 0.
+
+### 2.3.8 — PARTIAL
+
+The invalid Prettier target has been removed, preserving all other targets. New hosted PR runs for both Quality checks and Continuous Integration on the new exact head SHA remain required. WP-2.3 remains **IN PROGRESS**; no merge occurred.

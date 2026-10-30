@@ -116,7 +116,7 @@ jobs:
 
       - name: Export locked Python dependency set
         run: |
-          uv export --project backend --locked --extra test --extra lint --format requirements-txt --no-emit-project > "$RUNNER_TEMP/backend-requirements.txt"
+          uv export --project backend --locked --extra test --extra lint --format requirements-txt --no-hashes --no-emit-project > "$RUNNER_TEMP/backend-requirements.txt"
           printf '\nsetuptools==84.2.1\nmypy==2.4.0\n' >> "$RUNNER_TEMP/backend-requirements.txt"
 
       - name: Audit Python dependencies

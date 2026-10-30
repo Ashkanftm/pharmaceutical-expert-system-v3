@@ -44,7 +44,7 @@ Command: `python -m unittest discover -s backend/tests -p test_wp23_intentional_
 Result: exit 1. Aggregate with fixture returned exit 1 at backend tests after preceding stages passed. Fixture removed; clean aggregate returned 0.
 
 FAILURES:
-OSV returned 403; PyPI audit service passed. Windows npm ci failed EPERM unlinking a loaded Rolldown native binary; hosted Linux clean install remains to verify. No hosted CI, push, or PR result available (`gh` unavailable).
+OSV returned 403; PyPI audit service passed. Windows npm ci failed EPERM unlinking a loaded Rolldown native binary; hosted Linux clean install remains to verify. Branch push succeeded at `3e3f2770ba79ae0921ef653e036931ecb735cfd2`. Unauthenticated GitHub REST calls returned 404 for Actions and PR queries; no hosted run result or PR is verified.
 
 RISKS:
 WP-2.3 acceptance criterion 2.3.8 remains unverified. No closure claimed.
@@ -67,7 +67,7 @@ CONFIDENCE_SCORE:
 91
 
 NEXT_ACTION:
-Push branch, obtain successful push/PR runs, inspect jobs, then update PR without merging.
+Open or update the PR and inspect successful push/PR runs using authenticated GitHub access; do not merge.
 
 ---
 

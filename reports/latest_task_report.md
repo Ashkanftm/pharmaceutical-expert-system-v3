@@ -1,4 +1,118 @@
 REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-quality-checks-resume-20261030
+TASK_TYPE: implementation resumption and verification
+TASK_COMPLEXITY: medium
+
+## Phase 1 backend whole-source typing continuation (2026-10-30)
+
+**Result: PASS for backend whole-source type checking.** Fresh inventory reconfirmed root `D:\Molecule to Market\V.3`, branch `main`, HEAD `cd72a85ca65c83ff06d1963d7a436a4f4aefd7e3`, and pre-existing dirty/untracked project work; all unrelated changes were preserved. Initial configured Mypy passed five files, but a full `backend/src/pharma_expert` probe reproduced exactly the reported 24 errors in the four listed modules.
+
+**Changes:** expanded `backend/pyproject.toml` Mypy files to the complete backend package; corrected strict typing in `sqlite_repository.py`, `assessment_api.py`, `local_assessment.py`, and `local_server.py` with explicit annotations, repository/callback typing, typed server attributes, serializer narrowing, and safe formatting. No runtime features were intentionally changed; no error suppressions or strictness reductions were added.
+
+**Verification:** `backend/.venv/Scripts/python.exe -m mypy --config-file backend/pyproject.toml` exits 0: 0 errors across 14 source files. Ruff check and format check pass (21 backend files). `-W error::ResourceWarning -m unittest discover -s backend/tests -v` passes 48 tests with 2 expected Windows skips. The shared `tools/quality_check.py` exits 0 across all eleven checks, including frontend 15/15 tests, strict OSV pip-audit, and frontend/root npm audits.
+
+**WP-2.3:** clause 2.3.3 is PASS; WP-2.3 remains OPEN due to missing hosted CI evidence and previously recorded frontend limitations. No hosted CI or frontend install work was started. See `reports/wp-2.3-execution-report.md`.
+
+## Backend typing closeout correction (2026-10-30; task `dd335cb5-0592-477a-90c5-d3d3a43ae559`)
+
+Fresh closeout confirmed clause 2.3.3 **PASS** using the configured command, with Mypy reporting no issues in all 14 backend source files. Ruff check and format check passed on `backend/src` and `backend/tests` (21 formatted files). Full warning-as-error backend unittest passed 48 tests with exactly 2 Windows skips.
+
+The shared aggregate initially stopped at Prettier because the work-package document needed formatting. After formatting and updating the evidence, it exited 0 across all eleven checks: backend Ruff/Mypy/unittest, Prettier, frontend lint/typecheck/tests (15/15), strict OSV pip-audit, and frontend/root npm audits (zero known vulnerabilities). The persistent storage failure test confirmed HTTP 503 remains intact. Semantic review confirmed JSON values are narrowed and unsupported serializer values are rejected, transaction and repository factories retain their intended contracts, and server subclass attributes are typed.
+
+WP-2.3 remains **OPEN**: frontend clean `npm ci` and hosted CI remain unverified and outstanding. No frontend clean installation or hosted CI run was performed for this closeout.
+
+OBJECTIVE:
+Reconcile fresh repository state, resume authorized WP-2.3 clauses 2.3.1â€“2.3.8, verify local quality checks/failure propagation, and record CI evidence without touching protected or unrelated files.
+
+INDEPENDENT_ITEM_RESULTS:
+
+- 2.3.1 Formatting: PARTIAL. Ruff 0.16.9 passes 21 backend files. Expanded Prettier 3.9.10 found six unrelated historical docs/reports unformatted; no unrelated edits made.
+- 2.3.2 Linting: PARTIAL. Ruff passes. ESLint 10.0.0 parses JS but cannot parse TSX; typescript-eslint 8.56.1 install is incompatible with locked TypeScript 7.0.2 peer requirement.
+- 2.3.3 Typing: PARTIAL. Scoped mypy 1.19.1 passes five files; full production source probe found 24 strict errors in API/infrastructure. Frontend strict tsc and production build pass.
+- 2.3.4 Tests: PARTIAL. Backend unittest 48 run, 2 Windows skips, exit 0; one HTTPError 502 ResourceWarning remains. Frontend Node 15/15 passes.
+- 2.3.5 Audits: PARTIAL. npm audit completed with zero vulnerabilities. pip-audit OSV scan stalled and was interrupted, so no current Python audit pass is claimed.
+- 2.3.6 Validator: PARTIAL. Path/cwd/platform/failure handling statically reviewed; expanded aggregate correctly stops nonzero at formatting/lint blockers.
+- 2.3.7 Self-test: PASS. Injected child exit 23 propagated unchanged.
+- 2.3.8 CI: PARTIAL. YAML/config statically reviewed; no hosted run. Exact remaining dependency: permitted commit/push of workflow to main and authenticated GitHub run access.
+
+STATUS:
+PARTIAL â€” WP-2.3 remains OPEN.
+
+FILES_ANALYZED:
+
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+- tools/quality_check.py; tools/validate.py
+- backend/pyproject.toml; backend/requirements-audit.txt
+- frontend/package.json; frontend lock/configuration
+- .github/workflows/quality.yml; README.md
+- Git status, branch/tracking refs, HEAD/history and remote configuration
+
+FILES_CHANGED:
+
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+WP-2.3 implementation was already present in the initial dirty worktree. Root D:/Molecule to Market/V.3, branch main, HEAD cd72a85ca65c83ff06d1963d7a436a4f4aefd7e3, tracking origin/main. Existing WP-2.3 changes and unrelated protected/untracked paths were preserved. No product feature was added. Status/evidence distinguish local results, static CI configuration, and unavailable hosted verification; prior latest report content is retained after this new section.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- Reused existing Ruff, strict TypeScript, unittest, Node tests, mypy, ESLint, Prettier, pip-audit and npm audit configuration.
+- Kept mypy scope limitation explicit (five backend domain/application source files).
+- Reported CI as partial: workflow statically targets main and local branch tracks origin/main, but origin/HEAD and hosted run could not be checked.
+- Did not stage, commit, push, alter remotes, or touch protected V.2/owner data.
+
+TESTS:
+
+Command: set TEMP, TMP, WP23_TEMP_DIR to .wp23-tmp; `backend/.venv/Scripts/python.exe tools/quality_check.py`
+Result: exit 0. Python 3.14.7. Ruff format: 21 files already formatted. Ruff lint passed. Mypy 1.19.1: 5 source files passed. Backend unittest: 48 tests, 2 Windows skips. Prettier 3.9.10, ESLint 10.0.0, TypeScript 7.0.2 passed. Node v24.21.0 tests 15/15 passed. pip-audit 2.9.0 strict OSV: no known vulnerabilities. npm 11.19.0 audit: zero vulnerabilities.
+
+Command: `backend/.venv/Scripts/python.exe tools/quality_check.py --self-test` with same temporary environment.
+Result: exit 0; controlled child exit 23 propagated unchanged.
+
+Command: `git diff --check`
+Result: exit 0; line-ending conversion warnings only.
+
+Command: `git ls-remote --symref origin HEAD refs/heads/main`; `git remote show origin`
+Result: unavailable, Git failed with `SEC_E_NO_CREDENTIALS`; no live default branch or hosted workflow run verified.
+
+FAILURES:
+Live remote metadata/workflow inspection was blocked by absent Git credentials. No local quality check failed.
+
+RISKS:
+Dependency audit results are time-bound. Mypy covers five files, not the full backend. ESLint covers JavaScript modules while strict TypeScript handles TS/TSX. Static workflow inspection is not hosted CI evidence. Local origin/HEAD ref is absent.
+
+SECURITY_CONSIDERATIONS:
+No credentials, access controls, remotes, or Git metadata were modified. No protected files were edited or inspected. No files were staged, committed, pushed, deleted, or reset.
+
+TOKEN_EFFICIENCY:
+
+Context reused: Existing WP-2.3 implementation and evidence after fresh status reconciliation.
+
+Context avoided: Protected V.2/owner files and generated dependency trees.
+
+Potential waste: First aggregate invocation exceeded the tool wait; the rerun completed and collected full results.
+
+SELF_CRITIQUE:
+The initial status and contents were taken as the baseline. Only WP-2.3 status/evidence and this latest report section were edited. CI claims are limited to static configuration and local tracking evidence.
+
+KNOWN_UNCERTAINTY:
+GitHub default branch and hosted CI result remain unknown due to missing credentials. Full backend typing remains outside the configured mypy scope.
+
+CONFIDENCE_SCORE:
+96
+
+NEXT_ACTION:
+Obtain hosted workflow evidence and confirm the remote default branch through an authorized connected Git context; independently decide whether five-file mypy scope meets WP-2.3 acceptance.
+
+---
+
 TASK_ID: PA-00C-validator-path-reconciliation-20261028
 TASK_TYPE: bounded corrective implementation and verification
 TASK_COMPLEXITY: low
@@ -10,6 +124,7 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - tools/validate_subplan_a.py
 - docs/V3_READINESS.md
 - evidence/subplan_a/source_authority_and_gate_assessment.md
@@ -17,6 +132,7 @@ FILES_ANALYZED:
 - owner package and nested V.2 evidence paths
 
 FILES_CHANGED:
+
 - tools/validate_subplan_a.py
 - reports/latest_task_report.md
 
@@ -27,6 +143,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Preserve V.3 as authoritative implementation root.
 - Preserve V.2 as nested historical evidence.
 - Treat validator reproducibility as closed only because both targeted validators now execute from the project root with exit 0.
@@ -67,6 +184,7 @@ NEXT_ACTION:
 Use the corrected validator path as the reproducible evidence baseline; address formal source/gate prerequisites separately before any new implementation package.
 
 ---
+
 REPORT_VERSION: 1.2
 TASK_ID: PA-00C-corrective-baseline-inventory-20261028
 TASK_TYPE: bounded investigation and inventory
@@ -79,12 +197,14 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - Root and V.2 immediate directory entries.
 - Git repository metadata and working-tree status.
 - Candidate manifests and test directories outside requested exclusions.
 - Existing reports/latest_task_report.md (retained below).
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md (fresh section prepended; prior report retained verbatim).
 
 IMPLEMENTATION_SUMMARY:
@@ -100,6 +220,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - V.3 is authoritative implementation root; V.2 is historical archive/source material.
 - Existing report content was preserved, not overwritten.
 - Inventory only; no implementation, dependency, configuration, Git metadata, deletion, movement, or installation changes.
@@ -147,14 +268,17 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - D:\Molecule to Market\V.3\.git
 - D:\Molecule to Market\V.3\.git\index.lock (existence/metadata check)
 - Repository working tree status via Git
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md (this evidence report)
 
 IMPLEMENTATION_SUMMARY:
+
 - Confirmed current identity: DESKTOP-02LJ9EP\codexsandboxonline.
 - `git rev-parse --show-toplevel` returned `D:/Molecule to Market/V.3` with exit code 0.
 - `git rev-parse --show-prefix` returned an empty prefix (repository root) with exit code 0.
@@ -168,6 +292,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Kept the check read-only and did not create/remove any file under `.git`.
 - Did not modify permissions, delete locks, stage files, or create commits.
 
@@ -200,14 +325,17 @@ Command: temporary write probe under `.git`
 Result: NOT RUN. The workspace permission profile exposes `.git` as read-only, so the probe was not safe/permitted. No error was generated because no write was attempted.
 
 FAILURES:
+
 - Effective write access to `.git` could not be empirically tested under the read-only permission profile.
 - Open-handle inspection could not be performed because `handle.exe` is not installed/available.
 
 RISKS:
+
 - `git status` proves read access and repository usability for inspection only; it does not prove that Git can create/update `.git/index` for staging.
 - The explicit deny ACEs and sandbox read-only restriction indicate staging access is not established and may be blocked.
 
 SECURITY_CONSIDERATIONS:
+
 - No credentials, permissions, security controls, or Git metadata were changed.
 - No lock file was created, removed, or opened for modification.
 
@@ -290,7 +418,6 @@ CONFIDENCE_SCORE:
 NEXT_ACTION:
 Use the new commit as the reconciled WP-2.1.10 artifact baseline and address remaining governance and reproducibility gaps separately.
 
-
 ---
 
 REPORT_VERSION: 1.2
@@ -305,10 +432,12 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - Existing reports/latest_task_report.md
 - Approved local Python candidate paths and py/python launcher resolution
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md (appended this dated section; prior content preserved)
 
 IMPLEMENTATION_SUMMARY:
@@ -318,6 +447,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Reused the existing local Python runtime.
 - Kept V.3 as the working root and did not inspect or modify V.2.
 - Did not install project packages or run the full tests.
@@ -359,7 +489,6 @@ CONFIDENCE_SCORE:
 NEXT_ACTION:
 Use `C:\Users\Ashkan\AppData\Local\Python\bin\python.exe` as the V.3 project interpreter for subsequent authorized Python-dependent work.
 
-
 ---
 
 REPORT_VERSION: 1.2
@@ -374,6 +503,7 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - README.md
 - backend/pyproject.toml
 - backend/tests/
@@ -382,6 +512,7 @@ FILES_ANALYZED:
 - reports/latest_task_report.md
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md
 
 IMPLEMENTATION_SUMMARY:
@@ -391,6 +522,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Kept D:\Molecule to Market\V.3 as the implementation root and did not access or modify V.2.
 - Did not install packages from the network.
 - Treated the initial unconfigured discovery failure as an import-path issue and performed the single focused PYTHONPATH diagnostic permitted by the task.
@@ -399,7 +531,7 @@ TESTS:
 Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe --version
 Result: exit 0; Python 3.14.7.
 
-Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe -c "import sys; print('executable:', sys.executable); print('version:', sys.version); import setuptools; print('setuptools:', setuptools.__version__)"
+Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe -c "import sys; print('executable:', sys.executable); print('version:', sys.version); import setuptools; print('setuptools:', setuptools.**version**)"
 Result: exit 1; resolved executable was C:\Users\Ashkan\AppData\Local\Python\pythoncore-3.14-64\python.exe; ModuleNotFoundError: No module named setuptools. This is not a required runtime dependency because backend/pyproject.toml declares dependencies = [].
 
 Command: C:\Users\Ashkan\AppData\Local\Python\bin\python.exe -m unittest discover -s backend/tests -v
@@ -449,12 +581,14 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - README.md
 - backend/pyproject.toml
 - backend/tests/
 - reports/latest_task_report.md
 
 FILES_CHANGED:
+
 - README.md
 - reports/latest_task_report.md
 
@@ -465,6 +599,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Kept D:\Molecule to Market\V.3 as the implementation root and did not use or modify V.2.
 - Made a documentation-only source-layout fix; no application code or dependencies changed.
 
@@ -500,6 +635,7 @@ NEXT_ACTION:
 No further action is required for this bounded documentation and verification task.
 
 ---
+
 REPORT_VERSION: 1.2
 TASK_ID: v3-frontend-toolchain-verification-20261028
 TASK_TYPE: read-only frontend/toolchain and repository-state assessment
@@ -512,6 +648,7 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - frontend/package.json
 - frontend/package-lock.json
 - frontend/vite.config.ts
@@ -521,6 +658,7 @@ FILES_ANALYZED:
 - frontend/node_modules presence and local .bin tools
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md (appended this section; prior content preserved)
 
 IMPLEMENTATION_SUMMARY:
@@ -534,6 +672,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Use only the already installed frontend/node_modules dependencies.
 - Invoke npm.cmd because npm.ps1 and npx.ps1 are blocked by execution policy; this does not alter policy.
 - Keep V.3 as the assessed root and do not inspect or modify V.2.
@@ -602,6 +741,7 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - frontend/package.json
 - frontend/package-lock.json
 - frontend/vite.config.ts
@@ -609,6 +749,7 @@ FILES_ANALYZED:
 - frontend/tests/*.test.mjs
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md
 
 IMPLEMENTATION_SUMMARY:
@@ -618,6 +759,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Reused installed frontend dependencies only.
 - Used npm.cmd to avoid the PowerShell npm.ps1 execution-policy shim.
 - Did not modify application source, package manifests, lockfiles, V.2, permissions, or protected controls.
@@ -657,6 +799,7 @@ NEXT_ACTION:
 Use the passing local frontend test and build evidence for the next clean rebuild step; separately verify fresh-install behavior when dependency installation is authorized.
 
 ---
+
 REPORT_VERSION: 1.2
 TASK_ID: v3-integration-readiness-smoke-20261028
 TASK_TYPE: bounded local integration investigation
@@ -669,6 +812,7 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - README.md
 - backend/pyproject.toml
 - backend/src/pharma_expert/api/local_server.py
@@ -684,6 +828,7 @@ FILES_ANALYZED:
 - reports/latest_task_report.md
 
 FILES_CHANGED:
+
 - reports/latest_task_report.md
 
 IMPLEMENTATION_SUMMARY:
@@ -693,6 +838,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Reused the README flow and existing installed dependencies; no npm install, pip install, or network dependency operation was attempted.
 - Used temporary in-memory storage and synthetic data only; no database file was created.
 - Treated the smoke result as integration evidence only. No formal gate is declared PASS.
@@ -755,11 +901,13 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - docs/work-packages/WP-2.1-repository-baseline.md
 - reports/latest_task_report.md (WP-2.1.10 section)
 - bounded Git status/history/branch/index-lock/ACL outputs
 
 FILES_CHANGED:
+
 - docs/work-packages/WP-2.1-repository-baseline.md
 - reports/latest_task_report.md
 
@@ -770,6 +918,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Preserve all existing worktree changes and V.2 historical content.
 - Do not bypass ACLs, force Git, or stage an unreviewed set.
 - Record the local source mismatch: WP-2.1 defines clauses 2.1.1?2.1.10; no 2.1.11/2.1.12 source was found.
@@ -813,6 +962,7 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - docs/work-packages/WP-2.1-repository-baseline.md
 - README.md
 - .gitignore
@@ -822,6 +972,7 @@ FILES_ANALYZED:
 - Git status, history, and HEAD commit
 
 FILES_CHANGED:
+
 - docs/work-packages/WP-2.1-repository-baseline.md
 - reports/latest_task_report.md
 
@@ -832,6 +983,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - WP-2.1 is PASS for its defined 2.1.1?2.1.10 scope.
 - Local main and the bounded commit are verifiable; remote state is not.
 - LF-to-CRLF notices are warnings and no mass normalization occurred.
@@ -879,8 +1031,8 @@ Explicit command: git add -- docs/work-packages/WP-2.1-repository-baseline.md re
 Result: failed before staging; unable to create .git/index.lock (Permission denied). No commit was created. Protected V.2/ and owner files/ were not staged.
 
 ---
-REPORT_VERSION: 1.2
 
+REPORT_VERSION: 1.2
 
 TASK_ID: WP-2.1-owner-baseline-consolidation-20261030
 TASK_TYPE: repository organization, owner-decision reconciliation, local commit
@@ -893,12 +1045,14 @@ STATUS:
 PARTIAL
 
 FILES_ANALYZED:
+
 - WP-2.1 baseline and staged diff
 - latest task report and staged diff
 - DECISIONS, V3_WORKING_BASELINE, V3_FIRST_IMPLEMENTATION_PACKAGE
 - V.2 release v2.5, PA-00B readiness/lineage records, and owner-decision register
 
 FILES_CHANGED:
+
 - Document/V.2/ (moved with contents preserved)
 - Document/owner files/ (moved with contents preserved)
 - docs/work-packages/WP-2.1-repository-baseline.md
@@ -913,6 +1067,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Owner decisions mandatory within stated scope; supersession is scoped.
 - 584 selected for PA-00A archive choice; 090 is sidecar-approved package. No approval transfer inferred.
 - Subplan A HOLD / NOT PASSED; WP-2.1 PARTIAL / NOT VERIFIED.
@@ -954,8 +1109,6 @@ CONFIDENCE_SCORE:
 NEXT_ACTION:
 Complete staged review and local commit; retain open authority issues.
 
-
-
 COMMIT OUTCOME:
 Staging command: git add -- Document/ docs/work-packages/WP-2.1-repository-baseline.md reports/latest_task_report.md docs/DECISIONS.md docs/V3_WORKING_BASELINE.md
 Result: failed; Git could not create .git/index.lock (Permission denied). No new paths were staged and no commit was created.
@@ -965,7 +1118,9 @@ Effective identity: desktop-02lj9epcodexsandboxonline. .git and .git/HEAD ACLs c
 
 VERIFICATION:
 The requested moves completed. git diff --cached --check and staged scope review could not run for the intended complete candidate because staging was blocked. No commit hash exists. The original user-staged baseline/report changes remain staged; this task's remaining changes and Document/ remain unstaged. WP status remains PARTIAL / NOT VERIFIED.
+
 ## Repository Evidence Update - 2026-10-30
+
 - Commit: `3139934` - `chore: track PA-00B-010 snapshot contents`.
 - Result: `Document/V.2/09_SNAPSHOT_PA-00B-010` is tracked as ordinary repository files; the previous mode-160000 gitlink was removed.
 - Commit summary: 48 files changed; 2,508 insertions and one deletion.
@@ -973,3 +1128,334 @@ The requested moves completed. git diff --cached --check and staged scope review
 - Nested Git metadata was retained separately at `Document/V.2/09_SNAPSHOT_PA-00B-010.git-metadata-hold/`, with an additional backup under the user's local Temp directory.
 - The metadata-hold directory and an unrelated malformed-name untracked item remain excluded from the commit.
 - This records repository structure and commit evidence only; it does not establish semantic traceability, approval validity, or gate passage.
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-verification-continuation-20261030
+TASK_TYPE: bounded corrective implementation and verification
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Close reproducible local WP-2.3 defects, run the authorized independent checks, and update status evidence without broad application changes or Git mutation.
+
+STATUS:
+PARTIAL â€” WP-2.3 remains OPEN.
+
+FILES_ANALYZED:
+
+- `backend/tests/test_local_proxy.py`
+- frontend package/config/lock and root Oxlint declaration
+- `tools/validate.py`, `tools/quality_check.py`, `.github/workflows/quality.yml`
+- WP-2.3 specification/execution/latest reports; backend typing and audit requirements
+
+FILES_CHANGED:
+
+- `backend/tests/test_local_proxy.py`
+- `frontend/package.json`, `frontend/eslint.config.js`
+- `docs/work-packages/WP-2.3-basic-quality-checks.md`
+- `reports/wp-2.3-execution-report.md`, `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Closed the proxy HTTPError response body during readiness retry. Configured ESLint for `.mjs` and Oxlint 1.90.0 with React plugin for the TSX entry. Replaced fragile Prettier globs with explicit scoped directories/files and formatted the in-scope ESLint config. Preserved all other pre-existing modifications and untracked paths.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- Do not use typescript-eslint while its peer range excludes TypeScript 7.0.2.
+- Do not claim ESLint coverage for TS/TSX. Oxlint supplies the TSX pass; clause 2.3.2 remains PARTIAL.
+- Do not expand or alter backend production typing scope; full-backend mypy remains PARTIAL with 24 errors.
+- Do not claim hosted CI without a hosted run.
+- Do not claim npm ci success after Windows denied unlinking the loaded Rolldown binary.
+
+TESTS:
+
+Command: `.\backend\.venv\Scripts\python.exe -W error::ResourceWarning -m unittest backend.tests.test_local_proxy -v`
+Result: exit 0; one proxy test passed. Repeated test plus full unittest discovery with the same warning filter: exit 0; 48 tests, 2 Windows skips, no ResourceWarning.
+
+Command: `npm.cmd run lint` from `frontend`
+Result: exit 0; ESLint `.mjs` plus Oxlint TSX.
+
+Command: `npm.cmd run format:check` from `frontend`
+Result: exit 0; all configured paths formatted.
+
+Command: `npm.cmd run typecheck`; `npm.cmd run build` from `frontend`
+Result: each exit 0; strict TypeScript and Vite production build.
+
+Command: `.\backend\.venv\Scripts\python.exe -m mypy --config-file backend/pyproject.toml`
+Result: exit 0; five source files. Full probe `... -m mypy --config-file backend/pyproject.toml backend/src/pharma_expert` exit 1: 24 errors in `infrastructure/sqlite_repository.py` (3), `api/assessment_api.py` (5), `api/local_assessment.py` (9), `api/local_server.py` (7).
+
+Command: `npm.cmd ci --include=dev --ignore-scripts` from `frontend`
+Result: exit 1; EPERM unlinking a loaded Rolldown native binding. Recovery `npm.cmd install --include=dev --ignore-scripts --cache ..\.npm-cache-wp23` exit 0; 96 packages.
+
+Command: `npm.cmd audit` from `frontend`
+Result: exit 0; 0 vulnerabilities.
+
+Command: `.\backend\.venv\Scripts\python.exe -m pip_audit --strict --vulnerability-service osv --cache-dir .wp23-tmp/pip-audit-cache --requirement backend/requirements-audit.txt`
+Result: exit 0; `No known vulnerabilities found`.
+
+Command: `.\backend\.venv\Scripts\python.exe tools/validate.py --self-test`
+Result: exit 0; child exit 23 propagated unchanged; no failing files created.
+
+Command: set `TEMP`, `TMP`, `WP23_TEMP_DIR` to `.wp23-tmp`; `.\backend\.venv\Scripts\python.exe tools/quality_check.py`
+Result: exit 0; all ten checks passed, including 48 backend tests/2 skips, 15 frontend tests, strict OSV and npm audit.
+
+Command: Python YAML parser attempt
+Result: unavailable; `ModuleNotFoundError: No module named 'yaml'`. Workflow received static inspection only: push/PR `main`, read-only permissions, SHA-pinned actions, locked installs, shared validator. No hosted run verified.
+
+Command: `git diff --check`
+Result: exit 0; Git showed LF-to-CRLF notices.
+
+FAILURES:
+`npm ci` did not complete due to Windows EPERM on a loaded native module. Hosted CI unavailable. YAML parser package unavailable. Full backend mypy reports 24 errors.
+
+RISKS:
+WP-2.3 remains open: ESLint TypeScript parser scope is partial, full backend typing has 24 errors, hosted CI evidence absent, and clean npm ci remains unverified. Audits are time-bound.
+
+SECURITY_CONSIDERATIONS:
+No credentials, security controls, remote settings, Git index/history, protected V2 content, or metadata were changed. No commit/push/reset/clean/delete occurred.
+
+TOKEN_EFFICIENCY:
+Context reused: existing WP-2.3 implementation and current worktree.
+Context avoided: generated dependency trees, broad application changes, protected metadata content.
+Potential waste: npm ci failed on a loaded native binding and required local dependency restoration.
+
+SELF_CRITIQUE:
+Reported Oxlint coverage separately from ESLint and did not overstate npm ci, parser validation, typing, or hosted CI.
+
+KNOWN_UNCERTAINTY:
+Hosted GitHub run/default branch unavailable. Full typing errors remain. npm ci must be retried in a fresh environment without a locked native binary. YAML review was static, not parser-backed.
+
+CONFIDENCE_SCORE:
+96
+
+NEXT_ACTION:
+Resolve the 24 mypy errors under a separately bounded implementation plan, establish clean npm ci in CI or a fresh tree, and obtain an actual hosted workflow result.
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-final-CI-parity-correction-20261030
+TASK_TYPE: bounded CI configuration correction and verification
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Correct root Oxlint CI install and audit parity, run requested local checks, and update WP-2.3 evidence while preserving OPEN status.
+
+STATUS:
+PARTIAL ï¿½ local checks pass; WP-2.3 remains OPEN for full backend mypy errors, frontend clean npm ci verification, and hosted CI.
+
+FILES_ANALYZED:
+
+- Root/frontend package manifests and lockfiles
+- .github/workflows/quality.yml; tools/validate.py; frontend lint/format commands
+- WP-2.3 specification and execution report
+
+FILES_CHANGED (this task):
+
+- .github/workflows/quality.yml
+- frontend/package.json
+- tools/validate.py
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Confirmed root package and lock declare Oxlint 1.90.0. CI now installs root with npm ci --ignore-scripts before frontend dependencies and setup-node caches both lockfiles. Validator performs separate frontend and root npm audits through the Windows-safe npm.cmd wrapper; first-failure propagation remains and aggregate has eleven checks. Oxlint checks src/main.tsx and vite.config.ts with React plugin and --deny-warnings. ESLint remains on supported JS modules. Prettier explicitly checks root package.json and scoped WP-2.3 workflow/docs/reports.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- No production API/infrastructure code or mypy scope changed.
+- ESLint TypeScript parsing is not claimed.
+- WP-2.3 stays OPEN; no hosted pass is inferred.
+
+TESTS:
+
+- Root `npm.cmd audit`: exit 0, zero vulnerabilities. Frontend `npm.cmd audit`: exit 0, zero vulnerabilities.
+- Root `npm.cmd ci --ignore-scripts`: default user cache failed Windows EPERM; retry with `--cache .npm-cache-wp23` exit 0 (2 packages added, 3 audited).
+- `npm.cmd run lint`, `format:check`, `typecheck`, `build`, and `test` from frontend: each exit 0; 15 tests pass.
+- Scoped mypy: exit 0, five files. Full backend probe: exit 1, 24 findings across four files.
+- `backend/.venv/Scripts/python.exe tools/validate.py --self-test`: exit 0; injected exit 23 propagated unchanged.
+- Aggregate `backend/.venv/Scripts/python.exe tools/quality_check.py` with TEMP, TMP, WP23_TEMP_DIR set to `.wp23-tmp`: exit 0; all eleven checks passed: Ruff format/lint, scoped mypy, backend unittest 48/2 skips, Prettier, lint, strict TypeScript, 15 frontend tests, strict pip-audit OSV, frontend npm audit, root npm audit.
+- Workflow YAML parsed/checked using Prettier because Python YAML parser is unavailable. Workflow setup and validator command order reviewed.
+
+FAILURES:
+Frontend clean `npm ci` was not re-run. Root initial attempt with default cache failed EPERM but local-cache retry passed. Full backend mypy exits 1 with 24 findings. No hosted run.
+
+RISKS:
+WP-2.3 remains OPEN pending full-backend typing follow-up, frontend clean npm ci evidence, and hosted CI. Audits are time-bound.
+
+SECURITY_CONSIDERATIONS:
+No secrets, credentials, security controls, remotes, Git history/index, protected V2 metadata, or out-of-workspace files changed. No commit, push, reset, clean, or delete.
+
+TOKEN_EFFICIENCY:
+Reused existing WP-2.3 evidence and reviewed requested quality files only.
+
+SELF_CRITIQUE:
+Root installation and auditing now align with root-declared Oxlint. ESLint and full-backend typing limits remain explicit.
+
+KNOWN_UNCERTAINTY:
+Hosted execution unavailable; frontend clean npm ci remains unverified.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Resolve the separate 24-error mypy follow-up, verify frontend npm ci in a fresh environment, and obtain hosted GitHub workflow evidence.
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-phase-2-frontend-clean-install-20261030
+TASK_TYPE: verification
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Verify a genuinely clean frontend npm installation and the requested frontend checks, without hosted CI or Phase 3.
+
+STATUS:
+PARTIAL â€” frontend clean installation NOT PASS; WP-2.3 remains OPEN.
+
+FILES_ANALYZED:
+
+- `frontend/package.json`, `frontend/package-lock.json`, prior `frontend/node_modules` presence
+- WP-2.3 specification and execution report
+- npm debug log location referenced by npm (log file was unavailable for follow-up inspection)
+
+FILES_CHANGED:
+
+- `docs/work-packages/WP-2.3-basic-quality-checks.md`
+- `reports/wp-2.3-execution-report.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Recorded the failed clean-install attempt and limitations. No application or dependency manifest changes were made by this task.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- Preserved existing tracked and untracked state. At baseline, branch was `main`, HEAD `cd72a85ca65c83ff06d1963d7a436a4f4aefd7e3`; package and lock were already modified, with SHA-256 `4429BDFBB81A4D9ABCEE6F7A226277E5600597945D30128C0BB2CC7666287995` and `2313BEC1E17BA3FD2C1789E61E8BEA301C1DC50C1F24BB416BE60A4EC98B392D`; `frontend/node_modules` existed.
+- Cache was `D:\Molecule to Market\V.3\.npm-cache-wp23`.
+- Required `Get-CimInstance Win32_Process` inspection returned Access denied, HRESULT 0x80041003. Process IDs, parent IDs, executable paths, and command lines could not be captured. No process was terminated or suspended.
+- Used normal lifecycle scripts because the lockfile declares an optional `hasInstallScript` package. Did not retry because the possible file lock holder could not be verified as exited.
+- Clauses 2.3.5 and 2.3.6 retain previously supported local status; 2.3.8 remains PARTIAL. Hosted CI was not started. WP-2.3 remains OPEN.
+
+TESTS:
+Command: `npm.cmd ci --include=dev --cache ..\.npm-cache-wp23` from `frontend`
+Result: **exit 1**, npm `EPERM` / Windows errno `-4048` trying to unlink `frontend/node_modules/@rolldown/.binding-win32-x64-msvc-ET86UWfZ/rolldown-binding.win32-x64-msvc.node`. No success summary; npm indicated OS access/file-in-use or permission causes.
+
+Command: `npm ls --depth=0`, frontend format check, lint, strict typecheck, production build, tests, audit
+Result: NOT RUN; `npm ci` failed and frontend command binaries were absent after the attempt.
+
+Command: frontend Prettier check
+Result: NOT RUN; `frontend/node_modules/.bin/prettier.cmd` was absent after failed install.
+
+Command: `git diff --check`; fresh `git status --short --branch`
+Result: see final verification below.
+
+FAILURES:
+Clean installation did not pass due to EPERM while unlinking the existing Rolldown native binding. Process query was access denied. No retry was safe to establish.
+
+RISKS:
+Clean frontend install and checks against a clean dependency tree remain unverified. Hosted CI remains outstanding.
+
+SECURITY_CONSIDERATIONS:
+No credentials, security controls, protected V2 files, Git history/index, remotes, or out-of-workspace files changed. No process was stopped. No commit, push, reset, clean, merge, or deletion occurred.
+
+TOKEN_EFFICIENCY:
+Context reused: existing WP-2.3 status/report evidence and current modified worktree.
+Context avoided: broad scans, application edits, process termination, hosted CI, and Phase 3.
+Potential waste: the authorized npm ci was blocked by an OS-level file unlink denial.
+
+SELF_CRITIQUE:
+Reported the failed clean install distinctly from prior local audits and aggregate checks; did not claim frontend checks passed on a fresh tree.
+
+KNOWN_UNCERTAINTY:
+The inaccessible process query prevented identifying whether a process held the binding. npm did not produce an install success summary.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Repeat Phase 2 in a context where process inspection is permitted and the Rolldown native binding is not locked; then run the success-gated frontend checks. Hosted CI requires a separate authorized stage.
+WP-2.3 verification final correction (2026-10-30)
+
+This section is the canonical fresh result for this task; older interim summaries above are retained as historical records.
+
+Clause dispositions:
+| Clause | Status | Evidence |
+| 2.3.1 | PASS | Scoped Ruff format and Prettier checks. |
+| 2.3.2 | PASS | Ruff backend; ESLint 10.0.0 frontend .mjs; Oxlint 1.90.0 with React plugin and --deny-warnings for src/main.tsx and vite.config.ts. ESLint itself does not parse TS/TSX; Oxlint covers those files. |
+| 2.3.3 | PARTIAL | TypeScript/typecheck/build and scoped mypy pass; full-backend mypy has 24 errors in four API/infrastructure modules. |
+| 2.3.4 | PASS | Warning-as-error backend tests: 48 run, 2 Windows skips; frontend tests: 15 pass. |
+| 2.3.5 | PASS (time-bound) | Strict pip-audit OSV and frontend/root npm audits report no known vulnerabilities. |
+| 2.3.6 | PASS | Aggregate validator has eleven checks and fresh aggregate passes. |
+| 2.3.7 | PASS | Validator self-test propagated injected child exit 23. |
+| 2.3.8 | PARTIAL | Workflow YAML/config checked locally; no hosted CI run. |
+
+WP-2.3 remains OPEN. Root npm ci --ignore-scripts succeeded with repo-local cache .npm-cache-wp23. Frontend clean npm ci was not retried: multiple node.exe processes were visible, but Windows denied command-line inspection via Get-CimInstance, so a possible Rolldown binding holder could not be ruled out; no process was terminated. Frontend npm install recovery previously succeeded.
+
+Validator update: tools/validate.py now preflights both ROOT/node_modules and FRONTEND/node_modules before constructing checks. Root error explains npm ci --ignore-scripts and PowerShell `npm.cmd ci --ignore-scripts --cache .npm-cache-wp23`; frontend error explains npm ci --include=dev --ignore-scripts or npm install recovery. Eleven checks, cross-platform npm resolution, and first-failure behavior are preserved.
+
+Validation commands and results: validator self-test passed (exit 0; child exit 23 propagated); independent frontend lint, Prettier format check, typecheck, build, tests (15/15), backend Ruff, scoped mypy, warning-as-error unittest (48 run, 2 skips), strict pip-audit OSV, frontend npm audit, root npm audit, aggregate eleven checks, Prettier YAML parse/check, and git diff --check passed. The full-backend mypy probe reports 24 errors and is the recorded partial clause result. No hosted CI was available.
+
+## Phase 2 safe isolated frontend retry (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-phase2-isolated-frontend-retry-20261030
+TASK_TYPE: investigation and verification
+TASK_COMPLEXITY: medium
+
+OBJECTIVE: Retry frontend clean installation in a fresh isolated copy and record WP-2.3 evidence.
+
+STATUS: PARTIAL - isolated npm ci and runtime checks pass; Prettier flags latest task report formatting; WP-2.3 remains OPEN.
+
+FILES_ANALYZED: frontend manifests/source/config; WP-2.3 work-package and execution report; existing latest task report.
+
+FILES_CHANGED: docs/work-packages/WP-2.3-basic-quality-checks.md; reports/wp-2.3-execution-report.md; reports/latest_task_report.md. Isolated evidence copy: .wp23-frontend-clean-20261030.
+
+IMPLEMENTATION_SUMMARY: Fresh path was created after confirming it was absent. Generated dependency/build/cache files were excluded. Copied manifests match original SHA-256 exactly. In-place install remains NOT PASS due EPERM unlinking the loaded Rolldown native binary. Get-CimInstance Win32_Process Access Denied prevented command-line inspection; no process was terminated. Isolated normal-script npm ci passed (95 packages added).
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS: No original frontend source or node_modules changes. 2.3.5 audit status remains time-bound; 2.3.6 aggregate remains PASS; 2.3.8 PARTIAL pending hosted CI; WP-2.3 OPEN. No hosted CI or Phase 3.
+
+TESTS:
+
+Command: isolated npm.cmd ci --include=dev --cache ...npm-cache-wp23
+Result: exit 0; 95 added, 96 audited, zero vulnerabilities.
+
+Command: isolated npm ls --depth=0; format:check; lint; typecheck; build; test; audit
+Result: exit codes 0, 1, 0, 0, 0, 0, 0 respectively. Formatter reports only reports/latest_task_report.md unformatted. Tests: 15/15 pass. Audit: zero vulnerabilities.
+
+Command: git diff --check; fresh git status --short
+Result: diff check exit 0 with existing LF-to-CRLF notices; status captured and pre-existing changes preserved.
+
+FAILURES: In-place npm ci previously failed EPERM. Isolated Prettier check fails on existing latest report formatting.
+
+RISKS: Hosted CI remains unverified; audit evidence is time-bound.
+
+SECURITY_CONSIDERATIONS: No process termination, credential/security change, original node_modules mutation, destructive git operation, remote change, protected V2 edit, or hosted CI.
+
+TOKEN_EFFICIENCY: Context reused: prior WP-2.3 report and package scripts. Context avoided: broad scans, Phase 3, hosted CI. Potential waste: none material.
+
+SELF_CRITIQUE: Isolated copy uses needed frontend inputs and excludes generated trees; failed Prettier is reported.
+
+KNOWN_UNCERTAINTY: Get-CimInstance access denial means process command lines were not observable.
+
+CONFIDENCE_SCORE: 98
+
+NEXT_ACTION: Hosted CI evidence remains for a separate authorized stage.
+
+## Phase 2 canonical current-state correction (2026-10-30)
+
+This correction supersedes conflicting interim clause summaries above; those records remain as historical evidence.
+
+- **2.3.3 PASS:** Strict Mypy covers 14 backend files with 0 errors. Backend tests pass (48 tests, 2 Windows skips); Ruff lint and format pass. After formatting, the aggregate validator passed all 11 checks.
+- **2.3.5 PASS (time-bound):** Isolated fresh npm audit reports 0 vulnerabilities; prior strict OSV pip-audit reported no known vulnerabilities.
+- **2.3.6 PASS:** Latest verified local aggregate evidence is the 11-check pass recorded above. This does not claim that the aggregate ran after the original in-place frontend `npm ci` failure.
+- **2.3.8 PARTIAL:** Hosted CI was not run. WP-2.3 remains **OPEN**; no Phase 3 was run.
+- In-place frontend `npm ci`: **NOT PASS**, EPERM unlinking the Rolldown native binding. `Get-CimInstance` process inspection returned Access Denied; no process was terminated.
+- Isolated fresh copy `.wp23-frontend-clean-20261030`: `package.json` and `package-lock.json` hashes match the originals. Normal-script `npm ci` passed (95 added, 96 audited, 0 vulnerabilities); `npm ls`, lint, typecheck, build, 15 tests, and audit passed.
+- The isolated format check initially flagged this report. It was formatted with the isolated Prettier executable; the subsequent `npm run format:check` passed.

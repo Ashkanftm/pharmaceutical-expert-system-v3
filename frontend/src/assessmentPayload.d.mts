@@ -10,4 +10,7 @@ type AssessmentForm = {
   outcome: string;
 };
 
-export function buildAssessmentPayload(form: AssessmentForm, now?: Date): Record<string, unknown>;
+export function buildAssessmentPayload(
+  form: AssessmentForm,
+  now?: Date,
+): Record<string, unknown>;

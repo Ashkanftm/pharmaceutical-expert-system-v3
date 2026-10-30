@@ -1,0 +1,52 @@
+# WP-2.3 Basic Quality Checks
+
+| Clause                                                                                                                       | Status                | Evidence and scope                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2.3.1 Formatting                                                                                                             | PASS                  | Ruff format passes 21 backend files. Explicit Prettier paths cover frontend source/tests/configs plus WP-2.3 workflow, specification, execution report, and latest task report; check passes.                                                                                    |
+| 2.3.2 Linting                                                                                                                | PASS                  | Combined coverage passes: Ruff backend; ESLint 10.0.0 for frontend `.mjs`; Oxlint 1.90.0 with React plugin and `--deny-warnings` for `src/main.tsx` and `vite.config.ts`. ESLint itself does not parse TS/TSX; Oxlint covers those files.                                        |
+| 2.3.3 Type checking                                                                                                          | PASS                  | Full configured strict Mypy covers all 14 backend source files with 0 errors. Backend suite: 48 tests passed, 2 Windows-specific skips, with `ResourceWarning` treated as error. Ruff lint and format pass; the shared 11-check validator passes after documentation formatting. |
+| 2.3.4 Unit tests                                                                                                             | PASS                  | Backend unittest: 48 run, 2 Windows skips, passes with `ResourceWarning` treated as error. Proxy readiness closes retried HTTPError responses. Frontend Node tests: 15 passed.                                                                                                   |
+| 2.3.5 Dependency audits                                                                                                      | PASS (local snapshot) | Strict pip-audit OSV, frontend npm audit, and root npm audit each report no known vulnerabilities. Root `npm ci --ignore-scripts` passes with a project-local cache; default user cache failed EPERM.                                                                            |
+| 2.3.6 Repeatable local command                                                                                               | PASS                  | `tools/quality_check.py` runs all eleven checks, including separate frontend and root npm audits; stops on first failure and reports commands/statuses. Aggregate exit 0.                                                                                                        |
+| 2.3.7 Failure propagation                                                                                                    | PASS                  | Self-test injects child exit 23 and verifies unchanged propagation.                                                                                                                                                                                                              |
+| 2.3.8 CI                                                                                                                     | PARTIAL               | Workflow installs root and frontend lockfiles, caches both, then runs the shared validator. Push/PR `main`, read-only permissions and SHA-pinned actions retained. No hosted run verified.                                                                                       |
+| uv sync --project backend --locked --extra test --extra lint --extra security --extra typecheck                              |
+| npm ci --ignore-scripts                                                                                                      |
+| Set-Location frontend                                                                                                        |
+| npm ci --include=dev --ignore-scripts                                                                                        |
+| Set-Location ..                                                                                                              |
+| uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py |
+
+```
+
+On POSIX shells run the same commands, using `(cd frontend && npm ci --include=dev --ignore-scripts)` for frontend setup. Root `npm ci --ignore-scripts` failed against the user cache with Windows EPERM, then passed using `--cache .npm-cache-wp23`. The original in-place frontend clean install failed with EPERM unlinking a Rolldown binding; process inspection was Access Denied and no process was terminated. An isolated copy with matching manifest and lock hashes passed normal-script npm ci (95 added, 96 audited, 0 vulnerabilities), npm ls, lint, typecheck, build, 15 tests and audit. Its initial format check flagged latest_task_report.md; formatting that report was followed by a passing format check. No `.npmrc` omits dev dependencies.
+
+## Scope and audit policy
+
+Frontend tools are ESLint 10.0.0, globals 16.5.0, Prettier 3.9.10, TypeScript 7.0.2, and root-declared Oxlint 1.90.0. CI installs root dependencies before frontend dependencies so the frontend lint script can find Oxlint. ESLint checks `.mjs`; Oxlint with its React plugin and `--deny-warnings` checks `src/main.tsx` and `vite.config.ts`. ESLint TypeScript parsing remains unsupported by typescript-eslint's peer range excluding TypeScript 7.0.2. Strict TypeScript checks TS/TSX separately. Python 3.11+ and Node.js 22.12+ are supported locally; CI uses Python 3.14 and Node 24.
+
+Strict Mypy covers all 14 backend source files with 0 errors; backend tests pass (48 tests, 2 Windows skips) and Ruff lint/format pass. `pip-audit --strict --vulnerability-service osv` scans the all-extras locked export using a writable project temp cache. npm audit has no severity cutoff or ignore list. Vulnerabilities and scanner failures fail validation. Results are time-bound snapshots.
+
+CI uses least privilege (`contents: read`), full SHA-pinned actions, locked Python dependencies, root `npm ci --ignore-scripts`, frontend `npm ci --include=dev --ignore-scripts`, both npm lockfiles in setup-node caching, and the same public validator. The validator audits each npm lockfile separately. Static inspection does not establish a hosted pass.
+
+## Closure
+
+
+## Frontend clean installation attempt (2026-10-30)
+
+Before installation, branch was `main`, HEAD was `cd72a85ca65c83ff06d1963d7a436a4f4aefd7e3`, and the working tree already contained tracked and untracked changes. `frontend/package.json` SHA-256 was `4429BDFBB81A4D9ABCEE6F7A226277E5600597945D30128C0BB2CC7666287995`; `frontend/package-lock.json` SHA-256 was `2313BEC1E17BA3FD2C1789E61E8BEA301C1DC50C1F24BB416BE60A4EC98B392D`. Both were already modified in Git. `frontend/node_modules` existed. Cache path was `D:\Molecule to Market\V.3\.npm-cache-wp23`.
+
+`Get-CimInstance Win32_Process` process inspection returned Access denied (HRESULT 0x80041003), so process IDs, parents, executable paths, and command lines could not be recorded. No process was terminated or suspended. The exact install command was `npm.cmd ci --include=dev --cache ..\.npm-cache-wp23` from `frontend`. It failed (npm error code `EPERM`, Windows errno `-4048`) during `unlink` of `frontend/node_modules/@rolldown/.binding-win32-x64-msvc-ET86UWfZ/rolldown-binding.win32-x64-msvc.node`. No safe retry condition could be established. Install summary: failed before completion; no success summary. npm reported no separate warnings before the failure.
+
+In-place frontend clean installation: **NOT PASS**. Since `npm ci` failed with the EPERM unlink error recorded above, no post-install dependency-tree or frontend format, lint, strict typecheck, production build, test, or audit checks were run in this stage. Existing prior local-check evidence is not treated as verification against a fresh install. Clauses 2.3.5 and 2.3.6 retain their previously evidenced local statuses; 2.3.8 remains PARTIAL because no hosted CI run was performed. WP-2.3 remains OPEN.
+
+## Backend typing closeout correction (2026-10-30)
+
+The 2.3.3 disposition above is confirmed by fresh closeout verification following backend typing remediation task `dd335cb5-0592-477a-90c5-d3d3a43ae559`. The exact configured Mypy command passes with zero errors across all 14 backend source files. Ruff check and format check pass on `backend/src` and `backend/tests`. Warning-as-error backend unittest passes 48 tests with exactly 2 Windows skips. The shared aggregate was rerun with `TEMP`, `TMP`, and `WP23_TEMP_DIR` set to `.wp23-tmp`; after formatting this document, all eleven checks passed, including Prettier, frontend tests (15/15), strict OSV pip-audit, and both npm audits.
+
+At that time, the in-place frontend clean `npm ci` and hosted CI had not been verified; the later isolated Phase 2 retry is recorded below. Hosted CI remains outstanding; WP-2.3 remains **OPEN**.
+```
+
+## Frontend clean install disposition
+
+In-place frontend npm ci: NOT PASS, EPERM while unlinking the loaded Rolldown native binary. `Get-CimInstance Win32_Process` was Access Denied and prevented command-line inspection; no process was terminated. Fresh isolated copy `.wp23-frontend-clean-20261030`: normal-script npm ci PASS, with exact manifest/lock SHA-256 matches. Dependency tree, lint, typecheck, build, 15 tests, and npm audit pass. Prettier check flags only reports/latest_task_report.md as unformatted. Clause 2.3.5 remains time-bound; 2.3.6 aggregate remains PASS; 2.3.8 remains PARTIAL pending hosted CI. WP-2.3 remains OPEN.

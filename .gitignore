@@ -14,6 +14,13 @@ backend/build/
 backend/*.egg-info/
 .phase1-check/
 .npm-cache-wp22/
+.wp23-tmp/
+.wp23-frontend/
+.wp23-python-tools/
+.npm-cache-wp23/
+.pip-cache-wp23/
+/package.json
+/package-lock.json
 
 reports/*.log
 **/*.egg-info/

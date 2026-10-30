@@ -1,10 +1,14 @@
 """One-request, non-clinical assessment using temporary in-memory records."""
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import UTC, datetime
+from typing import Any, Protocol, cast
 from uuid import uuid4
 
 from pharma_expert.api.assessment_api import AssessmentApi, RequestValidationError
 from pharma_expert.application import (
+    AssessmentRepository,
     AssessmentWorkflow,
     InMemoryAssessmentRepository,
     WorkflowError,
@@ -13,12 +17,19 @@ from pharma_expert.application import (
 NOTICE = "Educational, non-clinical record. Evidence links do not establish scientific or clinical validity."
 
 
+RepositoryFactory = Callable[[], AssessmentRepository]
+
+
+class TransactionFactory(Protocol):
+    def __call__(self) -> AbstractContextManager[AssessmentRepository]: ...
+
+
 def assess_local_request(
-    payload: dict,
+    payload: dict[str, Any],
     *,
-    repository_factory=InMemoryAssessmentRepository,
+    repository_factory: RepositoryFactory = InMemoryAssessmentRepository,
     storage_mode: str | None = None,
-) -> dict:
+) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RequestValidationError("request must be an object")
     allowed = {"evidence", "claim", "assessment"}
@@ -35,14 +46,18 @@ def assess_local_request(
         raise RequestValidationError("evidence must contain 1 to 10 records")
     if any(not isinstance(item, dict) for item in evidence_payloads):
         raise RequestValidationError("each evidence record must be an object")
+    evidence_payloads = cast(list[dict[str, Any]], evidence_payloads)
     if not isinstance(payload["claim"], dict) or not isinstance(
         payload["assessment"], dict
     ):
         raise RequestValidationError("claim and assessment must be objects")
+    payload["claim"] = cast(dict[str, Any], payload["claim"])
+    payload["assessment"] = cast(dict[str, Any], payload["assessment"])
     repository = repository_factory()
     transaction_factory = getattr(repository, "transaction", None)
     if transaction_factory is not None:
-        with transaction_factory() as transactional_repository:
+        transaction: TransactionFactory = transaction_factory
+        with transaction() as transactional_repository:
             return _record_assessment(
                 payload,
                 evidence_payloads,
@@ -56,8 +71,12 @@ def assess_local_request(
 
 
 def _record_assessment(
-    payload, evidence_payloads, repository, storage_mode, repository_factory
-):
+    payload: dict[str, Any],
+    evidence_payloads: list[dict[str, Any]],
+    repository: AssessmentRepository,
+    storage_mode: str | None,
+    repository_factory: RepositoryFactory,
+) -> dict[str, Any]:
     workflow = AssessmentWorkflow(
         repository,
         clock=lambda: datetime.now(UTC),

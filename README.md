@@ -43,6 +43,28 @@ npm run dev
 
 Vite prints the local development URL after `npm run dev`. No environment variables or external services are required for the current scaffold.
 
+## Quality checks (WP-2.3)
+
+Install/sync the pinned backend tools and frontend dependencies, then run the same validation command used by CI:
+
+```powershell
+uv sync --project backend --locked --extra test --extra lint --extra security --extra typecheck
+Set-Location frontend
+npm ci --include=dev --ignore-scripts
+Set-Location ..
+uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py
+```
+
+On POSIX shells, run from the repository root:
+
+```sh
+uv sync --project backend --locked --extra test --extra lint --extra security --extra typecheck
+(cd frontend && npm ci --include=dev --ignore-scripts)
+uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py
+```
+
+Use Python 3.11–3.14 and Node.js 22.12+ or 24. ESLint 10.0.0 checks frontend JavaScript modules; strict TypeScript 7.0.2 checks TS/TSX syntax and types. The root validator runs Ruff format/lint, mypy, backend unittest, Prettier, ESLint, TypeScript, frontend Node tests, and lockfile dependency audits. It stops at the first failure, prints each command and exit status, and returns that failure code. If `frontend/node_modules` is absent, it prints `npm install --include=dev --ignore-scripts --cache .npm-cache-wp23` setup instructions and exits nonzero without installing dependencies. `npm ci --include=dev --ignore-scripts` is the clean CI install; local recovery used `npm install --include=dev --ignore-scripts --cache .npm-cache-wp23`. Run `uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py --self-test` to verify failure propagation.
+
 ## Current limitations
 
 The project has no authentication or authorization infrastructure, durable audit storage, or validated scientific or clinical recommendations. Optional local persistence is available only when explicitly configured; assessment records still capture a human-entered result and the software does not infer it.

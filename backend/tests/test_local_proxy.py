@@ -65,6 +65,9 @@ class LocalProxyTests(unittest.TestCase):
                 with urlopen(cls.base + "/api/status", timeout=1) as response:
                     if response.status == 200:
                         return
+            except HTTPError as error:
+                error.close()
+                time.sleep(0.1)
             except (OSError, URLError):
                 time.sleep(0.1)
         cls.tearDownClass()
@@ -130,8 +133,9 @@ class LocalProxyTests(unittest.TestCase):
         )
         with self.assertRaises(HTTPError) as failure:
             urlopen(request, timeout=5)
-        self.assertEqual(failure.exception.code, 400)
-        self.assertEqual(json.load(failure.exception)["error"], "invalid_request")
+        with failure.exception:
+            self.assertEqual(failure.exception.code, 400)
+            self.assertEqual(json.load(failure.exception)["error"], "invalid_request")
 
 
 if __name__ == "__main__":

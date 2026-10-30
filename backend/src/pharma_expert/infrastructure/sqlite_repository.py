@@ -3,7 +3,7 @@
 import json
 import os
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -216,12 +216,12 @@ class SQLiteAssessmentRepository:
         data = self._get("assessments", assessment_id)
         return _assessment(data) if data is not None else None
 
-    def _insert(self, table: str, record_id: str, data: dict) -> None:
+    def _insert(self, table: str, record_id: str, data: dict[str, Any]) -> None:
         self._write(
             lambda connection: self._insert_on(connection, table, record_id, data)
         )
 
-    def _write(self, operation) -> None:
+    def _write(self, operation: Callable[[sqlite3.Connection], None]) -> None:
         try:
             with closing(self._connect()) as connection, connection:
                 operation(connection)
@@ -279,7 +279,7 @@ class SQLiteAssessmentRepository:
         ).fetchone()
         return json.loads(row["record_json"]) if row is not None else None
 
-    def _get(self, table: str, record_id: str) -> dict | None:
+    def _get(self, table: str, record_id: str) -> dict[str, Any] | None:
         try:
             with closing(self._connect()) as connection, connection:
                 return self._get_on(connection, table, record_id)

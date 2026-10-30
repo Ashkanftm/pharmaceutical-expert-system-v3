@@ -1,12 +1,12 @@
 export const SERVICE_UNAVAILABLE_MESSAGE =
-  "The assessment service is unavailable. Check that the local API is running and try again.";
+  'The assessment service is unavailable. Check that the local API is running and try again.';
 
 export async function submitAssessment(payload, fetcher = fetch) {
   let response;
   try {
-    response = await fetcher("/api/assessments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    response = await fetcher('/api/assessments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
   } catch {
@@ -30,14 +30,24 @@ export async function submitAssessment(payload, fetcher = fetch) {
     if (response.status >= 500 || response.status === 0) {
       throw new Error(SERVICE_UNAVAILABLE_MESSAGE);
     }
-    if (typeof data?.message === "string" && data.message.trim()) {
+    if (typeof data?.message === 'string' && data.message.trim()) {
       throw new Error(data.message);
     }
-    throw new Error("The assessment request was rejected. Check the submitted information and try again.");
+    throw new Error(
+      'The assessment request was rejected. Check the submitted information and try again.',
+    );
   }
 
-  if (!data || typeof data !== "object" || !data.claim || !data.assessment || !Array.isArray(data.evidence)) {
-    throw new Error("The assessment service returned an invalid response. Please try again.");
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    !data.claim ||
+    !data.assessment ||
+    !Array.isArray(data.evidence)
+  ) {
+    throw new Error(
+      'The assessment service returned an invalid response. Please try again.',
+    );
   }
 
   return data;
@@ -45,11 +55,14 @@ export async function submitAssessment(payload, fetcher = fetch) {
 
 export async function getStorageStatus(fetcher = fetch) {
   try {
-    const response = await fetcher("/api/status", { cache: "no-store" });
+    const response = await fetcher('/api/status', { cache: 'no-store' });
     if (!response.ok) return null;
     const body = await response.text();
     const status = body ? JSON.parse(body) : null;
-    return typeof status?.storage === "string" && typeof status?.storage_notice === "string" ? status : null;
+    return typeof status?.storage === 'string' &&
+      typeof status?.storage_notice === 'string'
+      ? status
+      : null;
   } catch {
     return null;
   }

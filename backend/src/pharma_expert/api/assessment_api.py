@@ -39,7 +39,7 @@ class AssessmentApi:
                 ),
                 recorded_at=self._timestamp(payload, "recorded_at"),
             )
-            return _json_value(self._workflow.register_evidence(item))
+            return _json_object(self._workflow.register_evidence(item))
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -51,7 +51,7 @@ class AssessmentApi:
                 self._text(payload, "statement"),
                 evidence_ids,
             )
-            return _json_value(claim)
+            return _json_object(claim)
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -73,7 +73,7 @@ class AssessmentApi:
                 assessed_evidence_ids=self._text_list(payload, "assessed_evidence_ids"),
                 conflicts=conflicts,
             )
-            return _json_value(assessment)
+            return _json_object(assessment)
         except (KeyError, TypeError, ValueError) as error:
             raise RequestValidationError(str(error)) from error
 
@@ -136,15 +136,27 @@ class AssessmentApi:
         return parsed
 
 
-def _json_value(value: Any) -> Any:
+JsonValue = str | int | float | bool | None | dict[str, "JsonValue"] | list["JsonValue"]
+
+
+def _json_object(value: Any) -> dict[str, Any]:
+    result = _json_value(value)
+    if not isinstance(result, dict):
+        raise TypeError("serialized record must be an object")
+    return result
+
+
+def _json_value(value: Any) -> JsonValue:
     if is_dataclass(value) and not isinstance(value, type):
         return _json_value(asdict(value))
     if isinstance(value, dict):
-        return {key: _json_value(item) for key, item in value.items()}
+        return {str(key): _json_value(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_value(item) for item in value]
     if isinstance(value, Enum):
-        return value.value
+        return str(value.value)
     if isinstance(value, datetime):
         return value.isoformat()
-    return value
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError("value is not JSON-compatible")

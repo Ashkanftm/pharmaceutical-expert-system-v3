@@ -1875,3 +1875,71 @@ Create a non-draft PR targeting main using authenticated GitHub access, then ins
 **Correction:** Removed `working-directory: backend`; the step runs from repository root using `uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src`. The locked backend sync retains `--extra mypy`. No dependency pins, lockfiles, app source, Mypy strictness, or unrelated jobs changed.
 
 **Verification:** Exact corrected Mypy command passed locally: `Success: no issues found in 15 source files`. `git diff --check` and the final changed-file inventory are recorded after report updates. The correction is being committed and pushed to the existing branch; PR #2 will receive it automatically. No hosted success is claimed until the next run is green. WP-2.2 remains open pending hosted verification.
+
+
+## WP-2.2 final hosted verification closeout (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.2-final-hosted-evidence-20261030
+TASK_TYPE: evidence documentation and publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Finalize WP-2.2 evidence using hosted verification on the existing PR branch, preserving history and leaving the PR unmerged.
+
+STATUS:
+SUCCESS - technical acceptance COMPLETE, 12 of 12 criteria verified. Administrative integration into main and formal closure remain pending owner-authorized merge.
+
+FILES_ANALYZED:
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+- Git branch, status, and head metadata
+
+FILES_CHANGED:
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+PR #2 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2) remains open and unmerged on wp-2.2-mypy-environment-fix. Verified head 3721638aca355dbc7f4406e5f2185dd18c106e88 passed hosted run 41086200138 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41086200138). Successful jobs: Frontend - clean install, types, tests, build (124167888297); Dependency vulnerability audits (124167888709); Backend - lock, types, lint, tests (124167888754). Both isolated uvx environment and nested project path failures are resolved.
+
+Backend lock and locked install passed; Mypy passed with no issues in 15 files; Ruff lint and format passed; unittest 50 successful (4 subtests); pytest 50 passed (4 subtests). Frontend clean npm ci, typecheck, 15 tests, and production build passed; pip-audit found no known vulnerabilities; npm audit reported 0 vulnerabilities. Windows in-place npm ci had EPERM on a loaded Rolldown native file; isolated clean install and hosted Linux npm ci passed. Dependency audits only: no SAST/CodeQL, secret scanning, or runtime security assessment claimed.
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS:
+- Preserve history and supersede pending status in dated final follow-ups.
+- Keep PR #2 open and unmerged; do not alter main or start WP-2.3.
+
+TESTS:
+Command: Hosted run 41086200138 and all three job logs (authoritative supplied evidence).
+Result: PASS on exact head above; all jobs and evidence are recorded in the WP-2.2 reports.
+
+Command: git diff --check and changed-file inventory.
+Result: PASS; only the three requested report files are modified.
+
+FAILURES:
+No hosted failures. Windows in-place npm ci limitation is documented as EPERM; isolated and hosted Linux clean installs passed.
+
+RISKS:
+Administrative integration and formal closure depend on owner-authorized merge; PR remains open and unmerged.
+
+SECURITY_CONSIDERATIONS:
+Dependency vulnerability audits only. No SAST/CodeQL, secret scanning, or runtime security assessment is claimed. No credentials or security controls changed.
+
+TOKEN_EFFICIENCY:
+Context reused: supplied authenticated run evidence and report history.
+Context avoided: unrelated work packages and source files.
+Potential waste: patch application attempts encountered quoting and context issues; no partial patch was applied.
+
+SELF_CRITIQUE:
+Evidence is tied to exact hosted SHA and earlier pending status is superseded without removing history.
+
+KNOWN_UNCERTAINTY:
+No GitHub connector tools are exposed here to inspect a new push-triggered run. Supplied authoritative run 41086200138 passed. Any new run caused by this docs-only push cannot be independently checked in this session.
+
+CONFIDENCE_SCORE: 99
+
+NEXT_ACTION:
+Commit and push only the three report files on the existing branch. Keep PR #2 open and unmerged; do not start WP-2.3.

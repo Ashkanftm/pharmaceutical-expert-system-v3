@@ -2142,3 +2142,87 @@ NEXT_ACTION: Push existing branch, then inspect both workflows on exact pushed S
 Criterion 2.3.7 is PASS: the temporary discovered unittest failure reached the actual aggregate, which returned 1; the fixture was removed, confirmed absent, and the clean aggregate returned 0. Criterion 2.3.8 is PARTIAL pending both hosted workflows succeeding on the new exact pushed SHA. PR #3 is open and unmerged. On prior SHA `45dd888046715122398d0bc4ae66e3874529c432`, CI push run `41101621650` and PR run `41114395395` passed all three jobs; Quality checks push run `41101621530` and PR run `41114395250` failed at Prettier because nonexistent `../package.json` was targeted. Those results are historical; current GitHub access is available.
 
 Local evidence: `cd frontend; npm run format:check` exits 0. Full aggregate `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` exits 0 (backend 50 tests, 2 Windows skips; frontend 15/15; audits report no known vulnerabilities, with a non-fatal pip-audit cache warning). Fixture is absent. WP-2.3 remains IN PROGRESS; no merge.
+
+## WP-2.3 final hosted acceptance and publication (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-final-hosted-acceptance-20261030
+TASK_TYPE: verification evidence and documentation publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Record criterion 2.3.7 and 2.3.8 final evidence on the corrected exact head, with technical acceptance and PR status clearly distinguished.
+
+STATUS:
+Technical acceptance COMPLETE, 8/8 PASS. Administrative status OPEN pending owner-authorized merge. PR #3 remains open, unmerged, and targets main: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3.
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Recorded 2.3.7 PASS and 2.3.8 PASS, exact tested SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`, all successful hosted runs and job IDs, and historical old-SHA Quality failures. `frontend/package.json` remains unchanged. Earlier six criterion statuses remain as recorded; together criteria 2.3.1–2.3.8 are 8/8 PASS. No merge, main change, WP-2.4 work, or governance change.
+
+HOSTED VERIFICATION:
+- Quality checks PR run 41115324254 PASS; validate job 124267926335 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254
+- Continuous Integration PR run 41115324270 PASS; audits 124267926926, Backend 124267927133, Frontend 124267927229 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270
+- Quality checks push run 41115315907 PASS; validate job 124267897388 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907
+- Continuous Integration push run 41115316009 PASS; Backend 124267898095, audits 124267898306, Frontend 124267898479 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009
+Runs were created 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), completing by 19:27:48Z. They tested exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`.
+
+Historical failures: Quality checks push run 41101621530 and PR run 41114395250 on `45dd888046715122398d0bc4ae66e3874529c432` failed because Prettier referenced nonexistent `../package.json`. These old-SHA failures remain historical and are superseded. Old-SHA CI runs 41101621650 (push) and 41114395395 (PR) succeeded; they are distinct from current run evidence.
+
+CRITERION 2.3.7:
+Temporary discovered unittest intentionally failed through the actual aggregate (exit 1); the fixture was removed; the clean aggregate exited 0. Confirm fixture absent during final verification.
+
+VERIFICATION:
+Run frontend format check, full aggregate, `git diff --check`, confirm temporary fixture absent, `frontend/package.json` has no diff, and only these three report/doc files are modified.
+
+PUBLICATION:
+Commit and push only these three files on `wp-2.3-automated-quality-checks`; confirm remote branch equals local. No merge.
+
+NEXT_ACTION:
+Publish evidence to the existing branch and leave PR #3 open and unmerged.
+
+## WP-2.3 final hosted acceptance and publication (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-final-hosted-acceptance-20261030
+TASK_TYPE: verification evidence and documentation publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Record criterion 2.3.7 and 2.3.8 final evidence on the corrected exact head, with technical acceptance and PR status clearly distinguished.
+
+STATUS:
+Technical acceptance COMPLETE, 8/8 PASS. Administrative status OPEN pending owner-authorized merge. PR #3 remains open, unmerged, and targets main: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3.
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Recorded 2.3.7 PASS and 2.3.8 PASS, exact tested SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`, all successful hosted runs and job IDs, and historical old-SHA Quality failures. `frontend/package.json` remains unchanged. Earlier six criterion statuses remain as recorded; criteria 2.3.1–2.3.8 are 8/8 PASS. No merge, main change, WP-2.4 work, or governance change.
+
+HOSTED VERIFICATION:
+- Quality checks PR run 41115324254 PASS; validate job 124267926335 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254
+- Continuous Integration PR run 41115324270 PASS; audits 124267926926, Backend 124267927133, Frontend 124267927229 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270
+- Quality checks push run 41115315907 PASS; validate job 124267897388 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907
+- Continuous Integration push run 41115316009 PASS; Backend 124267898095, audits 124267898306, Frontend 124267898479 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009
+Runs were created 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), completing by 19:27:48Z. They tested exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`.
+
+Historical failures: Quality checks push run 41101621530 and PR run 41114395250 on `45dd888046715122398d0bc4ae66e3874529c432` failed because Prettier referenced nonexistent `../package.json`. These old-SHA failures remain historical and are superseded. Old-SHA CI runs 41101621650 (push) and 41114395395 (PR) succeeded; distinct from current evidence.
+
+CRITERION 2.3.7:
+Temporary discovered unittest intentionally failed through the actual aggregate (exit 1); the fixture was removed; the clean aggregate exited 0. Confirm fixture absent during final verification.
+
+VERIFICATION:
+Run frontend format check, full aggregate, `git diff --check`, confirm temporary fixture absent, `frontend/package.json` has no diff, and only these three report/doc files are modified.
+
+PUBLICATION:
+Commit and push only these three files on `wp-2.3-automated-quality-checks`; confirm remote branch equals local. No merge.
+
+NEXT_ACTION:
+Publish evidence to the existing branch and leave PR #3 open and unmerged.

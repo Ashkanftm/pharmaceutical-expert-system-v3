@@ -10,9 +10,9 @@ Current evidence supersedes the historical access note below. PR #3 is open and 
 
 Exact command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py`. Temporary discovered fixture `backend/tests/test_wp23_acceptance_237_injected_failure.py`, test `Acceptance237InjectedFailure.test_intentionally_fails`, produced a real test failure at the backend unittest stage; aggregate exit 1. Fixture removed; clean aggregate rerun exit 0.
 
-### Criterion 2.3.8 — PARTIAL
+### Criterion 2.3.8 — PASS
 
-The erroneous Prettier target is removed. Both workflows must succeed on the new exact PR head SHA before this criterion passes. WP-2.3 remains **IN PROGRESS**. PR #3 remains open and unmerged; no merge occurred.
+The erroneous Prettier target is removed. Both workflows passed on exact PR head SHA 20ee97bacef3346813e61a74c5bd1d9a312dcb1e. Technical acceptance is 8/8 PASS. WP-2.3 remains administratively OPEN pending owner merge; PR #3 remains open and unmerged.
 
 Preflight: repository root `D:/Molecule to Market/V.3`; branch `wp-2.3-automated-quality-checks`; HEAD `45dd888046715122398d0bc4ae66e3874529c432`; upstream `origin/wp-2.3-automated-quality-checks` at the same SHA; baseline `da45c987c844b7b22d87817edaab825b9d3e7bda` is an ancestor. Only pre-existing modifications were this report and `reports/latest_task_report.md`; both were preserved.
 
@@ -246,3 +246,14 @@ From the isolated directory, genuine `npm.cmd ci --include=dev --cache ...npm-ca
 
 2.3.5 remains PASS, time-bound based on fresh isolated npm audit and prior strict OSV pip-audit.
 Canonical current disposition (2026-10-30): 2.3.3 PASS (strict Mypy: 14 backend files, 0 errors; backend 48 tests, 2 Windows skips; Ruff lint/format; aggregate 11 checks passed after formatting). 2.3.5 PASS (time-bound): isolated fresh npm audit 0 vulnerabilities and prior strict OSV pip-audit no known vulnerabilities. 2.3.6 PASS from latest verified local aggregate evidence; it is not claimed to have run after the original in-place frontend npm ci failure. 2.3.8 PARTIAL; hosted CI was not run. In-place frontend npm ci is NOT PASS due EPERM unlinking the Rolldown native binding. Get-CimInstance process inspection returned Access Denied; no process was terminated. In isolated `.wp23-frontend-clean-20261030`, package and lock hashes match originals; normal-script npm ci passed (95 added, 96 audited, 0 vulnerabilities), as did npm ls, lint, typecheck, build, 15 tests, and audit. The initial format check flagged latest_task_report.md; after formatting with isolated Prettier, `npm run format:check` passed. WP-2.3 remains OPEN; no Phase 3. 2.3.6 remains PASS based on the local aggregate evidence. 2.3.8 remains PARTIAL pending hosted CI. WP-2.3 remains OPEN. No hosted CI or Phase 3 was run.
+
+## Final hosted acceptance (2026-10-30)
+
+On exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` in PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3), all four hosted runs passed:
+
+- Quality checks PR run [41115324254](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254): validate job 124267926335 passed.
+- Continuous Integration PR run [41115324270](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270): Dependency vulnerability audits 124267926926, Backend � lock, types, lint, tests 124267927133, and Frontend � clean install, types, tests, build 124267927229 all passed.
+- Quality checks push run [41115315907](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907): validate job 124267897388 passed.
+- Continuous Integration push run [41115316009](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009): Backend 124267898095, Dependency audits 124267898306, and Frontend 124267898479 all passed.
+
+Runs were created at 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), and completed by 19:27:48Z. Earlier Quality checks failures 41101621530 (push) and 41114395250 (PR) on `45dd888046715122398d0bc4ae66e3874529c432` remain historical and were caused by the invalid `../package.json` Prettier target; they are superseded by the successful runs above. Technical acceptance is 8/8 PASS. WP-2.3 package status remains OPEN pending owner-authorized merge; PR #3 remains open and unmerged.

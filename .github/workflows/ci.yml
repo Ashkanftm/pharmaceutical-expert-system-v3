@@ -1,0 +1,131 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - main
+      - "wp-*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — lock, types, lint, tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Install pinned uv
+        run: python -m pip install --disable-pip-version-check uv==0.13.6
+
+      - name: Verify committed lockfile
+        run: uv lock --check --project backend
+
+      - name: Install locked backend dependencies
+        run: uv sync --project backend --locked --extra test --extra lint
+
+      - name: Static type check
+        working-directory: backend
+        run: uvx --from mypy==2.4.0 mypy --config-file pyproject.toml src
+
+      - name: Ruff lint
+        run: uv run --project backend --extra lint ruff check backend/src backend/tests
+
+      - name: Ruff format check
+        run: uv run --project backend --extra lint ruff format --check backend/src backend/tests
+
+      - name: Backend unittest suite
+        run: uv run --project backend --extra test python -m unittest discover -s backend/tests -v
+
+      - name: Backend pytest suite
+        run: uv run --project backend --extra test pytest -q backend/tests
+
+  frontend:
+    name: Frontend — clean install, types, tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.21.0"
+          package-manager-cache: false
+
+      - name: Pin npm
+        run: npm install --global npm@11.19.0
+
+      - name: Verify toolchain
+        run: |
+          node --version
+          npm --version
+          test "$(npm --version)" = "11.19.0"
+
+      - name: Clean dependency installation
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend type check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Production build
+        working-directory: frontend
+        run: npm run build
+
+  security:
+    name: Dependency vulnerability audits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.21.0"
+          package-manager-cache: false
+
+      - name: Install pinned uv and npm
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.13.6
+          npm install --global npm@11.19.0
+
+      - name: Export locked Python dependency set
+        run: |
+          uv export --project backend --locked --extra test --extra lint --format requirements-txt --no-emit-project > "$RUNNER_TEMP/backend-requirements.txt"
+          printf '\nsetuptools==84.2.1\nmypy==2.4.0\n' >> "$RUNNER_TEMP/backend-requirements.txt"
+
+      - name: Audit Python dependencies
+        run: uvx --from pip-audit==2.10.1 pip-audit --progress-spinner off -r "$RUNNER_TEMP/backend-requirements.txt"
+
+      - name: Install frontend dependencies cleanly
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=low

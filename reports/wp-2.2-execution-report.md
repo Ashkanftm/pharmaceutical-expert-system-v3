@@ -28,3 +28,30 @@ Installed `.dist-info` metadata in the clean locked environment: FastAPI 0.135.2
 | `git diff --check` | Pass |
 
 No WP-2.3 work, commit, push, PR, or remote branch change.
+
+## 2026-10-30 authoritative V3 CI closeout follow-up
+
+**Branch:** wp-2.2-mypy-environment-fix from origin/main at 593eb0865655fcca8e7494f47593266f1e5534b2.
+
+The prior hosted pass (41054444069, remediation branch, PR #1) is historical evidence for that branch revision. After integration, the later main run 41075683743 failed only in backend Mypy: the workflow installed Mypy through isolated uvx, while the tool environment lacked the locked FastAPI/Pydantic application dependencies. Its missing implementation/stub and related model/decorator typing diagnostics are environment-resolution fallout; the package source and pins do not require suppressions.
+
+The workflow now syncs the already-locked mypy optional extra and runs uv run --project backend --extra mypy mypy --config-file pyproject.toml src in the project environment. This exposes the locked FastAPI and Pydantic packages to Mypy and leaves strict checking enabled. No lockfile, package pin, source code, or technology choice changed.
+
+## Verification and publication disposition
+
+Local verification on Windows completed 2026-10-30:
+
+- uv 0.13.6 lock check: PASS; 55 packages resolved.
+- Locked backend sync with test, lint, and mypy extras: PASS; 29 packages checked.
+- Strict Mypy 2.4.0: PASS; 15 source files, no issues. FastAPI/Pydantic imports resolve in the locked application environment.
+- Ruff lint and format check: PASS; 22 files.
+- Backend unittest: PASS; 50 run, 2 expected Windows skips.
+- Backend pytest: PASS; 48 passed, 2 expected skips, 4 subtests; one Windows pytest-cache warning, exit 0.
+- Clean frontend npm ci, typecheck, tests (15/15), and production build: PASS in the existing hash-matched isolated frontend mirror.
+- Python pip-audit 2.10.1 against exported locked requirements plus setuptools and Mypy: PASS; no known vulnerabilities.
+- Frontend npm audit: PASS; zero vulnerabilities.
+- Root frontend npm ci could not unlink an in-use Rolldown native binary (Windows EPERM). No process was stopped or retry made against the live install; clean install and all checks passed in the isolated hash-matched mirror.
+
+The audits above cover dependency vulnerability data only. They are not SAST/CodeQL, secret scanning, runtime security testing, or a general source security assessment. WP-2.3 was not started. No merge is authorized or performed.
+
+**Branch publication:** pending. Exact commit, PR URL, and hosted CI disposition will be recorded after remote actions.

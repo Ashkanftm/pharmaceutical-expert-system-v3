@@ -83,3 +83,11 @@ The following previously identified WP-2.2 verification gaps are now addressed w
 The current hosted workflow passed on the remediation branch. The pull request remains **draft and unmerged**. This report does not itself merge the changes or alter the `main` branch.
 
 WP-2.2's technology selection and lockfile conclusions remain separate from later work packages. No application feature work was started as part of this remediation.
+
+## Follow-up: main regression and environment correction (2026-10-30)
+
+The earlier run 41054444069 passed on the historical remediation branch. It does not establish that the later integrated main workflow passed. Main run 41075683743 failed only at Mypy because the CI step used isolated uvx without FastAPI/Pydantic installed. The correction uses the existing locked mypy extra in the backend project environment. The source code, strict Mypy policy, runtime stack, and lockfiles remain unchanged.
+
+Final local verification passed: uv 0.13.6 lock check and locked sync (29 packages), strict Mypy 2.4.0 (15 files), Ruff lint and format (22 files), unittest (50 run, 2 Windows skips), pytest (48 passed, 2 skipped), clean frontend npm ci/typecheck/tests (15/15)/production build in a hash-matched isolated mirror, Python pip-audit 2.10.1 (no known vulnerabilities), and npm audit (zero vulnerabilities). The direct frontend npm ci hit Windows EPERM on a loaded Rolldown native file; the isolated clean install passed. Hosted verification remains pending publication.
+
+Python/npm audits are dependency vulnerability audits only, not SAST/CodeQL, secret scanning, runtime security testing, or a general source security assessment. No Code Scanning/Dependabot inventory status is inferred. The PR is to remain unmerged.

@@ -4,6 +4,8 @@
 
 ## Hosted evidence correction (2026-10-30)
 
+The current branch-head verification recorded below supersedes status statements in earlier historical sections.
+
 Current evidence supersedes the historical access note below. PR #3 is open and unmerged, targets `main`, and points to branch `wp-2.3-automated-quality-checks`. At prior head `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed: `frontend npm run format:check` referenced nonexistent `../package.json`; Prettier reported no files matching and exited 2. These are historical failures.
 
 ### Criterion 2.3.7 — PASS
@@ -12,7 +14,7 @@ Exact command: `python -m uv run --project backend --locked --extra test --extra
 
 ### Criterion 2.3.8 — PASS
 
-The erroneous Prettier target is removed. Both workflows passed on exact PR head SHA 20ee97bacef3346813e61a74c5bd1d9a312dcb1e. Technical acceptance is 8/8 PASS. WP-2.3 remains administratively OPEN pending owner merge; PR #3 remains open and unmerged.
+The erroneous Prettier target is removed. Both workflows passed on exact PR head SHA 20ee97bacef3346813e61a74c5bd1d9a312dcb1e, with newer successful runs on current branch-head SHA `cc31cb42b2601a435087d48c83ef05f90cdffbb4` documented in the final publication entry below. Technical acceptance is 8/8 PASS. WP-2.3 remains administratively OPEN pending owner-authorized merge; PR #3 remains open and unmerged.
 
 Preflight: repository root `D:/Molecule to Market/V.3`; branch `wp-2.3-automated-quality-checks`; HEAD `45dd888046715122398d0bc4ae66e3874529c432`; upstream `origin/wp-2.3-automated-quality-checks` at the same SHA; baseline `da45c987c844b7b22d87817edaab825b9d3e7bda` is an ancestor. Only pre-existing modifications were this report and `reports/latest_task_report.md`; both were preserved.
 
@@ -53,6 +55,14 @@ Install caveat: Windows `npm.cmd ci --include=dev` failed with EPERM unlinking t
 Workflow configuration was changed but no hosted WP-2.3 run is verified. No run ID, SHA, timestamp, job result, PR URL, push, or PR status is claimed. GitHub CLI is unavailable in the environment; hosted status must be inspected through authenticated GitHub access. No merge occurred. WP-2.3 is not formally closed.
 
 Date: 2026-10-30 (Asia/Tehran)
+
+## Final branch-head hosted acceptance and publication (2026-10-30)
+
+2.3.7 PASS: the actual aggregate returned 1 with the temporary discovered unittest failure, the fixture was removed, and the clean aggregate returned 0.
+
+2.3.8 PASS on exact branch head `cc31cb42b2601a435087d48c83ef05f90cdffbb4`: Quality checks push run 41115680233 (validate 124269175225) and PR run 41115688915 (validate 124269207250) passed. Continuous Integration push run 41115680517 (jobs 124269177217, 124269177651, 124269177792) and PR run 41115688932 (jobs 124269208208, 124269208495, 124269208660) passed. All runs and jobs concluded success. The earlier successful evidence on `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` and historical `45dd888` Quality failures are retained as historical records.
+
+Technical acceptance is 8/8 PASS. PR #3 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) remains open and unmerged; administrative status OPEN pending owner-authorized merge.
 Disposition: **OPEN**. All local checks passed on 2026-10-30; hosted CI and live remote default-branch metadata remain unverified.
 
 ## Aggregate verification

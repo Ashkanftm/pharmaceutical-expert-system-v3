@@ -2,7 +2,7 @@
 
 ## Current execution record (2026-10-30)
 
-**Status: IN PROGRESS.** Local checks and failure propagation are verified on `wp-2.3-automated-quality-checks`. Criterion 2.3.7 is PASS; 2.3.8 is PARTIAL pending successful hosted runs on the new pushed SHA.
+**Technical acceptance: COMPLETE (8/8 PASS). Administrative status: OPEN** pending owner-authorized merge. Local checks, failure propagation, and hosted workflows are verified. Criterion 2.3.7 and 2.3.8 are PASS.
 
 ### Baseline gap and changes
 
@@ -15,7 +15,7 @@
 | 2.3.5 audits        | Existing pip-audit and npm audit; OSV returned HTTP 403 in this environment.                                                                 | PASS locally (time-bound): pip-audit 2.9.0 default PyPI service, strict mode, no known vulnerabilities; frontend npm audit reports zero. No ignores; scanner errors fail.                                                                                            |
 | 2.3.6 local command | Validator expected root node_modules unnecessarily and Windows npm.cmd invocation failed with spaced paths.                                  | PASS locally: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` from root; final clean exit 0. Validator uses direct Node/npm CLI on Windows and stops with the child status. |
 | 2.3.7 negative test | Earlier evidence used only a sentinel subprocess self-test.                                                                                  | PASS locally: temporary formatted unittest failed with exit 1; aggregate reached backend unittest and returned exit 1; fixture removed; clean aggregate then returned 0.                                                                                             |
-| 2.3.8 CI            | Workflow ran only on main and had not produced a WP-2.3 hosted run.                                                                          | PASS: both workflows passed on exact SHA 20ee97bacef3346813e61a74c5bd1d9a312dcb1e for push and PR #3.                                                                                                                                                                |
+| 2.3.8 CI            | Workflow ran only on main and had not produced a WP-2.3 hosted run.                                                                          | PASS: both workflows passed on exact branch head `cc31cb42b2601a435087d48c83ef05f90cdffbb4` for push and PR #3.                                                                                                                                                      |
 
 Files changed: `.github/workflows/quality.yml` (branch events and actual package install paths); `frontend/package.json` and `frontend/package-lock.json` (pin Oxlint 1.90.0 in the actual frontend tool environment); `tools/validate.py` (remove root dependency prerequisite/audit and robust Windows npm invocation); this work-package record and `reports/latest_task_report.md` (evidence).
 
@@ -64,6 +64,8 @@ CI uses least privilege (`contents: read`), full SHA-pinned actions, locked Pyth
 
 ## Closure
 
+Technical acceptance is **8/8 PASS**. PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) remains open and unmerged; administrative status is **OPEN** pending owner-authorized merge.
+
 
 ## Frontend clean installation attempt (2026-10-30)
 
@@ -92,9 +94,9 @@ Supplied authenticated GitHub evidence supersedes the earlier blocked status. PR
 
 Exact aggregate command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py`. Temporary discovered unittest fixture `backend/tests/test_wp23_acceptance_237_injected_failure.py`, test `Acceptance237InjectedFailure.test_intentionally_fails`, failed at the backend unittest stage; aggregate exit 1. Fixture removed; clean aggregate rerun exit 0.
 
-### 2.3.8 — PARTIAL
+### 2.3.8 — PASS
 
-The invalid Prettier target has been removed, preserving all other targets. New hosted PR runs for both Quality checks and Continuous Integration on the new exact head SHA remain required. WP-2.3 remains **IN PROGRESS**; no merge occurred.
+The invalid Prettier target has been removed, preserving all other targets. Both hosted workflows passed for push and PR on exact SHA `cc31cb42b2601a435087d48c83ef05f90cdffbb4` (Quality checks push 41115680233, PR 41115688915; Continuous Integration push 41115680517, PR 41115688932). All associated jobs passed: validate 124269175225 and 124269207250; CI push 124269177217, 124269177651, 124269177792; CI PR 124269208208, 124269208495, 124269208660. This SHA is the current branch head at evidence capture. SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` evidence above remains valid historical successful evidence, and the `45dd888` failures remain historical. Technical acceptance is 8/8 PASS; PR #3 remains OPEN and unmerged pending owner-authorized merge.
 
 ## Final hosted acceptance (2026-10-30)
 
@@ -105,4 +107,4 @@ On exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` in PR [#3](https://githu
 - Quality checks push run [41115315907](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907): validate job 124267897388 passed.
 - Continuous Integration push run [41115316009](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009): Backend 124267898095, Dependency audits 124267898306, and Frontend 124267898479 all passed.
 
-Runs were created at 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), and completed by 19:27:48Z. Earlier Quality checks failures 41101621530 (push) and 41114395250 (PR) on `45dd888046715122398d0bc4ae66e3874529c432` remain historical and were caused by the invalid `../package.json` Prettier target; they are superseded by the successful runs above. Technical acceptance is 8/8 PASS. WP-2.3 package status remains OPEN pending owner-authorized merge; PR #3 remains open and unmerged.
+Runs were created at 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), and completed by 19:27:48Z. Earlier Quality checks failures 41101621530 (push) and 41114395250 (PR) on `45dd888046715122398d0bc4ae66e3874529c432` remain historical and were caused by the invalid `../package.json` Prettier target; they are superseded by successful runs on later SHAs.

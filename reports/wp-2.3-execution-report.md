@@ -46,7 +46,7 @@ Final command from repository root: `python -m uv run --project backend --locked
 
 Intentional failure: temporary formatted `backend/tests/test_wp23_intentional_failure.py`; unittest discovery exit **1** (one intentional assertion failure). Aggregate with the fixture present exited **1** at backend unit tests after preceding checks passed. Temporary fixture removed; the subsequent clean aggregate exited **0**.
 
-Install caveat: Windows `npm.cmd ci --include=dev` failed with EPERM unlinking the loaded Rolldown native binding. `npm.cmd install --include=dev` reported package restoration and zero vulnerabilities but Windows wrapper emitted â€œThe system cannot find the path specifiedâ€ and returned 1. The validator now avoids that wrapper. This host therefore does not prove clean frontend `npm ci`; Linux CI must verify it. OSV audit returned HTTP 403; the supported PyPI service completed successfully.
+Install caveat: Windows `npm.cmd ci --include=dev` failed with EPERM unlinking the loaded Rolldown native binding. `npm.cmd install --include=dev` reported package restoration and zero vulnerabilities but Windows wrapper emitted “The system cannot find the path specified” and returned 1. The validator now avoids that wrapper. This host therefore does not prove clean frontend `npm ci`; Linux CI must verify it. OSV audit returned HTTP 403; the supported PyPI service completed successfully.
 
 ### CI and delivery status
 

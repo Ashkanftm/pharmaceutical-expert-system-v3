@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -24,6 +25,10 @@ def free_port() -> int:
 class LocalProxyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        npm = shutil.which("npm") or shutil.which("npm.cmd")
+        if npm is None:
+            raise RuntimeError("npm is required for the Vite proxy integration test")
+
         # The checked-in Vite proxy intentionally targets the default API port.
         cls.api_port, cls.ui_port = 8000, 5173
         env = {**os.environ, "PYTHONPATH": str(ROOT / "backend" / "src")}
@@ -42,7 +47,7 @@ class LocalProxyTests(unittest.TestCase):
         )
         cls.ui = subprocess.Popen(
             [
-                "npm.cmd",
+                npm,
                 "run",
                 "dev",
                 "--",

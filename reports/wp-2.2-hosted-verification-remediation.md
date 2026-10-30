@@ -1,0 +1,85 @@
+# WP-2.2 Hosted Verification and Remediation Report
+
+**Date:** 2026-10-30  
+**Work package:** WP-2.2 — Select and lock the technology stack  
+**Repository:** `Ashkanftm/pharmaceutical-expert-system-v3`  
+**Base:** `main` at `cd72a85ca65c83ff06d1963d7a436a4f4aefd7e3`  
+**Remediation branch:** `wp-2.2-verification-remediation`  
+**Verified branch head:** `dc0838765dc945ffc2fd2a12c625992ec3f10813`  
+**Hosted workflow run:** https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41054444069  
+**Pull request:** https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/1  
+**Status:** HOSTED CI PASS — draft PR open; not merged.
+
+## 1. Objective
+
+Establish repeatable hosted verification for the WP-2.2 backend and frontend stack, resolve backend type-check findings, test the cross-stack local integration on Linux, and run current dependency vulnerability audits.
+
+## 2. Changes made
+
+- Added `.github/workflows/ci.yml` with separate backend, frontend, and dependency-audit jobs.
+- Added project-local Mypy settings in `backend/pyproject.toml`; Mypy 2.4.0 is pinned in the workflow invocation.
+- Corrected JSON serialization return typing in `assessment_api.py`.
+- Added explicit repository/server types and safe address typing in `local_server.py`.
+- Added explicit request/repository annotations in `local_assessment.py`.
+- Made the Vite integration test resolve `npm` or `npm.cmd` according to the host platform in `backend/tests/test_local_proxy.py`.
+- Provisioned Node.js and installed frontend dependencies in the backend job because the backend integration test launches Vite.
+- Corrected Python audit requirements export to avoid mixing hash-pinned and unhashed requirements.
+
+No runtime dependency versions or committed dependency lockfiles were changed. `main` was not modified.
+
+## 3. Type-check discrepancy and remediation
+
+The prior work notes referred to 24 backend type errors. The first reproducible hosted run with a pinned Mypy version and project-local configuration reported **13 errors in 3 files**, not 24. The 13 findings were:
+
+- 5 unsafe `Any` return paths across the API adapters;
+- 7 missing custom HTTP-server attribute declarations;
+- 1 bytes/string formatting warning.
+
+These were corrected through explicit return validation, typed repository factories and a typed HTTP server subclass, and a typed host-address conversion. The subsequent hosted run reported:
+
+`Success: no issues found in 14 source files`
+
+No blanket ignore, file exclusion, or error suppression was introduced.
+
+## 4. Hosted verification results
+
+Workflow run `41054444069` completed with overall conclusion **success** on 2026-10-30.
+
+| Area | Check | Result |
+|---|---|---|
+| Backend environment | Python 3.14.7 setup | PASS |
+| Backend dependency reproducibility | `uv lock --check --project backend` | PASS |
+| Backend clean environment | `uv sync --project backend --locked --extra test --extra lint` | PASS |
+| Backend static typing | Mypy 2.4.0, 14 source files | PASS — 0 issues |
+| Backend lint | Ruff 0.16.9 | PASS |
+| Backend formatting | Ruff format check, 21 files | PASS |
+| Backend unittest | `unittest discover` | PASS — 48 tests |
+| Backend pytest | `pytest -q backend/tests` | PASS — 48 tests, 4 subtests |
+| Frontend clean install | Node 24.21.0 / npm 11.19.0 / `npm ci` | PASS — 24 packages |
+| Frontend type check | `npm run typecheck` | PASS |
+| Frontend tests | `npm test` | PASS — 15 passed, 0 failed |
+| Frontend production build | `npm run build` | PASS |
+| Python dependency audit | pip-audit 2.10.1 against locked backend dependencies plus setuptools and Mypy | PASS — no known vulnerabilities found |
+| Frontend dependency audit | `npm audit --audit-level=low` | PASS — 0 vulnerabilities |
+
+The backend integration test now runs on Ubuntu because the job explicitly provisions Node.js and performs a clean frontend install before running the Python test suite.
+
+## 5. Security scope and limits
+
+The successful scans are dependency vulnerability audits of the exported locked Python dependency set (plus the declared build backend and pinned Mypy tool) and the frontend npm dependency tree. They do **not** constitute a full source-code security assessment, CodeQL/SAST analysis, secret scan, runtime penetration test, or audit of the hosted runner/toolchain itself.
+
+No claim is made that GitHub Code Scanning or Dependabot alert inventories were empty; those repository alert endpoints were not verified in this task.
+
+## 6. Disposition
+
+The following previously identified WP-2.2 verification gaps are now addressed with hosted evidence:
+
+- Backend type-check configuration and the observed type errors;
+- Linux reproducibility of the backend locked installation and tests;
+- Frontend clean installation, type check, tests, and production build;
+- Hosted CI execution;
+- Current Python and npm dependency vulnerability audits.
+
+The current hosted workflow passed on the remediation branch. The pull request remains **draft and unmerged**. This report does not itself merge the changes or alter the `main` branch.
+
+WP-2.2's technology selection and lockfile conclusions remain separate from later work packages. No application feature work was started as part of this remediation.

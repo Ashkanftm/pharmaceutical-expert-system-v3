@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
-from pharma_expert.application import AssessmentRepository
+from pharma_expert.application import AssessmentRepository, InMemoryAssessmentRepository
 from pharma_expert.infrastructure import (
     SQLiteAssessmentRepository,
     StorageUnavailableError,
@@ -22,14 +22,14 @@ from pharma_expert.infrastructure.logging import configure_logging
 logger = logging.getLogger("pharma_expert.api")
 
 
-class LocalAssessmentServer(ThreadingHTTPServer):
-    repository_factory: Any
-    storage_mode: str
-
-
 HOST = "127.0.0.1"
 MAX_BODY = 64 * 1024
 ALLOWED_ORIGIN = "http://127.0.0.1:5173"
+
+
+class LocalThreadingHTTPServer(ThreadingHTTPServer):
+    repository_factory: Callable[[], AssessmentRepository]
+    storage_mode: str
 
 
 def allowed_origin(value: str | None) -> bool:
@@ -62,11 +62,7 @@ def allowed_host(value: str | None) -> bool:
 
 
 class LocalAssessmentHandler(BaseHTTPRequestHandler):
-    @property
-    def local_server(self) -> LocalAssessmentServer:
-        if not isinstance(self.server, LocalAssessmentServer):
-            raise RuntimeError("handler requires LocalAssessmentServer")
-        return self.server
+    server: LocalThreadingHTTPServer
 
     def _send(self, status: int, body: dict[str, Any]) -> None:
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -102,8 +98,8 @@ class LocalAssessmentHandler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             result = assess_local_request(
                 payload,
-                repository_factory=self.local_server.repository_factory,
-                storage_mode=self.local_server.storage_mode,
+                repository_factory=self.server.repository_factory,
+                storage_mode=self.server.storage_mode,
             )
         except (ValueError, UnicodeDecodeError, RequestValidationError) as error:
             self._send(400, {"error": "invalid_request", "message": str(error)})
@@ -131,12 +127,12 @@ class LocalAssessmentHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path == "/api/status":
-            persistent = self.local_server.storage_mode == "persistent_local_file"
+            persistent = self.server.storage_mode == "persistent_local_file"
             self._send(
                 200,
                 {
                     "status": "ready",
-                    "storage": self.local_server.storage_mode,
+                    "storage": self.server.storage_mode,
                     "notice": "Educational, non-clinical use only.",
                     "storage_notice": (
                         "Records persist in the locally configured database file; stop the service before deleting that file."
@@ -178,28 +174,19 @@ class LocalAssessmentHandler(BaseHTTPRequestHandler):
 
 def create_server(
     port: int = 8000, database_path: str | None = None, host: str = HOST
-) -> LocalAssessmentServer:
+) -> LocalThreadingHTTPServer:
     if host != HOST:
         raise ValueError("server host must be 127.0.0.1")
     if database_path:
         repository = SQLiteAssessmentRepository(database_path)
 
-        def persistent_repository_factory() -> SQLiteAssessmentRepository:
+        def repository_factory() -> AssessmentRepository:
             return repository
-
-        repository_factory_impl: Callable[[], AssessmentRepository] = (
-            persistent_repository_factory
-        )
         storage_mode = "persistent_local_file"
     else:
-        from pharma_expert.application import InMemoryAssessmentRepository
-
-        repository_factory_impl = cast(
-            Callable[[], AssessmentRepository], InMemoryAssessmentRepository
-        )
+        repository_factory = InMemoryAssessmentRepository
         storage_mode = "temporary_request_only"
-    repository_factory: Callable[[], AssessmentRepository] = repository_factory_impl
-    server = LocalAssessmentServer((HOST, port), LocalAssessmentHandler)
+    server = LocalThreadingHTTPServer((HOST, port), LocalAssessmentHandler)
     server.repository_factory = repository_factory
     server.storage_mode = storage_mode
     return server
@@ -227,11 +214,9 @@ def main() -> None:
         print(f"Cannot start local assessment API: {error}", file=sys.stderr)
         raise SystemExit(2) from error
     with server:
+        server_host = cast(str, server.server_address[0])
         print(
-            "Local assessment API listening on http://"
-            + str(server.server_address[0])
-            + ":"
-            + str(server.server_address[1]),
+            f"Local assessment API listening on http://{server_host}:{server.server_address[1]}",
             flush=True,
         )
         print(f"Storage mode: {server.storage_mode!r}", flush=True)

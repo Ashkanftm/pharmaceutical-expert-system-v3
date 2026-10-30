@@ -1,4 +1,77 @@
 REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-quality-checks-20261030
+TASK_TYPE: quality tooling implementation and verification
+TASK_COMPLEXITY: high
+
+OBJECTIVE:
+Implement and verify repeatable WP-2.3 checks from the dependency-correct feature baseline.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+
+- Quality and CI workflows, backend/frontend manifests and locks, validator, WP-2.2 and WP-2.3 records.
+
+FILES_CHANGED:
+
+- `.github/workflows/quality.yml`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `tools/validate.py`
+- `docs/work-packages/WP-2.3-basic-quality-checks.md`
+- `reports/wp-2.3-execution-report.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Created `wp-2.3-automated-quality-checks` from WP-2.2 head `da45c987c844b7b22d87817edaab825b9d3e7bda`. Quality workflow now covers pushes to main and wp-* plus PRs to main, installs from actual backend/frontend locked environments, and runs the shared validator. Oxlint 1.90.0 is in the frontend lock. Validator no longer requires root node_modules and uses a direct Node/npm CLI on Windows.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- WP-2.2 closure is not in main; feature branch is the authorized baseline.
+- pip-audit strict mode uses its PyPI service because OSV returned HTTP 403.
+- WP-2.3 remains IN PROGRESS pending hosted CI and PR evidence.
+
+TESTS:
+
+Command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` from repository root.
+Result: exit 0 after clean rerun. Ruff format 22 files; Ruff lint; Mypy 15 files/no errors; backend unittest 50 run/2 Windows skips; Prettier, ESLint/Oxlint, TypeScript; frontend tests 15/15; strict pip-audit found none; npm audit found zero.
+
+Command: `python -m unittest discover -s backend/tests -p test_wp23_intentional_failure.py -v` with a temporary isolated failing test.
+Result: exit 1. Aggregate with fixture returned exit 1 at backend tests after preceding stages passed. Fixture removed; clean aggregate returned 0.
+
+FAILURES:
+OSV returned 403; PyPI audit service passed. Windows npm ci failed EPERM unlinking a loaded Rolldown native binary; hosted Linux clean install remains to verify. No hosted CI, push, or PR result available (`gh` unavailable).
+
+RISKS:
+WP-2.3 acceptance criterion 2.3.8 remains unverified. No closure claimed.
+
+SECURITY_CONSIDERATIONS:
+No production dependency or application behavior changed. CI keeps contents:read.
+
+TOKEN_EFFICIENCY:
+Context reused: committed WP-2.3 implementation and prior evidence.
+Context avoided: unrelated application code and historical V.2 artifacts.
+Potential waste: Windows npm.cmd behavior required direct CLI adaptation.
+
+SELF_CRITIQUE:
+Local checks and failure propagation have direct evidence. Hosted behavior is not inferred from static workflow review.
+
+KNOWN_UNCERTAINTY:
+GitHub authentication/Actions access and clean npm ci on the Windows host remain unavailable.
+
+CONFIDENCE_SCORE:
+91
+
+NEXT_ACTION:
+Push branch, obtain successful push/PR runs, inspect jobs, then update PR without merging.
+
+---
+
+REPORT_VERSION: 1.2
 TASK_ID: WP-2.2-closure-record-20261030
 TASK_TYPE: status documentation and hosted verification review
 TASK_COMPLEXITY: medium
@@ -10,6 +83,7 @@ STATUS:
 SUCCESS
 
 FILES_ANALYZED:
+
 - `docs/work-packages/WP-2.2-technology-stack.md`
 - `reports/wp-2.2-execution-report.md`
 - `reports/wp-2.2-hosted-verification-remediation.md`
@@ -18,6 +92,7 @@ FILES_ANALYZED:
 - `reports/latest_task_report.md`
 
 FILES_CHANGED:
+
 - `docs/work-packages/WP-2.2-technology-stack.md`
 - `reports/latest_task_report.md`
 
@@ -28,6 +103,7 @@ ARCHITECTURE_IMPACT:
 LOW
 
 DECISIONS:
+
 - Canonical status location is `docs/work-packages/WP-2.2-technology-stack.md`; existing execution report is detailed evidence, while the latest task report provides the required task record.
 - No WP-2.2 acceptance prerequisite remains unmet within package scope. PR integration is tracked separately.
 - The Quality workflow defect remains explicit, inherited, and outside WP-2.2 scope.
@@ -1867,10 +1943,10 @@ The WP-2.2 clone delta is integrated into V.3 `main` at `609955aead2349f8a93a47e
 - Strict `pip-audit`: no known vulnerabilities. Frontend and root npm audits: 0 vulnerabilities. `tools/quality_check.py` aggregate: all 11 checks pass (exit 0). `tools/validate.py --self-test` passes.
 - In-place frontend `npm ci` was not completed because an active Vite process held the Rolldown binary. No process was terminated and live frontend/`node_modules` were not modified.
 - PostgreSQL remains canonical by decision, but no PostgreSQL server or driver is configured; runtime storage remains SQLite/memory. WP-2.3 remains OPEN pending hosted CI; no hosted CI pass is claimed.
-REPORT_VERSION: 1.2
-TASK_ID: WP-2.2-mypy-environment-fix-20261030
-TASK_TYPE: bounded CI remediation and verification
-TASK_COMPLEXITY: medium
+  REPORT_VERSION: 1.2
+  TASK_ID: WP-2.2-mypy-environment-fix-20261030
+  TASK_TYPE: bounded CI remediation and verification
+  TASK_COMPLEXITY: medium
 
 OBJECTIVE:
 Fix the WP-2.2 CI Mypy environment failure on a dedicated branch, verify the full local workflow, and publish for hosted verification without merging.
@@ -1879,12 +1955,14 @@ STATUS:
 PARTIAL - code change and local verification complete; authenticated PR creation and hosted CI verification remain unavailable.
 
 FILES_ANALYZED:
+
 - .github/workflows/ci.yml
 - backend/pyproject.toml and backend/uv.lock
 - WP-2.2 execution, hosted verification, and technology selection reports
 - Git history/status and remote branch state
 
 FILES_CHANGED:
+
 - .github/workflows/ci.yml
 - reports/wp-2.2-execution-report.md
 - reports/wp-2.2-hosted-verification-remediation.md
@@ -1896,6 +1974,7 @@ Changed CI to sync the existing locked mypy extra and run Mypy through uv in the
 ARCHITECTURE_IMPACT: LOW
 
 DECISIONS:
+
 - Reused the existing pinned Mypy 2.4.0 project extra and lock.
 - Dependency audits are described only as dependency vulnerability audits, not SAST/CodeQL or secret scanning.
 - Direct frontend npm ci hit Windows EPERM on a loaded Rolldown native module; clean install/checks passed in the hash-matched isolated mirror without stopping processes or mutating the live install.
@@ -1949,7 +2028,6 @@ Create a non-draft PR targeting main using authenticated GitHub access, then ins
 
 **Verification:** Exact corrected Mypy command passed locally: `Success: no issues found in 15 source files`. `git diff --check` and the final changed-file inventory are recorded after report updates. The correction is being committed and pushed to the existing branch; PR #2 will receive it automatically. No hosted success is claimed until the next run is green. WP-2.2 remains open pending hosted verification.
 
-
 ## WP-2.2 final hosted verification closeout (2026-10-30)
 
 REPORT_VERSION: 1.2
@@ -1964,12 +2042,14 @@ STATUS:
 SUCCESS - technical acceptance COMPLETE, 12 of 12 criteria verified. Administrative integration into main and formal closure remain pending owner-authorized merge.
 
 FILES_ANALYZED:
+
 - reports/wp-2.2-execution-report.md
 - reports/wp-2.2-hosted-verification-remediation.md
 - reports/latest_task_report.md
 - Git branch, status, and head metadata
 
 FILES_CHANGED:
+
 - reports/wp-2.2-execution-report.md
 - reports/wp-2.2-hosted-verification-remediation.md
 - reports/latest_task_report.md
@@ -1982,6 +2062,7 @@ Backend lock and locked install passed; Mypy passed with no issues in 15 files; 
 ARCHITECTURE_IMPACT: LOW
 
 DECISIONS:
+
 - Preserve history and supersede pending status in dated final follow-ups.
 - Keep PR #2 open and unmerged; do not alter main or start WP-2.3.
 
@@ -2016,7 +2097,6 @@ CONFIDENCE_SCORE: 99
 
 NEXT_ACTION:
 Commit and push only the three report files on the existing branch. Keep PR #2 open and unmerged; do not start WP-2.3.
-
 
 ## Final scope clarification (2026-10-30)
 

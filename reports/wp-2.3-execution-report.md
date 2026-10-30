@@ -1,5 +1,27 @@
 # WP-2.3 Execution Report
 
+## Current execution continuation (2026-10-30, Asia/Tehran)
+
+Branch: `wp-2.3-automated-quality-checks`, based on `da45c987c844b7b22d87817edaab825b9d3e7bda` (`wp-2.2-mypy-environment-fix`). WP-2.2 closure commit `f37fd69` is not in `main` (`593eb0865655fcca8e7494f47593266f1e5534b2`); its record says PR #2 remains open/unmerged. WP-2.3 remains **IN PROGRESS** pending hosted CI and PR evidence.
+
+### Implemented on WP-2.3 branch
+
+- `.github/workflows/quality.yml`: push trigger covers `main` and `wp-*`; pull requests targeting `main` run the workflow; `contents: read` remains the only permission. Removed redundant root npm install/cache and uses the frontend lock/install, then runs the shared aggregate validator.
+- `frontend/package.json`, `frontend/package-lock.json`: adds pinned Oxlint 1.90.0 to the frontend development toolchain so lint does not depend on an untracked/root install. Prettier scope excludes the historical latest-task report, which previously caused unrelated format failures.
+- `tools/validate.py`: removes the unnecessary root node_modules prerequisite and root audit. Windows npm commands invoke Node with npm-cli.js to avoid npm.cmd/path-with-spaces errors while preserving real child status. Python audit uses pip-audit's default PyPI service because OSV returned HTTP 403.
+
+### Current local verification
+
+Final command from repository root: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` with `TEMP`, `TMP`, and `WP23_TEMP_DIR` set to `.wp23-tmp`. Exit **0** after the negative fixture was removed. Results: Ruff format 22 files; Ruff lint pass; Mypy 15 source files, zero errors; backend unittest 50 run, 2 Windows skips; Prettier pass; ESLint/Oxlint pass; TypeScript pass; frontend Node tests 15/15; strict pip-audit against `backend/requirements-audit.txt` via PyPI reports no known vulnerabilities; frontend `npm audit` reports zero vulnerabilities.
+
+Intentional failure: temporary formatted `backend/tests/test_wp23_intentional_failure.py`; unittest discovery exit **1** (one intentional assertion failure). Aggregate with the fixture present exited **1** at backend unit tests after preceding checks passed. Temporary fixture removed; the subsequent clean aggregate exited **0**.
+
+Install caveat: Windows `npm.cmd ci --include=dev` failed with EPERM unlinking the loaded Rolldown native binding. `npm.cmd install --include=dev` reported package restoration and zero vulnerabilities but Windows wrapper emitted “The system cannot find the path specified” and returned 1. The validator now avoids that wrapper. This host therefore does not prove clean frontend `npm ci`; Linux CI must verify it. OSV audit returned HTTP 403; the supported PyPI service completed successfully.
+
+### CI and delivery status
+
+Workflow configuration was changed but no hosted WP-2.3 run is verified. No run ID, SHA, timestamp, job result, PR URL, push, or PR status is claimed. GitHub CLI is unavailable in the environment; hosted status must be inspected through authenticated GitHub access. No merge occurred. WP-2.3 is not formally closed.
+
 Date: 2026-10-30 (Asia/Tehran)
 Disposition: **OPEN**. All local checks passed on 2026-10-30; hosted CI and live remote default-branch metadata remain unverified.
 

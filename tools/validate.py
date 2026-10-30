@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -34,44 +35,30 @@ def run(
 
 
 def checks() -> list[tuple[list[str], Path]]:
-    if not (ROOT / "node_modules").is_dir():
-        raise RuntimeError(
-            "Root dependencies are absent. Run `npm ci --ignore-scripts` from the repository root "
-            "(PowerShell: npm.cmd ci --ignore-scripts --cache .npm-cache-wp23)."
-        )
     if not (FRONTEND / "node_modules").is_dir():
         raise RuntimeError(
-            "Frontend dependencies are absent. Run `npm ci --include=dev --ignore-scripts` from frontend "
-            "(PowerShell: Set-Location frontend; npm.cmd ci --include=dev --ignore-scripts; Set-Location ..), "
-            "or recover with `npm install --include=dev --ignore-scripts`."
+            "Frontend dependencies are absent. Run `npm ci --include=dev` from the frontend directory "
+            "(PowerShell: Set-Location frontend; npm.cmd ci --include=dev; Set-Location ..)."
         )
-    npm = "npm.cmd" if os.name == "nt" else "npm"
+    npm = shutil.which("npm.cmd") if os.name == "nt" else shutil.which("npm")
+    if npm is None:
+        raise RuntimeError("npm executable is not available on PATH.")
     python = sys.executable
 
     def npm_at(directory: Path, *args: str) -> tuple[list[str], Path]:
         """Build npm commands with platform-correct working directory.
 
-        POSIX runs npm directly with subprocess cwd=directory. Windows runs npm.cmd
-        through cmd.exe via Python because batch launchers need shell handling; the
-        wrapper changes to directory and quotes the complete command before launch.
+        POSIX runs npm directly. On Windows, call Node with npm's CLI entrypoint so
+        paths with spaces and subprocess exit codes are handled without a batch shell.
         """
         if os.name == "nt":
+            npm_bin = Path(npm).resolve().parent
             command = [
-                sys.executable,
-                "-c",
-                (
-                    "import os, subprocess, sys; os.chdir(sys.argv[1]); "
-                    "command = [sys.argv[2], *sys.argv[3:]]; "
-                    "cmd = os.environ.get('COMSPEC', 'cmd.exe'); "
-                    "command_line = subprocess.list2cmdline(command); "
-                    "raise SystemExit(subprocess.call( "
-                    "[cmd, '/d', '/s', '/c', command_line]))"
-                ),
-                str(directory),
-                npm,
+                str(npm_bin / "node.exe"),
+                str(npm_bin / "node_modules" / "npm" / "bin" / "npm-cli.js"),
                 *args,
             ]
-            return command, ROOT
+            return command, directory
         return [npm, *args], directory
 
     def py(*args: str) -> list[str]:
@@ -91,8 +78,6 @@ def checks() -> list[tuple[list[str], Path]]:
                 "-m",
                 "pip_audit",
                 "--strict",
-                "--vulnerability-service",
-                "osv",
                 "--cache-dir",
                 str(
                     Path(os.environ.get("WP23_TEMP_DIR", ROOT / ".wp23-tmp"))
@@ -104,7 +89,6 @@ def checks() -> list[tuple[list[str], Path]]:
             ROOT,
         ),
         npm_at(FRONTEND, "audit"),
-        npm_at(ROOT, "audit"),
     ]
 
 

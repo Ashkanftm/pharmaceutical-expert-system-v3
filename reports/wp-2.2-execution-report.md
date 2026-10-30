@@ -54,4 +54,4 @@ Local verification on Windows completed 2026-10-30:
 
 The audits above cover dependency vulnerability data only. They are not SAST/CodeQL, secret scanning, runtime security testing, or a general source security assessment. WP-2.3 was not started. No merge is authorized or performed.
 
-**Branch publication:** pending. Exact commit, PR URL, and hosted CI disposition will be recorded after remote actions.
+**Publication:** branch wp-2.2-mypy-environment-fix was pushed at bd60d5231aa03f6fa930b1d677cb13796c28d22f. Suggested PR target is https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/compare/main...wp-2.2-mypy-environment-fix?expand=1. PR creation through GitHub REST returned 401 Requires authentication. Public Actions API returned 404, so hosted CI status and logs cannot be inspected from this unauthenticated session. No PR is confirmed created and no hosted pass is claimed. WP-2.2 implementation and local verification are complete; administrative/hosted closeout remains pending authenticated PR creation and green hosted CI. No merge was performed.

@@ -1794,3 +1794,76 @@ The WP-2.2 clone delta is integrated into V.3 `main` at `609955aead2349f8a93a47e
 - Strict `pip-audit`: no known vulnerabilities. Frontend and root npm audits: 0 vulnerabilities. `tools/quality_check.py` aggregate: all 11 checks pass (exit 0). `tools/validate.py --self-test` passes.
 - In-place frontend `npm ci` was not completed because an active Vite process held the Rolldown binary. No process was terminated and live frontend/`node_modules` were not modified.
 - PostgreSQL remains canonical by decision, but no PostgreSQL server or driver is configured; runtime storage remains SQLite/memory. WP-2.3 remains OPEN pending hosted CI; no hosted CI pass is claimed.
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.2-mypy-environment-fix-20261030
+TASK_TYPE: bounded CI remediation and verification
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Fix the WP-2.2 CI Mypy environment failure on a dedicated branch, verify the full local workflow, and publish for hosted verification without merging.
+
+STATUS:
+PARTIAL - code change and local verification complete; authenticated PR creation and hosted CI verification remain unavailable.
+
+FILES_ANALYZED:
+- .github/workflows/ci.yml
+- backend/pyproject.toml and backend/uv.lock
+- WP-2.2 execution, hosted verification, and technology selection reports
+- Git history/status and remote branch state
+
+FILES_CHANGED:
+- .github/workflows/ci.yml
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Changed CI to sync the existing locked mypy extra and run Mypy through uv in the backend project environment. This makes FastAPI/Pydantic dependencies available while retaining strict checking. No lockfile, dependency pin, source file, or technology decision changed. Branch wp-2.2-mypy-environment-fix was pushed at bd60d5231aa03f6fa930b1d677cb13796c28d22f. The prior hosted pass 41054444069 was on a historical remediation branch; main run 41075683743 later failed only at Mypy from the isolated uvx environment. No WP-2.3 work or merge occurred.
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS:
+- Reused the existing pinned Mypy 2.4.0 project extra and lock.
+- Dependency audits are described only as dependency vulnerability audits, not SAST/CodeQL or secret scanning.
+- Direct frontend npm ci hit Windows EPERM on a loaded Rolldown native module; clean install/checks passed in the hash-matched isolated mirror without stopping processes or mutating the live install.
+
+TESTS:
+Command: uv 0.13.6 lock check and locked sync with test/lint/mypy extras.
+Result: PASS; 55 resolved, 29 locked packages checked.
+
+Command: Mypy 2.4.0, Ruff lint/format, backend unittest and pytest.
+Result: PASS; Mypy 15 files; Ruff 22 files; unittest 50 run/2 expected Windows skips; pytest 48 passed/2 skipped/4 subtests, with one Windows cache warning.
+
+Command: isolated frontend npm ci, typecheck, tests, production build, npm audit; Python pip-audit 2.10.1.
+Result: PASS; frontend 15/15 tests, build/typecheck pass, audits show zero/no known vulnerabilities.
+
+Command: git diff --check.
+Result: PASS before commit. Only CI and WP-2.2 report files were changed; report update adds this latest task report.
+
+Command: authenticated PR REST create and public Actions run query.
+Result: PR endpoint 401 Requires authentication; Actions API 404. Branch push succeeded, but PR creation and hosted run inspection are unavailable in this session.
+
+FAILURES:
+Hosted workflow status/logs cannot be verified. PR was not confirmed created. Root frontend npm ci encountered Windows EPERM; isolated clean frontend install passed.
+
+RISKS:
+Do not claim WP-2.2 administrative closeout until a non-draft PR is created and all hosted CI jobs pass. Direct frontend clean install remains blocked in this Windows working install by a loaded native binary.
+
+SECURITY_CONSIDERATIONS:
+Dependency audits are not SAST/CodeQL, secret scanning, runtime security testing, or general source security review. No secrets, credentials, security controls, repository settings, or protected external workspace were changed.
+
+TOKEN_EFFICIENCY:
+Context reused: authoritative clean preflight, existing lock/extras, earlier hosted run records.
+Context avoided: unrelated work packages, product source, other workspace.
+Potential waste: initial uvx invocation was adapted to Windows uv tool run.
+
+SELF_CRITIQUE:
+Local verification was comprehensive and evidence-limited claims were maintained. Publication could not proceed through PR creation because the available GitHub API context was unauthenticated.
+
+KNOWN_UNCERTAINTY:
+Whether CI triggered on push and its job results are unknown; Actions API returned 404. Suggested PR URL is https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/compare/main...wp-2.2-mypy-environment-fix?expand=1.
+
+CONFIDENCE_SCORE: 97
+
+NEXT_ACTION:
+Create a non-draft PR targeting main using authenticated GitHub access, then inspect every hosted job/log and update the WP-2.2 reports. Do not merge.

@@ -19,7 +19,9 @@ NOTICE = "Educational, non-clinical record. Evidence links do not establish scie
 def assess_local_request(
     payload: dict[str, Any],
     *,
-    repository_factory: Callable[[], AssessmentRepository] = InMemoryAssessmentRepository,
+    repository_factory: Callable[
+        [], AssessmentRepository
+    ] = InMemoryAssessmentRepository,
     storage_mode: str | None = None,
 ) -> dict[str, Any]:
     if not isinstance(payload, dict):

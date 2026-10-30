@@ -1,10 +1,13 @@
 """One-request, non-clinical assessment using temporary in-memory records."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from pharma_expert.api.assessment_api import AssessmentApi, RequestValidationError
 from pharma_expert.application import (
+    AssessmentRepository,
     AssessmentWorkflow,
     InMemoryAssessmentRepository,
     WorkflowError,
@@ -14,11 +17,13 @@ NOTICE = "Educational, non-clinical record. Evidence links do not establish scie
 
 
 def assess_local_request(
-    payload: dict,
+    payload: dict[str, Any],
     *,
-    repository_factory=InMemoryAssessmentRepository,
+    repository_factory: Callable[
+        [], AssessmentRepository
+    ] = InMemoryAssessmentRepository,
     storage_mode: str | None = None,
-) -> dict:
+) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RequestValidationError("request must be an object")
     allowed = {"evidence", "claim", "assessment"}
@@ -56,8 +61,12 @@ def assess_local_request(
 
 
 def _record_assessment(
-    payload, evidence_payloads, repository, storage_mode, repository_factory
-):
+    payload: dict[str, Any],
+    evidence_payloads: list[dict[str, Any]],
+    repository: AssessmentRepository,
+    storage_mode: str | None,
+    repository_factory: Callable[[], AssessmentRepository],
+) -> dict[str, Any]:
     workflow = AssessmentWorkflow(
         repository,
         clock=lambda: datetime.now(UTC),

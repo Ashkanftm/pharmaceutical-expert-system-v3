@@ -2136,3 +2136,9 @@ SELF_CRITIQUE: Claims tied to exact SHA and run IDs; no new hosted result inferr
 KNOWN_UNCERTAINTY: New hosted conclusions unavailable until after push.
 CONFIDENCE_SCORE: 97
 NEXT_ACTION: Push existing branch, then inspect both workflows on exact pushed SHA.
+
+## WP-2.3 follow-up publication (2026-10-30)
+
+Criterion 2.3.7 is PASS: the temporary discovered unittest failure reached the actual aggregate, which returned 1; the fixture was removed, confirmed absent, and the clean aggregate returned 0. Criterion 2.3.8 is PARTIAL pending both hosted workflows succeeding on the new exact pushed SHA. PR #3 is open and unmerged. On prior SHA `45dd888046715122398d0bc4ae66e3874529c432`, CI push run `41101621650` and PR run `41114395395` passed all three jobs; Quality checks push run `41101621530` and PR run `41114395250` failed at Prettier because nonexistent `../package.json` was targeted. Those results are historical; current GitHub access is available.
+
+Local evidence: `cd frontend; npm run format:check` exits 0. Full aggregate `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` exits 0 (backend 50 tests, 2 Windows skips; frontend 15/15; audits report no known vulnerabilities, with a non-fatal pip-audit cache warning). Fixture is absent. WP-2.3 remains IN PROGRESS; no merge.

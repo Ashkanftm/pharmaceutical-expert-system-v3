@@ -4,7 +4,7 @@
 
 ## Hosted evidence correction (2026-10-30)
 
-Supplied authenticated GitHub evidence supersedes the earlier blocked status below. PR #3 is open and unmerged, targets `main`, and points to branch `wp-2.3-automated-quality-checks`. At prior head `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed: `frontend npm run format:check` referenced nonexistent `../package.json`; Prettier reported no files matching and exited 2. These are historical failures.
+Current evidence supersedes the historical access note below. PR #3 is open and unmerged, targets `main`, and points to branch `wp-2.3-automated-quality-checks`. At prior head `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed: `frontend npm run format:check` referenced nonexistent `../package.json`; Prettier reported no files matching and exited 2. These are historical failures.
 
 ### Criterion 2.3.7 — PASS
 
@@ -26,7 +26,7 @@ Injected and restoration command, from repository root (with `TEMP`, `TMP`, and 
 
 Authenticated GitHub CLI/API inspection was attempted without printing or retrieving secrets. `gh` is not installed; no `GH_*`/`GITHUB_*` token variable or GitHub API connector is available; Git credential helper (`manager`) has no GitHub host credential. Anonymous `GET https://api.github.com/repos/Ashkanftm/pharmaceutical-expert-system-v3` returned HTTP **404**, so repository PR and Actions endpoints could not be inspected. No PR head SHA, run IDs, workflow/job conclusions, timestamps, or links can be attributed to HEAD. Workflow configuration alone is not hosted-run evidence. No PR, dispatch, push, or commit was created.
 
-Required next action: provide authenticated GitHub CLI/API access with permission to read this repository's pull requests and Actions runs; then verify an existing WP-2.3 PR and successful `pull_request` run whose exact head SHA is `45dd888046715122398d0bc4ae66e3874529c432`. If none exists, verify the repository's intended base from authenticated PR/repository evidence before creating a PR.
+The access limitation recorded in this historical note no longer applies. Current disposition is PARTIAL: new hosted runs on the corrected, pushed SHA are pending.
 
 WP-2.3 remains **IN PROGRESS**; only 2.3.7 is closed here. No other criterion status was changed, and no source, workflow, package, default-branch, governance, or WP-2.4 changes were made.
 

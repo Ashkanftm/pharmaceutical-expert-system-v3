@@ -1773,3 +1773,13 @@ CONFIDENCE_SCORE: 99
 
 NEXT_ACTION:
 Obtain hosted CI evidence in a separately authorized stage; do not claim WP-2.3 closed before that evidence exists.
+
+## Integration follow-up (2026-10-30)
+
+A concurrent integration commit `609955aead2349f8a93a47e115b9991055739fa4` appeared on local `main` and `origin/main` during validation; I did not create it. It includes the intended substantive WP-2.2/WP-2.3 candidate changes. Final `HEAD` equals `origin/main`; therefore no additional commit or push was needed.
+
+- Fresh backend locked environment installed successfully; unittest 50 (2 Windows skips), pytest 48 passed and 2 skipped, Ruff check/format pass, strict Mypy pass across 15 files.
+- Fresh isolated frontend install passed typecheck, 15/15 tests, ESLint+Oxlint, production build, Prettier, and root/frontend npm audits (0 vulnerabilities each). Canonical in-place frontend `npm ci` was blocked by EPERM unlinking an existing loaded Rolldown binary; canonical dependencies were left intact.
+- Shared aggregate validator ran backend checks successfully but failed at Windows npm wrapper/path resolution; direct isolated frontend checks passed. The strict OSV pip-audit completed successfully (exit 0) and found no known vulnerabilities.
+- `git diff --check` passes. WP-2.3 remains OPEN pending hosted CI; PostgreSQL runtime remains deferred/not configured.
+- Backup: `D:\Molecule to Market\V3-integration-backup-20261030-181519`; metadata hold and npm cache copies were hash recorded. They remain preserved locally and are not tracked.

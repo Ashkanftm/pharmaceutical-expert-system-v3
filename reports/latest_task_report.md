@@ -1943,3 +1943,14 @@ CONFIDENCE_SCORE: 99
 
 NEXT_ACTION:
 Commit and push only the three report files on the existing branch. Keep PR #2 open and unmerged; do not start WP-2.3.
+
+
+## Final scope clarification (2026-10-30)
+
+WP-2.2 acceptance criteria: 12/12 technically verified. On latest head `0d0e2f2a2478dac1af5cf9e62df37bd9cee2746d`, the WP-2.2 Continuous Integration workflow passed all three jobs in both push run 41086857068 and PR run 41086865991: Backend (lock, types, lint, tests); Frontend (clean install, types, tests, build); and Dependency vulnerability audits.
+
+The separate `.github/workflows/quality.yml` Quality checks workflow failed its `validate` job at **Install locked root dependencies** in PR run 41086865981. Its log shows `npm ci` usage/EUSAGE because the repository root has no root npm lockfile. The same workflow, job, and step failed on base `main` commit `593eb0865655fcca8e7494f47593266f1e5534b2` in run 41075683837, establishing this as pre-existing and outside WP-2.2 scope. The workflow and root dependency setup were not changed. Do not interpret WP-2.2 CI success as all PR workflows/checks being green.
+
+Branch protection required-check status could not be inspected: the GitHub endpoint returned 403 `Resource not accessible by integration`. PR metadata reports PR #2 open, non-draft, and mergeable, but this does not establish whether required checks are satisfied. PR #2 remains open and unmerged. No WP-2.3 work was started.
+
+Dependency audits cover known dependency vulnerabilities only; no SAST/CodeQL or secret scanning is claimed.

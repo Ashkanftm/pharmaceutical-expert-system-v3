@@ -70,3 +70,14 @@ Technical acceptance: COMPLETE - 12 of 12 criteria verified. PR #2 remains open 
 Backend lock and locked install passed; Mypy: Success: no issues found in 15 source files; Ruff lint and format passed; unittest: 50 tests successful (4 subtests); pytest: 50 passed (4 subtests). Frontend clean npm ci, typecheck, 15 tests, and production build passed. pip-audit found no known vulnerabilities; npm audit found 0 vulnerabilities. Both the original isolated uvx environment failure and subsequent nested project path failure are resolved.
 
 Windows in-place npm ci encountered EPERM on a loaded Rolldown native file. An isolated clean install and hosted Linux clean npm ci passed. Audits are dependency vulnerability checks only: no SAST/CodeQL, secret scan, or runtime security assessment is claimed. Administrative integration into main and formal closure remain pending owner-authorized merge. No merge, PR closure, main modification, or WP-2.3 work occurred.
+
+
+## Final scope clarification (2026-10-30)
+
+WP-2.2 acceptance criteria: 12/12 technically verified. On latest head `0d0e2f2a2478dac1af5cf9e62df37bd9cee2746d`, the WP-2.2 Continuous Integration workflow passed all three jobs in both push run 41086857068 and PR run 41086865991: Backend (lock, types, lint, tests); Frontend (clean install, types, tests, build); and Dependency vulnerability audits.
+
+The separate `.github/workflows/quality.yml` Quality checks workflow failed its `validate` job at **Install locked root dependencies** in PR run 41086865981. Its log shows `npm ci` usage/EUSAGE because the repository root has no root npm lockfile. The same workflow, job, and step failed on base `main` commit `593eb0865655fcca8e7494f47593266f1e5534b2` in run 41075683837, establishing this as pre-existing and outside WP-2.2 scope. The workflow and root dependency setup were not changed. Do not interpret WP-2.2 CI success as all PR workflows/checks being green.
+
+Branch protection required-check status could not be inspected: the GitHub endpoint returned 403 `Resource not accessible by integration`. PR metadata reports PR #2 open, non-draft, and mergeable, but this does not establish whether required checks are satisfied. PR #2 remains open and unmerged. No WP-2.3 work was started.
+
+Dependency audits cover known dependency vulnerabilities only; no SAST/CodeQL or secret scanning is claimed.

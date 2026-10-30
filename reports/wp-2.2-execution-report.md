@@ -1,59 +1,30 @@
-﻿REPORT_VERSION: 1.2
-TASK_ID: WP-2.2
-TASK_TYPE: Documentation reconciliation and final verification
-TASK_COMPLEXITY: Medium
+# WP-2.2 Execution Report — 2026-10-30
 
-OBJECTIVE:
-Reconcile WP-2.2 technology selection records with completed implementation and verification evidence.
+**Status: CLOSED within the defined 12-item technology-selection scope.** PostgreSQL is selected as canonical. Its driver/repository/runtime, server, schema/migrations, and live integration are deferred implementation/infrastructure work and are not claimed.
 
-STATUS:
-SUCCESS
+## Closeout corrections
 
-FILES_ANALYZED:
-backend/pyproject.toml; backend/uv.lock; frontend/package.json; docs/DECISIONS.md; WP-2.2 work-package documents.
+- Corrected requirement 2.2.4 from partial to SELECTED / VERIFIED per the owner-approved PostgreSQL decision.
+- Corrected `/api/v1/status` to distinguish the decision (`postgresql_canonical`) from current local storage (`sqlite_or_memory`) and runtime (`not_configured`); API test asserts all fields.
+- Marked historical `http.server`/manual-validation decisions explicitly superseded while retaining them as history. Preserved `reports/wp-2.2-pre-closeout-latest-task-report.md`.
+- All 12 criterion dispositions and evidence are in `docs/work-packages/WP-2.2-technology-stack.md`.
 
-FILES_CHANGED:
-docs/work-packages/WP-2.2-technology-stack.md; reports/wp-2.2-execution-report.md; docs/DECISIONS.md (WP-2.2 section only).
+## Direct backend packages
 
-IMPLEMENTATION_SUMMARY:
-Recorded Python >=3.11,<3.15, setuptools 84.2.1, pytest 9.2.0, Ruff 0.16.9, explicit Ruff rules, generated backend lock, selected frontend versions, exact verification outcomes, and closure.
+Installed `.dist-info` metadata in the clean locked environment: FastAPI 0.135.2 — MIT; Pydantic 2.13.4 — MIT; Uvicorn 0.41.0 — BSD-3-Clause; httpx2 2.16.0 — BSD-3-Clause; pytest 9.2.0 — MIT; Ruff 0.16.9 — MIT; Mypy 2.4.0 — MIT. Setuptools 84.2.1 is the build backend; no license is asserted because it was not installed as a distribution in the clean runtime environment. Lock upload dates include httpx2 2026-10-21, pytest 2026-10-27, Ruff 2026-09-24; those demonstrate releases, not generalized maintenance claims.
 
-ARCHITECTURE_IMPACT:
-LOW
+## Verification
 
-DECISIONS:
-Existing architecture retained. WP-2.2 closed after all 12 acceptance items verified. WP-2.3 and product work remain not started.
+| Command | Result |
+|---|---|
+| `uv sync --locked --extra test --extra lint --extra mypy` (clean env) | Exit 0; 29 installed/checked, 30 resolved entries |
+| `pytest -q backend/tests` | 48 passed, 2 skipped, 4 subtests |
+| `python -m unittest discover -s backend/tests` | 50 run, 2 skipped |
+| `ruff check backend/src backend/tests` | Pass |
+| `ruff format --check backend/src backend/tests` | Pass; 22 files |
+| `mypy --config-file backend/pyproject.toml backend/src` | Pass; 15 source files, no issues |
+| Frontend npm ci/typecheck/tests/build/audit | Prior recorded pass; 15 tests, zero reported vulnerabilities |
+| Python pip-audit locked packages plus setuptools | Prior recorded pass; no known vulnerabilities |
+| `git diff --check` | Pass |
 
-TESTS:
-
-Command:
-`git diff --check`; `uv lock --check --project backend`; `ruff check backend/src backend/tests`; `ruff format --check backend/src backend/tests`; unittest discovery; pytest; frontend isolated `npm ci`, `npm test`, and `npm run build`.
-
-Result:
-All passed: Ruff lint and format; lock consistency; 48 unittest passes, 2 skips; pytest 46 passes, 2 skips, 4 subtests; frontend install 24 packages and 0 vulnerabilities, Node tests 15/15, production build.
-
-FAILURES:
-Direct PowerShell TLS requests for package metadata failed. Official PyPI/npm web metadata links and pip/uv/npm index resolution are documented separately; no TLS success is claimed.
-
-RISKS:
-No known WP-2.2 verification blockers.
-
-SECURITY_CONSIDERATIONS:
-No credentials or security controls changed.
-
-TOKEN_EFFICIENCY:
-Context reused: owner-provided implementation and test results.
-Context avoided: unrelated source and protected untracked paths.
-Potential waste: prior generated stack document had excessive repeated content; replaced in full.
-
-SELF_CRITIQUE:
-Verification is recorded with exact commands and outcomes; documentation-only reconciliation preserved unrelated history.
-
-KNOWN_UNCERTAINTY:
-Verification reflects the stated isolated environments and available package indexes.
-
-CONFIDENCE_SCORE:
-96
-
-NEXT_ACTION:
-WP-2.2 is closed. Begin WP-2.3 only when scheduled.
+No WP-2.3 work, commit, push, PR, or remote branch change.

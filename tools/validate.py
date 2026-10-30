@@ -6,7 +6,6 @@ import argparse
 import os
 import subprocess
 import sys
-import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -53,8 +52,8 @@ def checks() -> list[tuple[list[str], Path]]:
         """Build npm commands with platform-correct working directory.
 
         POSIX runs npm directly with subprocess cwd=directory. Windows runs npm.cmd
-        through Python because .cmd files need a shell; the wrapper changes to
-        directory before launching npm.cmd.
+        through cmd.exe via Python because batch launchers need shell handling; the
+        wrapper changes to directory and quotes the complete command before launch.
         """
         if os.name == "nt":
             command = [
@@ -62,7 +61,11 @@ def checks() -> list[tuple[list[str], Path]]:
                 "-c",
                 (
                     "import os, subprocess, sys; os.chdir(sys.argv[1]); "
-                    "raise SystemExit(subprocess.call([sys.argv[2], *sys.argv[3:]]))"
+                    "command = [sys.argv[2], *sys.argv[3:]]; "
+                    "cmd = os.environ.get('COMSPEC', 'cmd.exe'); "
+                    "command_line = subprocess.list2cmdline(command); "
+                    "raise SystemExit(subprocess.call( "
+                    "[cmd, '/d', '/s', '/c', command_line]))"
                 ),
                 str(directory),
                 npm,
@@ -71,7 +74,9 @@ def checks() -> list[tuple[list[str], Path]]:
             return command, ROOT
         return [npm, *args], directory
 
-    py = lambda *args: [python, *args]
+    def py(*args: str) -> list[str]:
+        return [python, *args]
+
     return [
         (py("-m", "ruff", "format", "--check", "backend/src", "backend/tests"), ROOT),
         (py("-m", "ruff", "check", "backend/src", "backend/tests"), ROOT),
@@ -81,17 +86,23 @@ def checks() -> list[tuple[list[str], Path]]:
         npm_at(FRONTEND, "run", "lint"),
         npm_at(FRONTEND, "run", "typecheck"),
         npm_at(FRONTEND, "test"),
-        (py(
-            "-m",
-            "pip_audit",
-            "--strict",
-            "--vulnerability-service",
-            "osv",
-            "--cache-dir",
-            str(Path(os.environ.get("WP23_TEMP_DIR", ROOT / ".wp23-tmp")) / "pip-audit-cache"),
-            "--requirement",
-            "backend/requirements-audit.txt",
-        ), ROOT),
+        (
+            py(
+                "-m",
+                "pip_audit",
+                "--strict",
+                "--vulnerability-service",
+                "osv",
+                "--cache-dir",
+                str(
+                    Path(os.environ.get("WP23_TEMP_DIR", ROOT / ".wp23-tmp"))
+                    / "pip-audit-cache"
+                ),
+                "--requirement",
+                "backend/requirements-audit.txt",
+            ),
+            ROOT,
+        ),
         npm_at(FRONTEND, "audit"),
         npm_at(ROOT, "audit"),
     ]

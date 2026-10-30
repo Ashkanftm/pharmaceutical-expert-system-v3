@@ -182,6 +182,7 @@ def create_server(
 
         def repository_factory() -> AssessmentRepository:
             return repository
+
         storage_mode = "persistent_local_file"
     else:
         repository_factory = InMemoryAssessmentRepository

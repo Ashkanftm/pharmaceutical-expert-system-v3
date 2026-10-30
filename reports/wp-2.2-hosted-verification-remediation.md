@@ -8,7 +8,7 @@
 **Verified branch head:** `dc0838765dc945ffc2fd2a12c625992ec3f10813`  
 **Hosted workflow run:** https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41054444069  
 **Pull request:** https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/1  
-**Status:** HOSTED CI PASS — draft PR open; not merged.
+**Status:** Historical hosted CI run passed on the remediation branch. That branch was subsequently integrated into main; the earlier draft PR status is historical.
 
 ## 1. Objective
 

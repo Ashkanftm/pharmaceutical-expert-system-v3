@@ -1,12 +1,22 @@
 # Architecture decisions
 
-## WP-2.2 technology stack (bounded selection)
+## WP-2.2 technology stack (historical selection; superseded in part)
 
-Decision: Retain Python `>=3.11,<3.15` and TypeScript 7.0.2 with React 19.3.1. Pin setuptools 84.2.1 as build backend, optional pytest 9.2.0 and Ruff 0.16.9. Keep an explicit project-local Ruff configuration (`py311`, line length 88, select E4/E7/E9/F/I/UP; exclude UP042 to preserve existing str/Enum interfaces). Generate and check in `backend/uv.lock`. Backend dependencies remain empty; local HTTP and validation remain standard-library/domain based.
+Decision (historical): Retain Python `>=3.11,<3.15` and TypeScript 7.0.2 with React 19.3.1. Pin setuptools 84.2.1 as build backend, optional pytest 9.2.0 and Ruff 0.16.9. Keep an explicit project-local Ruff configuration (`py311`, line length 88, select E4/E7/E9/F/I/UP; exclude UP042 to preserve existing str/Enum interfaces). Generate and check in `backend/uv.lock`. Backend dependencies remain empty; local HTTP and validation remain standard-library/domain based.
 
 Reason: Matches the modular local application and reproducible setup without adding unsupported computation, chemistry, ORM, or schema dependencies.
 
-Status: CLOSED / VERIFIED. Lock consistency, install, lint, format, unittest, pytest, frontend install/tests/build passed. Only `backend/src` and `backend/tests` were mechanically formatted/lint-corrected, and tests were rerun. Evidence and exact commands are recorded in `docs/work-packages/WP-2.2-technology-stack.md`.
+Status: SUPERSEDED IN PART by the owner-approved WP-2.2 baseline recorded below. Retained as decision history; its former closure does not establish the newer requirements.
+
+Date: 2026-10-30
+
+## WP-2.2 owner-approved technology baseline (superseding addendum)
+
+Decision: Use FastAPI 0.135.2 with versioned REST/JSON routes and generated OpenAPI, Pydantic 2.13.4 request validation, PostgreSQL as the canonical relational database, and SQLite only for local/test adapter use. Keep Python standard-library scientific computation initially. Retain Python 3.11–3.14 and TypeScript 7.0.2 with React 19.3.1. Pin dependencies and maintain backend `uv.lock` and frontend `package-lock.json`. Backend unittest/pytest and Ruff/Mypy checks are required; frontend uses Node test runner and TypeScript compiler checks.
+
+Reason: Explicit owner direction for WP-2.2, 2026-10-30, supersedes the earlier `http.server` transport/manual validation and deferred PostgreSQL selection. Earlier decisions remain preserved above as history.
+
+Status: SELECTED / IMPLEMENTED within WP-2.2 technology-selection scope; closeout recorded in `docs/work-packages/WP-2.2-technology-stack.md`. PostgreSQL service/schema/adapter availability was not established or tested and is deferred; do not claim database integration. The earlier `http.server` transport and manual-validation choices above remain historical and are superseded by this addendum.
 
 Date: 2026-10-30
 ## Controlling owner direction and source authority baseline

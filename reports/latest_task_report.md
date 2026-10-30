@@ -1783,3 +1783,14 @@ A concurrent integration commit `609955aead2349f8a93a47e115b9991055739fa4` appea
 - Shared aggregate validator ran backend checks successfully but failed at Windows npm wrapper/path resolution; direct isolated frontend checks passed. The strict OSV pip-audit completed successfully (exit 0) and found no known vulnerabilities.
 - `git diff --check` passes. WP-2.3 remains OPEN pending hosted CI; PostgreSQL runtime remains deferred/not configured.
 - Backup: `D:\Molecule to Market\V3-integration-backup-20261030-181519`; metadata hold and npm cache copies were hash recorded. They remain preserved locally and are not tracked.
+
+## Final integration and publication record (2026-10-30)
+
+The WP-2.2 clone delta is integrated into V.3 `main` at `609955aead2349f8a93a47e115b9991055739fa4`. `git ls-remote origin refs/heads/main` matched local `HEAD`; the original repository is clean. The exact clone `V3-WP22-isolated-20261030` was deleted after the successful push.
+
+- `uv lock --check`: 55 packages; Ruff: 22 files pass; strict Mypy: 15 files pass.
+- Backend unittest: 50 run, 2 expected Windows skips; scoped pytest: 48 passed, 2 skipped.
+- In the hash-matched isolated workspace, frontend lint, typecheck, build, and format pass; frontend tests: 15/15. Package, lock, source, and config hashes matched.
+- Strict `pip-audit`: no known vulnerabilities. Frontend and root npm audits: 0 vulnerabilities. `tools/quality_check.py` aggregate: all 11 checks pass (exit 0). `tools/validate.py --self-test` passes.
+- In-place frontend `npm ci` was not completed because an active Vite process held the Rolldown binary. No process was terminated and live frontend/`node_modules` were not modified.
+- PostgreSQL remains canonical by decision, but no PostgreSQL server or driver is configured; runtime storage remains SQLite/memory. WP-2.3 remains OPEN pending hosted CI; no hosted CI pass is claimed.

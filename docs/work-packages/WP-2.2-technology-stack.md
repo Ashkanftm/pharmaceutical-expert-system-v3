@@ -1,7 +1,7 @@
 # WP-2.2 — Select and lock the technology stack
 
 **Date:** 2026-10-30 (Asia/Tehran)  
-**Status:** CLOSED — all 12 listed criteria are supported by the owner-approved baseline and recorded evidence.
+**Status:** CLOSED — 2026-10-30. All 12 listed criteria are supported by the owner-approved baseline and recorded evidence. This work-package closure is recorded on `wp-2.2-mypy-environment-fix` pending integration into `main`; PR #2 remains open and unmerged.
 **Scope:** Requirements 2.2.1–2.2.12 only. No WP-2.3 work performed.
 
 ## Controlling decision
@@ -44,3 +44,11 @@ Lock upload metadata shows published releases including httpx2 2.16.0 (2026-10-2
 ## Closeout boundary
 
 WP-2.2 is closed as technology selection and lockfile work. PostgreSQL driver/repository/runtime, server provisioning, schema/migrations, and live integration remain deferred implementation/infrastructure work; none is claimed.
+
+## Closure record (2026-10-30)
+
+Closed after technical acceptance of all 12 criteria and successful current-head WP-2.2 CI. Push run 41087178560 and PR run 41087190767 passed all three jobs: Backend (lock, types, lint, tests), Frontend (clean install, types, tests, build), and Dependency vulnerability audits. Earlier local evidence is retained above and in `reports/wp-2.2-execution-report.md`.
+
+The separate Quality checks workflow run 41087190894 fails at **Install locked root dependencies** because root `npm ci` requires a root lockfile that is absent. The same failure existed on base `main` in run 41075683837; it is inherited and outside WP-2.2 scope. It does not change the WP-2.2 CI result. Dependency audits are not SAST/CodeQL or secret scanning.
+
+PR #2 remains open, non-draft, and unmerged. Branch-protection required-check settings remain unavailable to inspect (GitHub API 403). This closure status exists on this feature branch only and will not appear on `main` until PR #2 is integrated. No WP-2.3 work was started.

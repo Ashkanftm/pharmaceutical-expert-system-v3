@@ -10,7 +10,6 @@ from pharma_expert.api.assessment_api import AssessmentApi, RequestValidationErr
 from pharma_expert.application import (
     AssessmentRepository,
     AssessmentWorkflow,
-    InMemoryAssessmentRepository,
     WorkflowError,
 )
 
@@ -27,8 +26,8 @@ class TransactionFactory(Protocol):
 def assess_local_request(
     payload: dict[str, Any],
     *,
-    repository_factory: RepositoryFactory = InMemoryAssessmentRepository,
-    storage_mode: str | None = None,
+    repository_factory: RepositoryFactory,
+    storage_mode: str,
 ) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RequestValidationError("request must be an object")
@@ -63,19 +62,15 @@ def assess_local_request(
                 evidence_payloads,
                 transactional_repository,
                 storage_mode,
-                repository_factory,
             )
-    return _record_assessment(
-        payload, evidence_payloads, repository, storage_mode, repository_factory
-    )
+    return _record_assessment(payload, evidence_payloads, repository, storage_mode)
 
 
 def _record_assessment(
     payload: dict[str, Any],
     evidence_payloads: list[dict[str, Any]],
     repository: AssessmentRepository,
-    storage_mode: str | None,
-    repository_factory: RepositoryFactory,
+    storage_mode: str,
 ) -> dict[str, Any]:
     workflow = AssessmentWorkflow(
         repository,
@@ -94,11 +89,6 @@ def _record_assessment(
         "evidence": evidence,
         "assessment": assessment,
         "notice": NOTICE,
-        "storage": storage_mode
-        or (
-            "temporary_request_only"
-            if repository_factory is InMemoryAssessmentRepository
-            else "persistent_local_file"
-        ),
+        "storage": storage_mode,
         "substantiation": "not_validated",
     }

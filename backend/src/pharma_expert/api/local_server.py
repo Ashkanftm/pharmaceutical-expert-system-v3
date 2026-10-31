@@ -11,13 +11,14 @@ from urllib.parse import urlsplit
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
-from pharma_expert.application import AssessmentRepository, InMemoryAssessmentRepository
-from pharma_expert.infrastructure import (
-    SQLiteAssessmentRepository,
-    StorageUnavailableError,
+from pharma_expert.application import AssessmentRepository, StorageUnavailableError
+from pharma_expert.composition import (
+    ConfigurationError,
+    LocalAssessmentRuntime,
+    compose_local_assessment,
+    configure_runtime,
+    load_settings,
 )
-from pharma_expert.infrastructure.config import ConfigurationError, Settings
-from pharma_expert.infrastructure.logging import configure_logging
 
 logger = logging.getLogger("pharma_expert.api")
 
@@ -177,19 +178,10 @@ def create_server(
 ) -> LocalThreadingHTTPServer:
     if host != HOST:
         raise ValueError("server host must be 127.0.0.1")
-    if database_path:
-        repository = SQLiteAssessmentRepository(database_path)
-
-        def repository_factory() -> AssessmentRepository:
-            return repository
-
-        storage_mode = "persistent_local_file"
-    else:
-        repository_factory = InMemoryAssessmentRepository
-        storage_mode = "temporary_request_only"
+    runtime: LocalAssessmentRuntime = compose_local_assessment(database_path)
     server = LocalThreadingHTTPServer((HOST, port), LocalAssessmentHandler)
-    server.repository_factory = repository_factory
-    server.storage_mode = storage_mode
+    server.repository_factory = runtime.repository_factory
+    server.storage_mode = runtime.storage_mode
     return server
 
 
@@ -202,14 +194,14 @@ def main() -> None:
     )
     args = parser.parse_args()
     try:
-        settings = Settings.from_env(
+        settings = load_settings(
             {
                 **__import__("os").environ,
                 **({"PHARMA_PORT": str(args.port)} if args.port is not None else {}),
                 **({"PHARMA_DATABASE": args.database} if args.database else {}),
             }
         )
-        configure_logging(settings.log_level)
+        configure_runtime(settings)
         server = create_server(settings.port, settings.database_path, settings.host)
     except (ValueError, ConfigurationError) as error:
         print(f"Cannot start local assessment API: {error}", file=sys.stderr)

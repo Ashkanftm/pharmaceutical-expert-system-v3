@@ -11,6 +11,15 @@ from socket import socket
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
 from pharma_expert.api.local_server import create_server
+from pharma_expert.application import InMemoryAssessmentRepository
+
+
+def temporary_request(payload):
+    return assess_local_request(
+        payload,
+        repository_factory=InMemoryAssessmentRepository,
+        storage_mode="temporary_request_only",
+    )
 
 
 def payload():
@@ -166,7 +175,7 @@ class LocalAssessmentTests(unittest.TestCase):
                 restarted.wait(timeout=5)
 
     def test_valid_result_links_provenance_uncertainty_and_notice(self):
-        result = assess_local_request(payload())
+        result = temporary_request(payload())
         self.assertEqual(result["claim"]["evidence_ids"], [result["evidence"][0]["id"]])
         self.assertEqual(result["assessment"]["status"], "inconclusive")
         self.assertEqual(result["assessment"]["uncertainty"], "high")
@@ -179,22 +188,22 @@ class LocalAssessmentTests(unittest.TestCase):
         request = payload()
         request["claim"]["evidence_ids"] = ["missing"]
         with self.assertRaises(RequestValidationError):
-            assess_local_request(request)
+            temporary_request(request)
         request = payload()
         del request["evidence"][0]["provenance"]
         with self.assertRaises(RequestValidationError):
-            assess_local_request(request)
+            temporary_request(request)
 
     def test_unlinked_assessed_evidence_rejected(self):
         request = payload()
         request["evidence"].append({**request["evidence"][0], "id": "e-2"})
         request["assessment"]["assessed_evidence_ids"] = ["e-2"]
         with self.assertRaises(RequestValidationError):
-            assess_local_request(request)
+            temporary_request(request)
 
     def test_request_state_is_not_retained(self):
-        first = assess_local_request(payload())
-        second = assess_local_request(payload())
+        first = temporary_request(payload())
+        second = temporary_request(payload())
         self.assertNotEqual(first["assessment"]["id"], second["assessment"]["id"])
         self.assertEqual(first["storage"], "temporary_request_only")
 

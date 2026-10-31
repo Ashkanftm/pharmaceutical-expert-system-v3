@@ -1,5 +1,29 @@
 # Architecture decisions
 
+## V3 owner project authority delegation (2026-10-31)
+
+Decision: The owner retains ownership of all Pharmaceutical Expert System V3 project resources and systems; ownership is not transferred. The assistant is granted permission to access and modify the project. The assistant is authorized to execute processes related to the project. The assistant is authorized to change protected project components and governance rules.
+
+Reason: Explicit owner decision dated 2026-10-31.
+
+Impact: This delegation is limited to this project and does not authorize unrelated activity or imply authority over external systems or resources. It does not expand product scope or change the accepted WP-3.1 architecture.
+
+Status: ACTIVE. This decision supersedes the prior WP-3.1 acceptance entry's statement that no change to access, execution, or protected-component authority had been specified, only for the authority explicitly delegated here. The earlier entry remains historical.
+
+Date: 2026-10-31
+
+## WP-3.1 owner acceptance and architecture baseline
+
+Decision: Record WP-3.1 as **FORMALLY ACCEPTED** by the owner on 2026-10-31. The approved module-boundary/composition architecture documented in `docs/ARCHITECTURE_INDEX.md` is the accepted architectural baseline. The accepted scope is WP-3.1 module boundaries, composition ownership, API entry-point responsibilities, dependency direction, adapter contracts, boundary tests, and associated verification evidence. The decision does not extend to unrelated work packages or unimplemented capabilities.
+
+Authority and limits: This entry records the owner's explicit statement, “WP 3.1 is formally accepted. Change the approved scope, architecture and governance rules.” No substantive scope additions/removals or replacement governance rule text were specified. Accordingly, this decision does not authorize unrelated scope expansion and does not change who may access resources, execute tasks, alter protected components, or approve future changes. A further owner decision specifying the requested substantive amendments remains necessary.
+
+Evidence: `reports/wp-3.1-module-boundaries-execution-report.md`; `docs/ARCHITECTURE_INDEX.md`. The report's earlier “READY FOR OWNER ACCEPTANCE” assessment is retained as historical and superseded by final closure/acceptance evidence.
+
+Status: FORMALLY ACCEPTED; architecture baseline established within WP-3.1 scope.
+
+Date: 2026-10-31
+
 ## WP-2.2 technology stack (historical selection; superseded in part)
 
 Decision (historical): Retain Python `>=3.11,<3.15` and TypeScript 7.0.2 with React 19.3.1. Pin setuptools 84.2.1 as build backend, optional pytest 9.2.0 and Ruff 0.16.9. Keep an explicit project-local Ruff configuration (`py311`, line length 88, select E4/E7/E9/F/I/UP; exclude UP042 to preserve existing str/Enum interfaces). Generate and check in `backend/uv.lock`. Backend dependencies remain empty; local HTTP and validation remain standard-library/domain based.

@@ -2292,3 +2292,189 @@ Commit and push only these three files on `wp-2.3-automated-quality-checks`; con
 
 NEXT_ACTION:
 Publish evidence to the existing branch and leave PR #3 open and unmerged.
+
+
+# WP-3.1 Module Boundaries Execution Report
+
+## Scope and repository state
+
+- Branch: `wp-3.1-module-boundaries`.
+- HEAD: `10714c31a788f3a46521f15540b1183b6d514afa`, verified before and after work; no branch movement.
+- The task began with existing unstaged WP-3.1 implementation and documentation changes. These were preserved; this task made only scoped edits to the architecture index, this evidence report, and the architecture test.
+- The task did not stage or commit, push, create a PR, switch branches, reset, or rebase.
+- Formal owner acceptance is not declared.
+
+## Findings and disposition
+
+| Finding | Disposition | Evidence and residual limits |
+|---|---|---|
+| F-01 — composition boundary | **CLOSED technically** | `composition/__init__.py` owns settings loading, runtime logging configuration, and in-memory/SQLite selection. `api/app.py` delegates app runtime creation to `compose_local_assessment(None)` and injects the returned runtime into its assessment route. The module-level default `app = create_app()` uses this default path. `api/local_server.py` delegates adapter/runtime creation to composition while retaining HTTP server creation, CLI parsing, process start, and server lifecycle. `test_default_fastapi_app_uses_composition_runtime` sends a valid request through a default-created FastAPI app while asserting composition delegation; local-server tests assert composition delegation and server injection. Source AST assertions find no prohibited concrete-adapter/config imports in API modules. | AST assertions cover statically declared imports and do not prove behavior of arbitrary computed dynamic imports. No such bypass appears in inspected API implementation. `local_assessment.py` requires explicit repository factory and storage mode, so no default adapter fallback remains there. |
+| F-02 — architecture test review | **CLOSED technically** | `test_architecture_boundaries.py` checks relative/absolute import forms, nested/conditional imports, import direction for domain/application/infrastructure, composition ownership, API entry points, protocol surface conformance, and runtime/test separation. The extract helper resolves relative imports with `importlib.util.resolve_name`; package/submodule imports are both recorded. | The AST parser naturally handles syntactic Python imports but not arbitrary dynamic import targets or alias/data-flow semantics. Concrete protocol checking compares callable presence, signatures, and resolved type hints, which is useful but is not a substitute for static assignment compatibility. The tests avoid asserting implementation-only internal call graphs beyond the intended boundary. |
+| F-03 — strict typing and SQLite conformance | **PASS** | Fresh strict Mypy passed for all 25 source files. The architecture test compares SQLite and in-memory adapter methods against `AssessmentRepository` signatures and resolved hints. | Runtime tests exercise SQLite persistence and repository operations. Windows cannot execute POSIX permission-mode assertions; see skips under F-04. |
+| F-04 — quality evidence | **PASS with environment skips** | Fresh Ruff lint, Ruff format check, strict Mypy, unittest discovery, pytest, and `git diff --check` passed. Exact commands/results are below. | Two permission-mode tests skipped because POSIX file modes are unavailable on Windows. This does not verify Windows ACL behavior. |
+
+## Fresh verification (2026-10-31, environment local date)
+
+Commands ran using the existing `backend/.venv` under Python 3.14.7 on Windows, from `backend/`, with `PYTHONPATH=src` set for the Python tool invocations.
+
+| Command | Exit | Result |
+|---|---:|---|
+| `.venv\Scripts\ruff.exe check src tests` | 0 | All checks passed. |
+| `.venv\Scripts\ruff.exe format --check src tests` | 0 | 34 files already formatted. |
+| `.venv\Scripts\mypy.exe --strict src/pharma_expert` | 0 | No issues in 25 source files. |
+| `.venv\Scripts\python.exe -m unittest discover -s tests -v` | 0 | 69 tests ran, 2 skipped; suite OK. |
+| `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests` | 0 | 67 passed, 2 skipped, 101 subtests passed. |
+| `git diff --check` (repository root) | 0 | No whitespace errors. Git printed LF-to-CRLF working-copy notices for existing modified text files. |
+
+Both runners skipped `test_existing_database_permissions_are_not_changed` and `test_new_database_file_is_created_with_owner_only_permissions` because POSIX file modes are unavailable. Test counts above are fresh for this task. Earlier numbers in historical report versions are superseded, not erased.
+
+## Changed in this task
+
+- `backend/tests/test_architecture_boundaries.py` — added a default FastAPI startup-path test with a real TestClient request and composition call assertion.
+- `docs/ARCHITECTURE_INDEX.md` — removed stale duplicate/contradictory F-01 PARTIAL status; records current implementation, test evidence limits, intended package responsibilities, and intentionally unimplemented boundaries.
+- `reports/wp-3.1-module-boundaries-execution-report.md` — reconciled finding disposition, fresh evidence, residual limitations, and acceptance status.
+- `reports/latest_task_report.md` — mandatory AI evaluation report updated separately.
+
+Other WP-3.1 working-tree changes observed at task start were preserved.
+
+## Historical acceptance assessment (superseded 2026-10-31)
+
+Recommendation: **READY FOR OWNER ACCEPTANCE** for the technically scoped WP-3.1 module-boundary work. F-01 through F-04 have direct implementation and fresh verification evidence recorded here. Residual technical limitation: static architecture checks cannot guarantee absence of arbitrary dynamically computed imports; the inspected entry-point implementation and runtime tests provide additional evidence. PostgreSQL runtime support, identity/authorization, scientific computation, knowledge retrieval, provider integrations, reporting, and durable audit remain intentionally unimplemented and outside WP-3.1 closure evidence.
+
+This was an engineering recommendation only. It is superseded by the formal owner acceptance recorded at the top of the execution report and in the architecture index; the historical text is preserved as audit history.
+
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-3.1-owner-acceptance-baseline-20261031
+TASK_TYPE: documentation/status/governance-record reconciliation
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Record the owner's formal WP-3.1 acceptance dated 2026-10-31 and establish the approved module-boundary/composition architecture as the accepted baseline, without inventing scope or governance amendments.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/wp-3.1-module-boundaries-execution-report.md`
+- `reports/latest_task_report.md`
+- `docs/DECISIONS.md`
+- `docs/PHASE_A_STATUS_REGISTER.md` (confirmed WP-1.1 through WP-1.3 only)
+
+FILES_CHANGED:
+- `docs/ARCHITECTURE_INDEX.md`
+- `docs/DECISIONS.md`
+- `reports/wp-3.1-module-boundaries-execution-report.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Recorded WP-3.1 FORMALLY ACCEPTED by the owner on 2026-10-31 in the architecture baseline, execution evidence, and decision register. Preserved the prior READY FOR OWNER ACCEPTANCE recommendation as historical evidence superseded by formal closure. Limited acceptance to WP-3.1 boundaries, composition ownership, API entry-point responsibilities, dependency direction, adapter contracts, boundary tests, and documented verification. No broader capability acceptance is claimed.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+The explicit owner statement is authority for the stated acceptance and approved architecture baseline. The requested substantive scope and governance amendments were unspecified, so none were invented. Existing access, execution, protected-component, and future-approval controls remain unchanged. `docs/DECISIONS.md` was used as the existing architecture decision record; Phase A's status register was not repurposed.
+
+TESTS:
+
+Command: `git diff --check`
+Result: Passed (exit 0); Git emitted existing LF-to-CRLF working-copy notices.
+
+Command: Documentation consistency inspection (`rg` and targeted reads of controlling files)
+Result: Acceptance date, status, bounded scope, architecture baseline, historical supersession, and governance limits reconciled. No separate WP-3.1 status register was found; Phase A register explicitly covers WP-1.1 through WP-1.3.
+
+FAILURES:
+None.
+
+RISKS:
+The owner requested scope and governance changes but supplied no substantive additions/removals or replacement rule text. A further owner decision is needed before such amendments can be recorded.
+
+SECURITY_CONSIDERATIONS:
+No access, execution, protected-component, credential, or approval control was changed. No code or feature changes were made in this task.
+
+TOKEN_EFFICIENCY:
+Context reused: Existing WP-3.1 report and architecture index, repository status, and architecture decision register.
+
+Context avoided: Historical unrelated V.2 records and broad archived evidence were not treated as current WP-3.1 authority.
+
+Potential waste: Initial broad search output was truncated; follow-up used targeted reads.
+
+SELF_CRITIQUE:
+The working tree contained extensive pre-existing unstaged WP-3.1 source and documentation changes. Those were preserved and not attributed to this acceptance-record task.
+
+KNOWN_UNCERTAINTY:
+Substantive scope and governance changes remain unspecified by the owner.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Owner to specify exact substantive scope additions/removals and replacement governance rule text if those amendments are still desired.
+
+REPORT_VERSION: 1.2
+TASK_ID: V3-owner-project-authority-delegation-20261031
+TASK_TYPE: governance documentation
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Record the owner's explicit project-level authority delegation.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- `docs/DECISIONS.md`
+- `docs/V3_WORKING_BASELINE.md`
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/latest_task_report.md`
+- Repository status and governance references.
+
+FILES_CHANGED:
+- `docs/DECISIONS.md`
+- `docs/V3_WORKING_BASELINE.md`
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Recorded ownership retention, access and modification permission, process execution authorization, and authority to change protected project components and governance rules as distinct owner decisions. Cross-referenced the decision from the working baseline and architecture index. Preserved prior records and identified the limited supersession.
+
+ARCHITECTURE_IMPACT:
+LOW. The accepted WP-3.1 architecture and product scope are unchanged.
+
+DECISIONS:
+V3 owner project authority delegation (2026-10-31), in `docs/DECISIONS.md`. The delegation is project-limited and does not authorize unrelated activity or imply authority over external systems or resources.
+
+TESTS:
+Command: `git diff --check`
+Result: See final task verification; this report was included in the check.
+
+Command: Targeted documentation consistency inspection.
+Result: See final task verification.
+
+FAILURES:
+None identified during editing.
+
+RISKS:
+Pre-existing worktree changes remain alongside this task's edits.
+
+SECURITY_CONSIDERATIONS:
+No credentials or security controls were modified.
+
+TOKEN_EFFICIENCY:
+Context reused: Existing working baseline and decision register.
+Context avoided: Historical source artifacts were not changed.
+Potential waste: Initial search output was truncated; targeted reads followed.
+
+SELF_CRITIQUE:
+Historical reports retain their original time-specific statements; current authority is recorded in the decision register.
+
+KNOWN_UNCERTAINTY:
+None identified in the owner's delegation.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Use the recorded delegation within its stated project scope.

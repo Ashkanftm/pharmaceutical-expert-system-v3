@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from pharma_expert.application.assessment_workflow import DuplicateRecordError
+from pharma_expert.application.errors import (
+    StorageUnavailableError as StorageUnavailableError,
+)
 from pharma_expert.domain import (
     Assessment,
     AssessmentOutcome,
@@ -22,10 +25,6 @@ from pharma_expert.domain import (
     Provenance,
     UncertaintyLevel,
 )
-
-
-class StorageUnavailableError(RuntimeError):
-    """The configured local database could not complete an operation."""
 
 
 class SQLiteAssessmentRepository:

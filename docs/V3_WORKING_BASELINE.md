@@ -4,6 +4,8 @@
 
 ## Controlling owner direction
 
+The owner's 2026-10-31 project authority delegation is recorded in `docs/DECISIONS.md` under **V3 owner project authority delegation (2026-10-31)**. Ownership remains with the owner; the record distinguishes project access and modification, process execution, and authority to change protected components and governance rules.
+
 Owner instructions and exact-scope owner decisions are mandatory within their scope. Apply explicit supersession only to the scope stated; preserve prior evidence and record unresolved conflicts without inferring approval or authority. The consolidated source/authority interpretation is in `docs/DECISIONS.md`. The selected 584 archive controls the bounded PA-00A V.2 archive selection; the distinct 090 archive remains the exact sidecar-approved package. Approval applicability to differing 584 package members remains unresolved. V.2 gate history does not authorize V.3 work, and Subplan A remains HOLD / NOT PASSED.
 
 ## Scope and source use

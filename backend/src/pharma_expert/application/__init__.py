@@ -8,6 +8,7 @@ from .assessment_workflow import (
     RecordNotFoundError,
     WorkflowError,
 )
+from .errors import StorageUnavailableError
 
 __all__ = [
     "AssessmentRepository",
@@ -16,4 +17,5 @@ __all__ = [
     "InMemoryAssessmentRepository",
     "RecordNotFoundError",
     "WorkflowError",
+    "StorageUnavailableError",
 ]

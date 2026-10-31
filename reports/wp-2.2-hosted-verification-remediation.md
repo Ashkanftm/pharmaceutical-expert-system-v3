@@ -83,3 +83,38 @@ The following previously identified WP-2.2 verification gaps are now addressed w
 The current hosted workflow passed on the remediation branch. The pull request remains **draft and unmerged**. This report does not itself merge the changes or alter the `main` branch.
 
 WP-2.2's technology selection and lockfile conclusions remain separate from later work packages. No application feature work was started as part of this remediation.
+
+## Follow-up: main regression and environment correction (2026-10-30)
+
+The earlier run 41054444069 passed on the historical remediation branch. It does not establish that the later integrated main workflow passed. Main run 41075683743 failed only at Mypy because the CI step used isolated uvx without FastAPI/Pydantic installed. The correction uses the existing locked mypy extra in the backend project environment. The source code, strict Mypy policy, runtime stack, and lockfiles remain unchanged.
+
+Final local verification passed: uv 0.13.6 lock check and locked sync (29 packages), strict Mypy 2.4.0 (15 files), Ruff lint and format (22 files), unittest (50 run, 2 Windows skips), pytest (48 passed, 2 skipped), clean frontend npm ci/typecheck/tests (15/15)/production build in a hash-matched isolated mirror, Python pip-audit 2.10.1 (no known vulnerabilities), and npm audit (zero vulnerabilities). The direct frontend npm ci hit Windows EPERM on a loaded Rolldown native file; the isolated clean install passed. Hosted verification remains pending publication.
+
+Python/npm audits are dependency vulnerability audits only, not SAST/CodeQL, secret scanning, runtime security testing, or a general source security assessment. No Code Scanning/Dependabot inventory status is inferred.
+
+
+## Follow-up: PR #2 nested project path correction (2026-10-30)
+
+PR #2 is open, non-draft, and targets `main`: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2. Run 41085687750 failed in backend **Static type check** with `error: Project directory backend does not exist`. The Mypy step's `working-directory: backend` combined with `--project backend`, making uv look for `backend/backend`. This failure is distinct from the earlier uvx dependency visibility issue; the locked backend environment now installs FastAPI, Pydantic, and Mypy correctly.
+
+The follow-up removes `working-directory: backend` and runs from repository root: `uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src`. The exact command passed locally with no issues in 15 source files. The locked sync retains `--extra mypy`; no pins, lockfiles, application source, Mypy strictness, or unrelated workflow jobs changed. The correction is being committed and pushed on the existing branch, and the existing PR will receive it. The next hosted run must pass before WP-2.2 is fully closed; no hosted success is claimed yet.
+
+
+## Final hosted verification follow-up (2026-10-30)
+
+Technical acceptance: COMPLETE - 12 of 12 criteria verified. PR #2 remains open and unmerged, targeting main: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2. Verified head: 3721638aca355dbc7f4406e5f2185dd18c106e88. Hosted workflow 41086200138 succeeded on that exact SHA: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41086200138. All jobs passed: Frontend - clean install, types, tests, build (124167888297); Dependency vulnerability audits (124167888709); Backend - lock, types, lint, tests (124167888754).
+
+Backend lock and locked install passed; Mypy: Success: no issues found in 15 source files; Ruff lint and format passed; unittest: 50 tests successful (4 subtests); pytest: 50 passed (4 subtests). Frontend clean npm ci, typecheck, 15 tests, and production build passed. pip-audit found no known vulnerabilities; npm audit found 0 vulnerabilities. Both the original isolated uvx environment failure and subsequent nested project path failure are resolved.
+
+Windows in-place npm ci encountered EPERM on a loaded Rolldown native file. An isolated clean install and hosted Linux clean npm ci passed. Audits are dependency vulnerability checks only: no SAST/CodeQL, secret scan, or runtime security assessment is claimed. Administrative integration into main and formal closure remain pending owner-authorized merge. No merge, PR closure, main modification, or WP-2.3 work occurred.
+
+
+## Final scope clarification (2026-10-30)
+
+WP-2.2 acceptance criteria: 12/12 technically verified. On latest head `0d0e2f2a2478dac1af5cf9e62df37bd9cee2746d`, the WP-2.2 Continuous Integration workflow passed all three jobs in both push run 41086857068 and PR run 41086865991: Backend (lock, types, lint, tests); Frontend (clean install, types, tests, build); and Dependency vulnerability audits.
+
+The separate `.github/workflows/quality.yml` Quality checks workflow failed its `validate` job at **Install locked root dependencies** in PR run 41086865981. Its log shows `npm ci` usage/EUSAGE because the repository root has no root npm lockfile. The same workflow, job, and step failed on base `main` commit `593eb0865655fcca8e7494f47593266f1e5534b2` in run 41075683837, establishing this as pre-existing and outside WP-2.2 scope. The workflow and root dependency setup were not changed. Do not interpret WP-2.2 CI success as all PR workflows/checks being green.
+
+Branch protection required-check status could not be inspected: the GitHub endpoint returned 403 `Resource not accessible by integration`. PR metadata reports PR #2 open, non-draft, and mergeable, but this does not establish whether required checks are satisfied. PR #2 remains open and unmerged. No WP-2.3 work was started.
+
+Dependency audits cover known dependency vulnerabilities only; no SAST/CodeQL or secret scanning is claimed.

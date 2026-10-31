@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
 from pharma_expert.application import WorkflowError
+from pharma_expert.composition import LocalAssessmentRuntime, compose_local_assessment
 
 
 class StrictRequest(BaseModel):
@@ -42,22 +43,31 @@ class LocalAssessmentRequest(StrictRequest):
     assessment: AssessmentRequest
 
 
-app = FastAPI(title="Pharma Expert API", version="1.0.0")
+def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
+    runtime = runtime or compose_local_assessment(None)
+    application = FastAPI(title="Pharma Expert API", version="1.0.0")
+
+    @application.get("/api/v1/status")
+    def status() -> dict[str, str]:
+        return {
+            "api_version": "v1",
+            "database_decision": "postgresql_canonical",
+            "runtime_storage": "sqlite_or_memory",
+            "postgresql_runtime": "not_configured",
+        }
+
+    @application.post("/api/v1/assessments")
+    def create_assessment(request: LocalAssessmentRequest) -> dict[str, Any]:
+        try:
+            return assess_local_request(
+                request.model_dump(),
+                repository_factory=runtime.repository_factory,
+                storage_mode=runtime.storage_mode,
+            )
+        except (RequestValidationError, WorkflowError, ValueError) as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+
+    return application
 
 
-@app.get("/api/v1/status")
-def status() -> dict[str, str]:
-    return {
-        "api_version": "v1",
-        "database_decision": "postgresql_canonical",
-        "runtime_storage": "sqlite_or_memory",
-        "postgresql_runtime": "not_configured",
-    }
-
-
-@app.post("/api/v1/assessments")
-def create_assessment(request: LocalAssessmentRequest) -> dict[str, Any]:
-    try:
-        return assess_local_request(request.model_dump())
-    except (RequestValidationError, WorkflowError, ValueError) as error:
-        raise HTTPException(status_code=400, detail=str(error)) from error
+app = create_app()

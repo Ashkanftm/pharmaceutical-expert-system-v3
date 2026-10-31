@@ -1,6 +1,68 @@
 # WP-2.3 Execution Report
 
+## Acceptance criteria 2.3.7–2.3.8 verification (2026-10-30, Asia/Tehran)
+
+## Hosted evidence correction (2026-10-30)
+
+The current branch-head verification recorded below supersedes status statements in earlier historical sections.
+
+Current evidence supersedes the historical access note below. PR #3 is open and unmerged, targets `main`, and points to branch `wp-2.3-automated-quality-checks`. At prior head `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed: `frontend npm run format:check` referenced nonexistent `../package.json`; Prettier reported no files matching and exited 2. These are historical failures.
+
+### Criterion 2.3.7 — PASS
+
+Exact command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py`. Temporary discovered fixture `backend/tests/test_wp23_acceptance_237_injected_failure.py`, test `Acceptance237InjectedFailure.test_intentionally_fails`, produced a real test failure at the backend unittest stage; aggregate exit 1. Fixture removed; clean aggregate rerun exit 0.
+
+### Criterion 2.3.8 — PASS
+
+The erroneous Prettier target is removed. Both workflows passed on exact PR head SHA 20ee97bacef3346813e61a74c5bd1d9a312dcb1e, with newer successful runs on current branch-head SHA `cc31cb42b2601a435087d48c83ef05f90cdffbb4` documented in the final publication entry below. Technical acceptance is 8/8 PASS. WP-2.3 remains administratively OPEN pending owner-authorized merge; PR #3 remains open and unmerged.
+
+Preflight: repository root `D:/Molecule to Market/V.3`; branch `wp-2.3-automated-quality-checks`; HEAD `45dd888046715122398d0bc4ae66e3874529c432`; upstream `origin/wp-2.3-automated-quality-checks` at the same SHA; baseline `da45c987c844b7b22d87817edaab825b9d3e7bda` is an ancestor. Only pre-existing modifications were this report and `reports/latest_task_report.md`; both were preserved.
+
+### 2.3.7 — PASS
+
+Validator discovery is `python -m unittest discover -s backend/tests -v` (from `tools/validate.py`); therefore a temporary test module in `backend/tests` is discovered by the documented aggregate itself. Test identity: `backend.tests.test_wp23_acceptance_237_injected_failure.Acceptance237InjectedFailure.test_intentionally_fails`. The fixture was Ruff-formatted before running so earlier aggregate gates passed.
+
+Injected and restoration command, from repository root (with `TEMP`, `TMP`, and `WP23_TEMP_DIR` set to `.wp23-tmp`): `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py`. With the fixture present, the actual aggregate reached unittest, reported `FAIL: test_intentionally_fails (test_wp23_acceptance_237_injected_failure.Acceptance237InjectedFailure.test_intentionally_fails)` with `AssertionError: WP-2.3 acceptance 2.3.7 injected failure`, `FAILED (failures=1)`, and returned **1**. The fixture was removed and confirmed absent. The identical aggregate after cleanup completed all checks and returned **0** (backend 50 tests, 2 Windows skips; frontend 15/15; audits found no known vulnerabilities). An initial malformed-format fixture attempt stopped at Ruff; it was removed and is not counted as the negative-test result.
+
+### 2.3.8 — BLOCKED (superseded by hosted evidence correction above)
+
+Authenticated GitHub CLI/API inspection was attempted without printing or retrieving secrets. `gh` is not installed; no `GH_*`/`GITHUB_*` token variable or GitHub API connector is available; Git credential helper (`manager`) has no GitHub host credential. Anonymous `GET https://api.github.com/repos/Ashkanftm/pharmaceutical-expert-system-v3` returned HTTP **404**, so repository PR and Actions endpoints could not be inspected. No PR head SHA, run IDs, workflow/job conclusions, timestamps, or links can be attributed to HEAD. Workflow configuration alone is not hosted-run evidence. No PR, dispatch, push, or commit was created.
+
+The access limitation recorded in this historical note no longer applies. Current disposition is PARTIAL: new hosted runs on the corrected, pushed SHA are pending.
+
+WP-2.3 remains **IN PROGRESS**; only 2.3.7 is closed here. No other criterion status was changed, and no source, workflow, package, default-branch, governance, or WP-2.4 changes were made.
+
+## Current execution continuation (2026-10-30, Asia/Tehran)
+
+Branch: `wp-2.3-automated-quality-checks`, based on `da45c987c844b7b22d87817edaab825b9d3e7bda` (`wp-2.2-mypy-environment-fix`). WP-2.2 closure commit `f37fd69` is not in `main` (`593eb0865655fcca8e7494f47593266f1e5534b2`); its record says PR #2 remains open/unmerged. WP-2.3 remains **IN PROGRESS** pending hosted CI and PR evidence.
+
+### Implemented on WP-2.3 branch
+
+- `.github/workflows/quality.yml`: push trigger covers `main` and `wp-*`; pull requests targeting `main` run the workflow; `contents: read` remains the only permission. Removed redundant root npm install/cache and uses the frontend lock/install, then runs the shared aggregate validator.
+- `frontend/package.json`, `frontend/package-lock.json`: adds pinned Oxlint 1.90.0 to the frontend development toolchain so lint does not depend on an untracked/root install. Prettier scope excludes the historical latest-task report, which previously caused unrelated format failures.
+- `tools/validate.py`: removes the unnecessary root node_modules prerequisite and root audit. Windows npm commands invoke Node with npm-cli.js to avoid npm.cmd/path-with-spaces errors while preserving real child status. Python audit uses pip-audit's default PyPI service because OSV returned HTTP 403.
+
+### Current local verification
+
+Final command from repository root: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` with `TEMP`, `TMP`, and `WP23_TEMP_DIR` set to `.wp23-tmp`. Exit **0** after the negative fixture was removed. Results: Ruff format 22 files; Ruff lint pass; Mypy 15 source files, zero errors; backend unittest 50 run, 2 Windows skips; Prettier pass; ESLint/Oxlint pass; TypeScript pass; frontend Node tests 15/15; strict pip-audit against `backend/requirements-audit.txt` via PyPI reports no known vulnerabilities; frontend `npm audit` reports zero vulnerabilities.
+
+Intentional failure: temporary formatted `backend/tests/test_wp23_intentional_failure.py`; unittest discovery exit **1** (one intentional assertion failure). Aggregate with the fixture present exited **1** at backend unit tests after preceding checks passed. Temporary fixture removed; the subsequent clean aggregate exited **0**.
+
+Install caveat: Windows `npm.cmd ci --include=dev` failed with EPERM unlinking the loaded Rolldown native binding. `npm.cmd install --include=dev` reported package restoration and zero vulnerabilities but Windows wrapper emitted “The system cannot find the path specified” and returned 1. The validator now avoids that wrapper. This host therefore does not prove clean frontend `npm ci`; Linux CI must verify it. OSV audit returned HTTP 403; the supported PyPI service completed successfully.
+
+### CI and delivery status
+
+Workflow configuration was changed but no hosted WP-2.3 run is verified. No run ID, SHA, timestamp, job result, PR URL, push, or PR status is claimed. GitHub CLI is unavailable in the environment; hosted status must be inspected through authenticated GitHub access. No merge occurred. WP-2.3 is not formally closed.
+
 Date: 2026-10-30 (Asia/Tehran)
+
+## Final branch-head hosted acceptance and publication (2026-10-30)
+
+2.3.7 PASS: the actual aggregate returned 1 with the temporary discovered unittest failure, the fixture was removed, and the clean aggregate returned 0.
+
+2.3.8 PASS on exact branch head `cc31cb42b2601a435087d48c83ef05f90cdffbb4`: Quality checks push run 41115680233 (validate 124269175225) and PR run 41115688915 (validate 124269207250) passed. Continuous Integration push run 41115680517 (jobs 124269177217, 124269177651, 124269177792) and PR run 41115688932 (jobs 124269208208, 124269208495, 124269208660) passed. All runs and jobs concluded success. The earlier successful evidence on `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` and historical `45dd888` Quality failures are retained as historical records.
+
+Technical acceptance is 8/8 PASS. PR #3 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) remains open and unmerged; administrative status OPEN pending owner-authorized merge.
 Disposition: **OPEN**. All local checks passed on 2026-10-30; hosted CI and live remote default-branch metadata remain unverified.
 
 ## Aggregate verification
@@ -194,3 +256,14 @@ From the isolated directory, genuine `npm.cmd ci --include=dev --cache ...npm-ca
 
 2.3.5 remains PASS, time-bound based on fresh isolated npm audit and prior strict OSV pip-audit.
 Canonical current disposition (2026-10-30): 2.3.3 PASS (strict Mypy: 14 backend files, 0 errors; backend 48 tests, 2 Windows skips; Ruff lint/format; aggregate 11 checks passed after formatting). 2.3.5 PASS (time-bound): isolated fresh npm audit 0 vulnerabilities and prior strict OSV pip-audit no known vulnerabilities. 2.3.6 PASS from latest verified local aggregate evidence; it is not claimed to have run after the original in-place frontend npm ci failure. 2.3.8 PARTIAL; hosted CI was not run. In-place frontend npm ci is NOT PASS due EPERM unlinking the Rolldown native binding. Get-CimInstance process inspection returned Access Denied; no process was terminated. In isolated `.wp23-frontend-clean-20261030`, package and lock hashes match originals; normal-script npm ci passed (95 added, 96 audited, 0 vulnerabilities), as did npm ls, lint, typecheck, build, 15 tests, and audit. The initial format check flagged latest_task_report.md; after formatting with isolated Prettier, `npm run format:check` passed. WP-2.3 remains OPEN; no Phase 3. 2.3.6 remains PASS based on the local aggregate evidence. 2.3.8 remains PARTIAL pending hosted CI. WP-2.3 remains OPEN. No hosted CI or Phase 3 was run.
+
+## Final hosted acceptance (2026-10-30)
+
+On exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` in PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3), all four hosted runs passed:
+
+- Quality checks PR run [41115324254](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254): validate job 124267926335 passed.
+- Continuous Integration PR run [41115324270](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270): Dependency vulnerability audits 124267926926, Backend � lock, types, lint, tests 124267927133, and Frontend � clean install, types, tests, build 124267927229 all passed.
+- Quality checks push run [41115315907](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907): validate job 124267897388 passed.
+- Continuous Integration push run [41115316009](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009): Backend 124267898095, Dependency audits 124267898306, and Frontend 124267898479 all passed.
+
+Runs were created at 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), and completed by 19:27:48Z. Earlier Quality checks failures 41101621530 (push) and 41114395250 (PR) on `45dd888046715122398d0bc4ae66e3874529c432` remain historical and were caused by the invalid `../package.json` Prettier target; they are superseded by the successful runs above. Technical acceptance is 8/8 PASS. WP-2.3 package status remains OPEN pending owner-authorized merge; PR #3 remains open and unmerged.

@@ -1,3 +1,152 @@
+﻿REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-quality-checks-20261030
+TASK_TYPE: quality tooling implementation and verification
+TASK_COMPLEXITY: high
+
+OBJECTIVE:
+Implement and verify repeatable WP-2.3 checks from the dependency-correct feature baseline.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+
+- Quality and CI workflows, backend/frontend manifests and locks, validator, WP-2.2 and WP-2.3 records.
+
+FILES_CHANGED:
+
+- `.github/workflows/quality.yml`
+- `frontend/package.json`
+- `frontend/package-lock.json`
+- `tools/validate.py`
+- `docs/work-packages/WP-2.3-basic-quality-checks.md`
+- `reports/wp-2.3-execution-report.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Created `wp-2.3-automated-quality-checks` from WP-2.2 head `da45c987c844b7b22d87817edaab825b9d3e7bda`. Quality workflow now covers pushes to main and wp-* plus PRs to main, installs from actual backend/frontend locked environments, and runs the shared validator. Oxlint 1.90.0 is in the frontend lock. Validator no longer requires root node_modules and uses a direct Node/npm CLI on Windows.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- WP-2.2 closure is not in main; feature branch is the authorized baseline.
+- pip-audit strict mode uses its PyPI service because OSV returned HTTP 403.
+- WP-2.3 remains IN PROGRESS pending hosted CI and PR evidence.
+
+TESTS:
+
+Command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` from repository root.
+Result: exit 0 after clean rerun. Ruff format 22 files; Ruff lint; Mypy 15 files/no errors; backend unittest 50 run/2 Windows skips; Prettier, ESLint/Oxlint, TypeScript; frontend tests 15/15; strict pip-audit found none; npm audit found zero.
+
+Command: `python -m unittest discover -s backend/tests -p test_wp23_intentional_failure.py -v` with a temporary isolated failing test.
+Result: exit 1. Aggregate with fixture returned exit 1 at backend tests after preceding stages passed. Fixture removed; clean aggregate returned 0.
+
+FAILURES:
+OSV returned 403; PyPI audit service passed. Windows npm ci failed EPERM unlinking a loaded Rolldown native binary; hosted Linux clean install remains to verify. Branch push succeeded at `3e3f2770ba79ae0921ef653e036931ecb735cfd2`. Unauthenticated GitHub REST calls returned 404 for Actions and PR queries; no hosted run result or PR is verified.
+
+RISKS:
+WP-2.3 acceptance criterion 2.3.8 remains unverified. No closure claimed.
+
+SECURITY_CONSIDERATIONS:
+No production dependency or application behavior changed. CI keeps contents:read.
+
+TOKEN_EFFICIENCY:
+Context reused: committed WP-2.3 implementation and prior evidence.
+Context avoided: unrelated application code and historical V.2 artifacts.
+Potential waste: Windows npm.cmd behavior required direct CLI adaptation.
+
+SELF_CRITIQUE:
+Local checks and failure propagation have direct evidence. Hosted behavior is not inferred from static workflow review.
+
+KNOWN_UNCERTAINTY:
+GitHub authentication/Actions access and clean npm ci on the Windows host remain unavailable.
+
+CONFIDENCE_SCORE:
+91
+
+NEXT_ACTION:
+Open or update the PR and inspect successful push/PR runs using authenticated GitHub access; do not merge.
+
+---
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.2-closure-record-20261030
+TASK_TYPE: status documentation and hosted verification review
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Record owner-directed WP-2.2 closure in the authoritative package record, with current hosted CI evidence, explicit scope limits, inherited Quality workflow defect, and PR integration state.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+
+- `docs/work-packages/WP-2.2-technology-stack.md`
+- `reports/wp-2.2-execution-report.md`
+- `reports/wp-2.2-hosted-verification-remediation.md`
+- `docs/EXECUTION_PLAN.md`
+- `docs/PHASE_A_STATUS_REGISTER.md`
+- `reports/latest_task_report.md`
+
+FILES_CHANGED:
+
+- `docs/work-packages/WP-2.2-technology-stack.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Marked WP-2.2 CLOSED dated 2026-10-30 in the canonical package record. Recorded 12/12 technical acceptance and successful current-head CI runs 41087178560 (push) and 41087190767 (PR), each with all three WP-2.2 jobs successful. Recorded the inherited `.github/workflows/quality.yml` failure (run 41087190894: root `npm ci` has no root lockfile), noting the same failure on base main in 41075683837. Clearly separated package closure from PR #2 integration: PR #2 remains open and unmerged; the status is on the feature branch pending integration. No WP-2.3 work was started. No roadmap row was added because the inspected roadmap is a horizon plan without WP-2.2 status tracking.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+
+- Canonical status location is `docs/work-packages/WP-2.2-technology-stack.md`; existing execution report is detailed evidence, while the latest task report provides the required task record.
+- No WP-2.2 acceptance prerequisite remains unmet within package scope. PR integration is tracked separately.
+- The Quality workflow defect remains explicit, inherited, and outside WP-2.2 scope.
+
+TESTS:
+
+Command: `git diff --check`
+Result: exit 0; no whitespace errors (Git emitted its configured LF-to-CRLF notice for the report file).
+
+Command: Hosted WP-2.2 CI runs 41087178560 and 41087190767
+Result: all three jobs successful on implementation head `b1645880d28f34949b12e2a908f5d5677cc6e0d5` in push run 41087178560 and PR run 41087190767. A post-documentation run for `f37fd691b46cb126a616ce19686bbc1fa762eb6a` could not be inspected: `gh` is unavailable and the GitHub Actions API is inaccessible in this session. The pushed documentation-only commit does not alter CI inputs.
+
+FAILURES:
+The separate Quality checks run 41087190894 fails at root dependency installation because root `npm ci` has no root lockfile; this failure also exists on base `main` run 41075683837. GitHub API returned 403 when branch-protection required-check settings were requested. Post-push Actions status on the documentation commit is unverified because no available Actions API/CLI access exists.
+
+RISKS:
+This branch records closure but `main` does not yet contain it. PR #2 remains open/unmerged. Dependency audits do not establish SAST/CodeQL or secret scanning.
+
+SECURITY_CONSIDERATIONS:
+No source code, CI workflow, branch protection, credentials, security controls, or unrelated work packages changed.
+
+TOKEN_EFFICIENCY:
+
+Context reused: Existing package acceptance record and hosted execution evidence.
+
+Context avoided: Unrelated source, dependencies, and V.2 historical artifacts.
+
+Potential waste: Broad search initially surfaced unrelated historical evidence; subsequent review was limited to active WP-2.2 records.
+
+SELF_CRITIQUE:
+Closure rationale is tied to recorded acceptance and exact hosted run identifiers. PR integration is explicitly not represented as complete.
+
+KNOWN_UNCERTAINTY:
+Required-check branch protection cannot be inspected through the available GitHub API integration.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+If Actions access becomes available, confirm the new documentation head's CI run; leave PR #2 open and unmerged.
+
+---
+
 REPORT_VERSION: 1.2
 TASK_ID: WP-2.2-combined-integration-validation-20261030
 TASK_TYPE: repository validation and bounded integration repair
@@ -1794,3 +1943,538 @@ The WP-2.2 clone delta is integrated into V.3 `main` at `609955aead2349f8a93a47e
 - Strict `pip-audit`: no known vulnerabilities. Frontend and root npm audits: 0 vulnerabilities. `tools/quality_check.py` aggregate: all 11 checks pass (exit 0). `tools/validate.py --self-test` passes.
 - In-place frontend `npm ci` was not completed because an active Vite process held the Rolldown binary. No process was terminated and live frontend/`node_modules` were not modified.
 - PostgreSQL remains canonical by decision, but no PostgreSQL server or driver is configured; runtime storage remains SQLite/memory. WP-2.3 remains OPEN pending hosted CI; no hosted CI pass is claimed.
+  REPORT_VERSION: 1.2
+  TASK_ID: WP-2.2-mypy-environment-fix-20261030
+  TASK_TYPE: bounded CI remediation and verification
+  TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Fix the WP-2.2 CI Mypy environment failure on a dedicated branch, verify the full local workflow, and publish for hosted verification without merging.
+
+STATUS:
+PARTIAL - code change and local verification complete; authenticated PR creation and hosted CI verification remain unavailable.
+
+FILES_ANALYZED:
+
+- .github/workflows/ci.yml
+- backend/pyproject.toml and backend/uv.lock
+- WP-2.2 execution, hosted verification, and technology selection reports
+- Git history/status and remote branch state
+
+FILES_CHANGED:
+
+- .github/workflows/ci.yml
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Changed CI to sync the existing locked mypy extra and run Mypy through uv in the backend project environment. This makes FastAPI/Pydantic dependencies available while retaining strict checking. No lockfile, dependency pin, source file, or technology decision changed. Branch wp-2.2-mypy-environment-fix was pushed at bd60d5231aa03f6fa930b1d677cb13796c28d22f. The prior hosted pass 41054444069 was on a historical remediation branch; main run 41075683743 later failed only at Mypy from the isolated uvx environment. No WP-2.3 work or merge occurred.
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS:
+
+- Reused the existing pinned Mypy 2.4.0 project extra and lock.
+- Dependency audits are described only as dependency vulnerability audits, not SAST/CodeQL or secret scanning.
+- Direct frontend npm ci hit Windows EPERM on a loaded Rolldown native module; clean install/checks passed in the hash-matched isolated mirror without stopping processes or mutating the live install.
+
+TESTS:
+Command: uv 0.13.6 lock check and locked sync with test/lint/mypy extras.
+Result: PASS; 55 resolved, 29 locked packages checked.
+
+Command: Mypy 2.4.0, Ruff lint/format, backend unittest and pytest.
+Result: PASS; Mypy 15 files; Ruff 22 files; unittest 50 run/2 expected Windows skips; pytest 48 passed/2 skipped/4 subtests, with one Windows cache warning.
+
+Command: isolated frontend npm ci, typecheck, tests, production build, npm audit; Python pip-audit 2.10.1.
+Result: PASS; frontend 15/15 tests, build/typecheck pass, audits show zero/no known vulnerabilities.
+
+Command: git diff --check.
+Result: PASS before commit. Only CI and WP-2.2 report files were changed; report update adds this latest task report.
+
+Command: authenticated PR REST create and public Actions run query.
+Result: PR endpoint 401 Requires authentication; Actions API 404. Branch push succeeded, but PR creation and hosted run inspection are unavailable in this session.
+
+FAILURES:
+Hosted workflow status/logs cannot be verified. PR was not confirmed created. Root frontend npm ci encountered Windows EPERM; isolated clean frontend install passed.
+
+RISKS:
+Do not claim WP-2.2 administrative closeout until a non-draft PR is created and all hosted CI jobs pass. Direct frontend clean install remains blocked in this Windows working install by a loaded native binary.
+
+SECURITY_CONSIDERATIONS:
+Dependency audits are not SAST/CodeQL, secret scanning, runtime security testing, or general source security review. No secrets, credentials, security controls, repository settings, or protected external workspace were changed.
+
+TOKEN_EFFICIENCY:
+Context reused: authoritative clean preflight, existing lock/extras, earlier hosted run records.
+Context avoided: unrelated work packages, product source, other workspace.
+Potential waste: initial uvx invocation was adapted to Windows uv tool run.
+
+SELF_CRITIQUE:
+Local verification was comprehensive and evidence-limited claims were maintained. Publication could not proceed through PR creation because the available GitHub API context was unauthenticated.
+
+KNOWN_UNCERTAINTY:
+Whether CI triggered on push and its job results are unknown; Actions API returned 404. Suggested PR URL is https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/compare/main...wp-2.2-mypy-environment-fix?expand=1.
+
+CONFIDENCE_SCORE: 97
+
+NEXT_ACTION:
+Create a non-draft PR targeting main using authenticated GitHub access, then inspect every hosted job/log and update the WP-2.2 reports. Do not merge.
+
+## WP-2.2 follow-up: hosted Mypy path correction (2026-10-30)
+
+**Status: PARTIAL; local correction verified, hosted verification pending.** PR #2 is open and non-draft, targeting `main`: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2. Hosted run 41085687750 failed in backend **Static type check** with `error: Project directory backend does not exist`. The Mypy step used `working-directory: backend` and `--project backend`, so uv resolved a nested `backend/backend` path. This is distinct from the original uvx dependency visibility failure; the locked backend environment correctly installs FastAPI, Pydantic, and Mypy.
+
+**Correction:** Removed `working-directory: backend`; the step runs from repository root using `uv run --project backend --extra mypy mypy --config-file backend/pyproject.toml backend/src`. The locked backend sync retains `--extra mypy`. No dependency pins, lockfiles, app source, Mypy strictness, or unrelated jobs changed.
+
+**Verification:** Exact corrected Mypy command passed locally: `Success: no issues found in 15 source files`. `git diff --check` and the final changed-file inventory are recorded after report updates. The correction is being committed and pushed to the existing branch; PR #2 will receive it automatically. No hosted success is claimed until the next run is green. WP-2.2 remains open pending hosted verification.
+
+## WP-2.2 final hosted verification closeout (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.2-final-hosted-evidence-20261030
+TASK_TYPE: evidence documentation and publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Finalize WP-2.2 evidence using hosted verification on the existing PR branch, preserving history and leaving the PR unmerged.
+
+STATUS:
+SUCCESS - technical acceptance COMPLETE, 12 of 12 criteria verified. Administrative integration into main and formal closure remain pending owner-authorized merge.
+
+FILES_ANALYZED:
+
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+- Git branch, status, and head metadata
+
+FILES_CHANGED:
+
+- reports/wp-2.2-execution-report.md
+- reports/wp-2.2-hosted-verification-remediation.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+PR #2 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/2) remains open and unmerged on wp-2.2-mypy-environment-fix. Verified head 3721638aca355dbc7f4406e5f2185dd18c106e88 passed hosted run 41086200138 (https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41086200138). Successful jobs: Frontend - clean install, types, tests, build (124167888297); Dependency vulnerability audits (124167888709); Backend - lock, types, lint, tests (124167888754). Both isolated uvx environment and nested project path failures are resolved.
+
+Backend lock and locked install passed; Mypy passed with no issues in 15 files; Ruff lint and format passed; unittest 50 successful (4 subtests); pytest 50 passed (4 subtests). Frontend clean npm ci, typecheck, 15 tests, and production build passed; pip-audit found no known vulnerabilities; npm audit reported 0 vulnerabilities. Windows in-place npm ci had EPERM on a loaded Rolldown native file; isolated clean install and hosted Linux npm ci passed. Dependency audits only: no SAST/CodeQL, secret scanning, or runtime security assessment claimed.
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS:
+
+- Preserve history and supersede pending status in dated final follow-ups.
+- Keep PR #2 open and unmerged; do not alter main or start WP-2.3.
+
+TESTS:
+Command: Hosted run 41086200138 and all three job logs (authoritative supplied evidence).
+Result: PASS on exact head above; all jobs and evidence are recorded in the WP-2.2 reports.
+
+Command: git diff --check and changed-file inventory.
+Result: PASS; only the three requested report files are modified.
+
+FAILURES:
+No hosted failures. Windows in-place npm ci limitation is documented as EPERM; isolated and hosted Linux clean installs passed.
+
+RISKS:
+Administrative integration and formal closure depend on owner-authorized merge; PR remains open and unmerged.
+
+SECURITY_CONSIDERATIONS:
+Dependency vulnerability audits only. No SAST/CodeQL, secret scanning, or runtime security assessment is claimed. No credentials or security controls changed.
+
+TOKEN_EFFICIENCY:
+Context reused: supplied authenticated run evidence and report history.
+Context avoided: unrelated work packages and source files.
+Potential waste: patch application attempts encountered quoting and context issues; no partial patch was applied.
+
+SELF_CRITIQUE:
+Evidence is tied to exact hosted SHA and earlier pending status is superseded without removing history.
+
+KNOWN_UNCERTAINTY:
+No GitHub connector tools are exposed here to inspect a new push-triggered run. Supplied authoritative run 41086200138 passed. Any new run caused by this docs-only push cannot be independently checked in this session.
+
+CONFIDENCE_SCORE: 99
+
+NEXT_ACTION:
+Commit and push only the three report files on the existing branch. Keep PR #2 open and unmerged; do not start WP-2.3.
+
+## Final scope clarification (2026-10-30)
+
+WP-2.2 acceptance criteria: 12/12 technically verified. On latest head `0d0e2f2a2478dac1af5cf9e62df37bd9cee2746d`, the WP-2.2 Continuous Integration workflow passed all three jobs in both push run 41086857068 and PR run 41086865991: Backend (lock, types, lint, tests); Frontend (clean install, types, tests, build); and Dependency vulnerability audits.
+
+The separate `.github/workflows/quality.yml` Quality checks workflow failed its `validate` job at **Install locked root dependencies** in PR run 41086865981. Its log shows `npm ci` usage/EUSAGE because the repository root has no root npm lockfile. The same workflow, job, and step failed on base `main` commit `593eb0865655fcca8e7494f47593266f1e5534b2` in run 41075683837, establishing this as pre-existing and outside WP-2.2 scope. The workflow and root dependency setup were not changed. Do not interpret WP-2.2 CI success as all PR workflows/checks being green.
+
+Branch protection required-check status could not be inspected: the GitHub endpoint returned 403 `Resource not accessible by integration`. PR metadata reports PR #2 open, non-draft, and mergeable, but this does not establish whether required checks are satisfied. PR #2 remains open and unmerged. No WP-2.3 work was started.
+
+Dependency audits cover known dependency vulnerabilities only; no SAST/CodeQL or secret scanning is claimed.
+
+## WP-2.3 Prettier correction and hosted evidence (2026-10-30)
+
+Supplied GitHub evidence supersedes the earlier blocked status. PR #3 is open and unmerged against main. At prior SHA 45dd888046715122398d0bc4ae66e3874529c432, Continuous Integration push run 41101621650 and PR run 41114395395 succeeded with all three jobs passing. Quality checks push run 41101621530 and PR run 41114395250 failed because Prettier targeted nonexistent ../package.json; these failures are historical. The invalid target was removed, preserving all other formatting targets.
+
+Criterion 2.3.7: PASS. Exact aggregate: python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py. Temporary fixture backend/tests/test_wp23_acceptance_237_injected_failure.py (Acceptance237InjectedFailure.test_intentionally_fails) failed at unittest; aggregate exit 1. Fixture removed; clean aggregate exit 0.
+
+Criterion 2.3.8 remains PARTIAL pending both hosted PR workflows succeeding on the new exact head SHA. WP-2.3 remains IN PROGRESS; no merge.
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-prettier-target-evidence-20261030
+TASK_TYPE: CI correction and evidence update
+TASK_COMPLEXITY: medium
+OBJECTIVE: Correct invalid Prettier target and publish accurate evidence without merging.
+STATUS: PARTIAL pending hosted PR runs.
+FILES_ANALYZED: frontend/package.json, WP-2.3 package and reports, branch/worktree metadata.
+FILES_CHANGED: frontend/package.json; docs/work-packages/WP-2.3-basic-quality-checks.md; reports/wp-2.3-execution-report.md; reports/latest_task_report.md.
+IMPLEMENTATION_SUMMARY: Removed only nonexistent target. Recorded historical run evidence, 2.3.7 PASS, and 2.3.8 PARTIAL.
+ARCHITECTURE_IMPACT: LOW
+DECISIONS: Preserve branch/history; do not merge, modify main, create root manifest, or work on WP-2.4. Keep WP-2.3 IN PROGRESS until both workflows pass on the same SHA.
+TESTS: Local format and aggregate exit 0; 50 backend tests (2 Windows skips), 15 frontend tests, audits clear. pip-audit cache warning did not fail.
+FAILURES: Historical old-SHA Quality checks failures documented; no new hosted results available.
+RISKS: 2.3.8 remains partial pending hosted verification.
+SECURITY_CONSIDERATIONS: No credentials, controls, protected rules, or unrelated branches changed.
+TOKEN_EFFICIENCY: Context reused supplied run evidence and prior aggregate evidence; unrelated work omitted; no material waste.
+SELF_CRITIQUE: Claims tied to exact SHA and run IDs; no new hosted result inferred.
+KNOWN_UNCERTAINTY: New hosted conclusions unavailable until after push.
+CONFIDENCE_SCORE: 97
+NEXT_ACTION: Push existing branch, then inspect both workflows on exact pushed SHA.
+
+## WP-2.3 follow-up publication (2026-10-30)
+
+Criterion 2.3.7 is PASS: the temporary discovered unittest failure reached the actual aggregate, which returned 1; the fixture was removed, confirmed absent, and the clean aggregate returned 0. Criterion 2.3.8 is PARTIAL pending both hosted workflows succeeding on the new exact pushed SHA. PR #3 is open and unmerged. On prior SHA `45dd888046715122398d0bc4ae66e3874529c432`, CI push run `41101621650` and PR run `41114395395` passed all three jobs; Quality checks push run `41101621530` and PR run `41114395250` failed at Prettier because nonexistent `../package.json` was targeted. Those results are historical; current GitHub access is available.
+
+Local evidence: `cd frontend; npm run format:check` exits 0. Full aggregate `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` exits 0 (backend 50 tests, 2 Windows skips; frontend 15/15; audits report no known vulnerabilities, with a non-fatal pip-audit cache warning). Fixture is absent. WP-2.3 remains IN PROGRESS; no merge.
+
+## WP-2.3 final hosted acceptance and publication (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-final-hosted-acceptance-20261030
+TASK_TYPE: verification evidence and documentation publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Record criterion 2.3.7 and 2.3.8 final evidence on the corrected exact head, with technical acceptance and PR status clearly distinguished.
+
+STATUS:
+Technical acceptance COMPLETE, 8/8 PASS. Administrative status OPEN pending owner-authorized merge. PR #3 remains open, unmerged, and targets main: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3.
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Recorded 2.3.7 PASS and 2.3.8 PASS, exact tested SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`, all successful hosted runs and job IDs, and historical old-SHA Quality failures. `frontend/package.json` remains unchanged. Earlier six criterion statuses remain as recorded; together criteria 2.3.1–2.3.8 are 8/8 PASS. No merge, main change, WP-2.4 work, or governance change.
+
+HOSTED VERIFICATION:
+- Quality checks PR run 41115324254 PASS; validate job 124267926335 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254
+- Continuous Integration PR run 41115324270 PASS; audits 124267926926, Backend 124267927133, Frontend 124267927229 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270
+- Quality checks push run 41115315907 PASS; validate job 124267897388 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907
+- Continuous Integration push run 41115316009 PASS; Backend 124267898095, audits 124267898306, Frontend 124267898479 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009
+Runs were created 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), completing by 19:27:48Z. They tested exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`.
+
+Historical failures: Quality checks push run 41101621530 and PR run 41114395250 on `45dd888046715122398d0bc4ae66e3874529c432` failed because Prettier referenced nonexistent `../package.json`. These old-SHA failures remain historical and are superseded. Old-SHA CI runs 41101621650 (push) and 41114395395 (PR) succeeded; they are distinct from current run evidence.
+
+CRITERION 2.3.7:
+Temporary discovered unittest intentionally failed through the actual aggregate (exit 1); the fixture was removed; the clean aggregate exited 0. Confirm fixture absent during final verification.
+
+VERIFICATION:
+Run frontend format check, full aggregate, `git diff --check`, confirm temporary fixture absent, `frontend/package.json` has no diff, and only these three report/doc files are modified.
+
+PUBLICATION:
+Commit and push only these three files on `wp-2.3-automated-quality-checks`; confirm remote branch equals local. No merge.
+
+NEXT_ACTION:
+Publish evidence to the existing branch and leave PR #3 open and unmerged.
+
+## WP-2.3 branch-head verification closeout (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-branch-head-evidence-publication-20261030
+TASK_TYPE: verification and documentation publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Finalize criteria 2.3.7 and 2.3.8 evidence on current exact branch head and publish the three authorized report/documentation files.
+
+STATUS:
+SUCCESS. Technical acceptance is 8/8 PASS. Administrative WP-2.3 status remains OPEN pending owner-authorized merge. PR #3 remains open and unmerged: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3.
+
+FILES_ANALYZED:
+Current branch/head metadata, work-package record, WP-2.3 execution report, current task report.
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Recorded 2.3.7 PASS and 2.3.8 PASS, with exact successful current branch-head evidence for SHA `cc31cb42b2601a435087d48c83ef05f90cdffbb4`. Preserved successful `20ee97b` evidence and `45dd888` Quality failures as historical. The package status distinguishes technical acceptance from administrative OPEN status.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+No main changes, merge, governance changes, or WP-2.4 work. Preserve the existing branch and PR #3.
+
+TESTS:
+Command: `cd frontend; npm run format:check`
+Result: PASS, exit 0; all matched files use Prettier style.
+
+Command: `python -m uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py` (repository root)
+Result: PASS, exit 0. Ruff format/lint and Mypy passed; backend tests 50 passed with 2 Windows skips; Prettier, frontend lint/typecheck, and 15 frontend tests passed; strict pip-audit reported no known vulnerabilities; npm audit found 0 vulnerabilities. pip-audit emitted a non-fatal cache read permission warning.
+
+Command: `git diff --check`
+Result: PASS, exit 0. Temporary fixture `backend/tests/test_wp23_acceptance_237_injected_failure.py` is absent; `frontend/package.json` has no diff; exactly the three listed documentation/report files are modified.
+
+FAILURES:
+Current documented verification inputs contain successful hosted run/job conclusions. Prior SHA `45dd888046715122398d0bc4ae66e3874529c432` Quality checks failures remain historical.
+
+RISKS:
+Administrative closure requires owner-authorized merge; no merge was performed.
+
+SECURITY_CONSIDERATIONS:
+No credentials, controls, protected branches, or security settings changed.
+
+TOKEN_EFFICIENCY:
+Context reused: supplied exact run/job evidence and prior reports.
+Context avoided: unrelated source and workflow review.
+Potential waste: none material.
+
+SELF_CRITIQUE:
+Current hosted evidence is attributed only to the supplied exact SHA and run/job IDs.
+
+KNOWN_UNCERTAINTY:
+GitHub CI results on publication SHA `ddf2ec9e960a526d4db09d2feb13631ee81c30a1` are pending owner review through the GitHub connector.
+
+CONFIDENCE_SCORE:
+97
+
+NEXT_ACTION:
+Owner to verify new hosted CI runs for publication SHA `ddf2ec9e960a526d4db09d2feb13631ee81c30a1` through the GitHub connector. PR #3 remains open and unmerged.
+
+## WP-2.3 final hosted acceptance and publication (2026-10-30)
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-2.3-final-hosted-acceptance-20261030
+TASK_TYPE: verification evidence and documentation publication
+TASK_COMPLEXITY: low
+
+OBJECTIVE:
+Record criterion 2.3.7 and 2.3.8 final evidence on the corrected exact head, with technical acceptance and PR status clearly distinguished.
+
+STATUS:
+Technical acceptance COMPLETE, 8/8 PASS. Administrative status OPEN pending owner-authorized merge. PR #3 remains open, unmerged, and targets main: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3.
+
+FILES_CHANGED:
+- docs/work-packages/WP-2.3-basic-quality-checks.md
+- reports/wp-2.3-execution-report.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Recorded 2.3.7 PASS and 2.3.8 PASS, exact tested SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`, all successful hosted runs and job IDs, and historical old-SHA Quality failures. `frontend/package.json` remains unchanged. Earlier six criterion statuses remain as recorded; criteria 2.3.1–2.3.8 are 8/8 PASS. No merge, main change, WP-2.4 work, or governance change.
+
+HOSTED VERIFICATION:
+- Quality checks PR run 41115324254 PASS; validate job 124267926335 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324254
+- Continuous Integration PR run 41115324270 PASS; audits 124267926926, Backend 124267927133, Frontend 124267927229 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115324270
+- Quality checks push run 41115315907 PASS; validate job 124267897388 PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115315907
+- Continuous Integration push run 41115316009 PASS; Backend 124267898095, audits 124267898306, Frontend 124267898479 all PASS: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009
+Runs were created 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), completing by 19:27:48Z. They tested exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e`.
+
+Historical failures: Quality checks push run 41101621530 and PR run 41114395250 on `45dd888046715122398d0bc4ae66e3874529c432` failed because Prettier referenced nonexistent `../package.json`. These old-SHA failures remain historical and are superseded. Old-SHA CI runs 41101621650 (push) and 41114395395 (PR) succeeded; distinct from current evidence.
+
+CRITERION 2.3.7:
+Temporary discovered unittest intentionally failed through the actual aggregate (exit 1); the fixture was removed; the clean aggregate exited 0. Confirm fixture absent during final verification.
+
+VERIFICATION:
+Run frontend format check, full aggregate, `git diff --check`, confirm temporary fixture absent, `frontend/package.json` has no diff, and only these three report/doc files are modified.
+
+PUBLICATION:
+Commit and push only these three files on `wp-2.3-automated-quality-checks`; confirm remote branch equals local. No merge.
+
+NEXT_ACTION:
+Publish evidence to the existing branch and leave PR #3 open and unmerged.
+
+
+# WP-3.1 Module Boundaries Execution Report
+
+## Scope and repository state
+
+- Branch: `wp-3.1-module-boundaries`.
+- HEAD: `10714c31a788f3a46521f15540b1183b6d514afa`, verified before and after work; no branch movement.
+- The task began with existing unstaged WP-3.1 implementation and documentation changes. These were preserved; this task made only scoped edits to the architecture index, this evidence report, and the architecture test.
+- The task did not stage or commit, push, create a PR, switch branches, reset, or rebase.
+- Formal owner acceptance is not declared.
+
+## Findings and disposition
+
+| Finding | Disposition | Evidence and residual limits |
+|---|---|---|
+| F-01 — composition boundary | **CLOSED technically** | `composition/__init__.py` owns settings loading, runtime logging configuration, and in-memory/SQLite selection. `api/app.py` delegates app runtime creation to `compose_local_assessment(None)` and injects the returned runtime into its assessment route. The module-level default `app = create_app()` uses this default path. `api/local_server.py` delegates adapter/runtime creation to composition while retaining HTTP server creation, CLI parsing, process start, and server lifecycle. `test_default_fastapi_app_uses_composition_runtime` sends a valid request through a default-created FastAPI app while asserting composition delegation; local-server tests assert composition delegation and server injection. Source AST assertions find no prohibited concrete-adapter/config imports in API modules. | AST assertions cover statically declared imports and do not prove behavior of arbitrary computed dynamic imports. No such bypass appears in inspected API implementation. `local_assessment.py` requires explicit repository factory and storage mode, so no default adapter fallback remains there. |
+| F-02 — architecture test review | **CLOSED technically** | `test_architecture_boundaries.py` checks relative/absolute import forms, nested/conditional imports, import direction for domain/application/infrastructure, composition ownership, API entry points, protocol surface conformance, and runtime/test separation. The extract helper resolves relative imports with `importlib.util.resolve_name`; package/submodule imports are both recorded. | The AST parser naturally handles syntactic Python imports but not arbitrary dynamic import targets or alias/data-flow semantics. Concrete protocol checking compares callable presence, signatures, and resolved type hints, which is useful but is not a substitute for static assignment compatibility. The tests avoid asserting implementation-only internal call graphs beyond the intended boundary. |
+| F-03 — strict typing and SQLite conformance | **PASS** | Fresh strict Mypy passed for all 25 source files. The architecture test compares SQLite and in-memory adapter methods against `AssessmentRepository` signatures and resolved hints. | Runtime tests exercise SQLite persistence and repository operations. Windows cannot execute POSIX permission-mode assertions; see skips under F-04. |
+| F-04 — quality evidence | **PASS with environment skips** | Fresh Ruff lint, Ruff format check, strict Mypy, unittest discovery, pytest, and `git diff --check` passed. Exact commands/results are below. | Two permission-mode tests skipped because POSIX file modes are unavailable on Windows. This does not verify Windows ACL behavior. |
+
+## Fresh verification (2026-10-31, environment local date)
+
+Commands ran using the existing `backend/.venv` under Python 3.14.7 on Windows, from `backend/`, with `PYTHONPATH=src` set for the Python tool invocations.
+
+| Command | Exit | Result |
+|---|---:|---|
+| `.venv\Scripts\ruff.exe check src tests` | 0 | All checks passed. |
+| `.venv\Scripts\ruff.exe format --check src tests` | 0 | 34 files already formatted. |
+| `.venv\Scripts\mypy.exe --strict src/pharma_expert` | 0 | No issues in 25 source files. |
+| `.venv\Scripts\python.exe -m unittest discover -s tests -v` | 0 | 69 tests ran, 2 skipped; suite OK. |
+| `.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests` | 0 | 67 passed, 2 skipped, 101 subtests passed. |
+| `git diff --check` (repository root) | 0 | No whitespace errors. Git printed LF-to-CRLF working-copy notices for existing modified text files. |
+
+Both runners skipped `test_existing_database_permissions_are_not_changed` and `test_new_database_file_is_created_with_owner_only_permissions` because POSIX file modes are unavailable. Test counts above are fresh for this task. Earlier numbers in historical report versions are superseded, not erased.
+
+## Changed in this task
+
+- `backend/tests/test_architecture_boundaries.py` — added a default FastAPI startup-path test with a real TestClient request and composition call assertion.
+- `docs/ARCHITECTURE_INDEX.md` — removed stale duplicate/contradictory F-01 PARTIAL status; records current implementation, test evidence limits, intended package responsibilities, and intentionally unimplemented boundaries.
+- `reports/wp-3.1-module-boundaries-execution-report.md` — reconciled finding disposition, fresh evidence, residual limitations, and acceptance status.
+- `reports/latest_task_report.md` — mandatory AI evaluation report updated separately.
+
+Other WP-3.1 working-tree changes observed at task start were preserved.
+
+## Historical acceptance assessment (superseded 2026-10-31)
+
+Recommendation: **READY FOR OWNER ACCEPTANCE** for the technically scoped WP-3.1 module-boundary work. F-01 through F-04 have direct implementation and fresh verification evidence recorded here. Residual technical limitation: static architecture checks cannot guarantee absence of arbitrary dynamically computed imports; the inspected entry-point implementation and runtime tests provide additional evidence. PostgreSQL runtime support, identity/authorization, scientific computation, knowledge retrieval, provider integrations, reporting, and durable audit remain intentionally unimplemented and outside WP-3.1 closure evidence.
+
+This was an engineering recommendation only. It is superseded by the formal owner acceptance recorded at the top of the execution report and in the architecture index; the historical text is preserved as audit history.
+
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-3.1-owner-acceptance-baseline-20261031
+TASK_TYPE: documentation/status/governance-record reconciliation
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Record the owner's formal WP-3.1 acceptance dated 2026-10-31 and establish the approved module-boundary/composition architecture as the accepted baseline, without inventing scope or governance amendments.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/wp-3.1-module-boundaries-execution-report.md`
+- `reports/latest_task_report.md`
+- `docs/DECISIONS.md`
+- `docs/PHASE_A_STATUS_REGISTER.md` (confirmed WP-1.1 through WP-1.3 only)
+
+FILES_CHANGED:
+- `docs/ARCHITECTURE_INDEX.md`
+- `docs/DECISIONS.md`
+- `reports/wp-3.1-module-boundaries-execution-report.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Recorded WP-3.1 FORMALLY ACCEPTED by the owner on 2026-10-31 in the architecture baseline, execution evidence, and decision register. Preserved the prior READY FOR OWNER ACCEPTANCE recommendation as historical evidence superseded by formal closure. Limited acceptance to WP-3.1 boundaries, composition ownership, API entry-point responsibilities, dependency direction, adapter contracts, boundary tests, and documented verification. No broader capability acceptance is claimed.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+The explicit owner statement is authority for the stated acceptance and approved architecture baseline. The requested substantive scope and governance amendments were unspecified, so none were invented. Existing access, execution, protected-component, and future-approval controls remain unchanged. `docs/DECISIONS.md` was used as the existing architecture decision record; Phase A's status register was not repurposed.
+
+TESTS:
+
+Command: `git diff --check`
+Result: Passed (exit 0); Git emitted existing LF-to-CRLF working-copy notices.
+
+Command: Documentation consistency inspection (`rg` and targeted reads of controlling files)
+Result: Acceptance date, status, bounded scope, architecture baseline, historical supersession, and governance limits reconciled. No separate WP-3.1 status register was found; Phase A register explicitly covers WP-1.1 through WP-1.3.
+
+FAILURES:
+None.
+
+RISKS:
+The owner requested scope and governance changes but supplied no substantive additions/removals or replacement rule text. A further owner decision is needed before such amendments can be recorded.
+
+SECURITY_CONSIDERATIONS:
+No access, execution, protected-component, credential, or approval control was changed. No code or feature changes were made in this task.
+
+TOKEN_EFFICIENCY:
+Context reused: Existing WP-3.1 report and architecture index, repository status, and architecture decision register.
+
+Context avoided: Historical unrelated V.2 records and broad archived evidence were not treated as current WP-3.1 authority.
+
+Potential waste: Initial broad search output was truncated; follow-up used targeted reads.
+
+SELF_CRITIQUE:
+The working tree contained extensive pre-existing unstaged WP-3.1 source and documentation changes. Those were preserved and not attributed to this acceptance-record task.
+
+KNOWN_UNCERTAINTY:
+Substantive scope and governance changes remain unspecified by the owner.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Owner to specify exact substantive scope additions/removals and replacement governance rule text if those amendments are still desired.
+
+REPORT_VERSION: 1.2
+TASK_ID: V3-owner-project-authority-delegation-20261031
+TASK_TYPE: governance documentation
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Record the owner's explicit project-level authority delegation.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- `docs/DECISIONS.md`
+- `docs/V3_WORKING_BASELINE.md`
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/latest_task_report.md`
+- Repository status and governance references.
+
+FILES_CHANGED:
+- `docs/DECISIONS.md`
+- `docs/V3_WORKING_BASELINE.md`
+- `docs/ARCHITECTURE_INDEX.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Recorded ownership retention, access and modification permission, process execution authorization, and authority to change protected project components and governance rules as distinct owner decisions. Cross-referenced the decision from the working baseline and architecture index. Preserved prior records and identified the limited supersession.
+
+ARCHITECTURE_IMPACT:
+LOW. The accepted WP-3.1 architecture and product scope are unchanged.
+
+DECISIONS:
+V3 owner project authority delegation (2026-10-31), in `docs/DECISIONS.md`. The delegation is project-limited and does not authorize unrelated activity or imply authority over external systems or resources.
+
+TESTS:
+Command: `git diff --check`
+Result: See final task verification; this report was included in the check.
+
+Command: Targeted documentation consistency inspection.
+Result: See final task verification.
+
+FAILURES:
+None identified during editing.
+
+RISKS:
+Pre-existing worktree changes remain alongside this task's edits.
+
+SECURITY_CONSIDERATIONS:
+No credentials or security controls were modified.
+
+TOKEN_EFFICIENCY:
+Context reused: Existing working baseline and decision register.
+Context avoided: Historical source artifacts were not changed.
+Potential waste: Initial search output was truncated; targeted reads followed.
+
+SELF_CRITIQUE:
+Historical reports retain their original time-specific statements; current authority is recorded in the decision register.
+
+KNOWN_UNCERTAINTY:
+None identified in the owner's delegation.
+
+CONFIDENCE_SCORE:
+98
+
+NEXT_ACTION:
+Use the recorded delegation within its stated project scope.

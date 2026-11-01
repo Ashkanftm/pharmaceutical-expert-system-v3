@@ -31,6 +31,21 @@ class EvidenceKind(str, Enum):
     OBSERVATION = "observation"
 
 
+class EvidenceRelationshipType(str, Enum):
+    # Provisional vocabulary; Catalog examples are not an approved glossary.
+    SUPPORTS = "supports"
+    CONTRADICTS = "contradicts"
+    QUALIFIES = "qualifies"
+    DERIVED_FROM = "derived_from"
+
+
+class EvidenceStatus(str, Enum):
+    CURRENT = "current"
+    SUPERSEDED = "superseded"
+    RETRACTED = "retracted"
+    CORRECTED = "corrected"
+
+
 class ClaimStatus(str, Enum):
     DRAFT = "draft"
     UNDER_REVIEW = "under_review"
@@ -73,6 +88,9 @@ class Provenance:
     source_uri: str
     retrieved_at: datetime
     locator: str | None = None
+    source_version: str | None = None
+    source_digest: str | None = None
+    processing_context: str | None = None
 
     def __post_init__(self) -> None:
         _require_text(self.source_title, "source_title")
@@ -89,6 +107,10 @@ class Provenance:
             raise ValueError("urn source_uri must include a namespace-specific string")
         if self.locator is not None:
             _require_text(self.locator, "locator")
+        for name in ("source_version", "source_digest", "processing_context"):
+            value = getattr(self, name)
+            if value is not None:
+                _require_text(value, name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,11 +120,31 @@ class Evidence:
     summary: str
     provenance: Provenance
     recorded_at: datetime = field(default_factory=utc_now)
+    status: EvidenceStatus = EvidenceStatus.CURRENT
+    supersedes_evidence_id: str | None = None
 
     def __post_init__(self) -> None:
         _require_text(self.id, "evidence id")
         _require_text(self.summary, "evidence summary")
         _require_aware(self.recorded_at, "recorded_at")
+        if self.supersedes_evidence_id is not None:
+            _require_text(self.supersedes_evidence_id, "supersedes_evidence_id")
+            if self.supersedes_evidence_id == self.id:
+                raise ValueError("evidence cannot supersede itself")
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceClaimRelationship:
+    evidence_id: str
+    claim_id: str
+    relationship: EvidenceRelationshipType
+    source_locator: str | None = None
+
+    def __post_init__(self) -> None:
+        _require_text(self.evidence_id, "evidence id")
+        _require_text(self.claim_id, "claim id")
+        if self.source_locator is not None:
+            _require_text(self.source_locator, "relationship source locator")
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +152,7 @@ class Claim:
     id: str
     statement: str
     evidence_ids: tuple[str, ...] = ()
+    relationships: tuple[EvidenceClaimRelationship, ...] = ()
     status: ClaimStatus = ClaimStatus.DRAFT
 
     def __post_init__(self) -> None:
@@ -118,6 +161,10 @@ class Claim:
         _require_unique(self.evidence_ids, "evidence_ids")
         for evidence_id in self.evidence_ids:
             _require_text(evidence_id, "evidence id")
+        relationship_ids = tuple(item.evidence_id for item in self.relationships)
+        _require_unique(relationship_ids, "relationship evidence ids")
+        if set(relationship_ids) != set(self.evidence_ids):
+            raise ValueError("each linked evidence must have exactly one typed relationship")
 
 
 @dataclass(frozen=True, slots=True)

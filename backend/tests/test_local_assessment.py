@@ -41,7 +41,7 @@ def payload():
         "claim": {
             "id": "c-1",
             "statement": "A bounded educational claim",
-            "evidence_ids": ["e-1"],
+            "relationships": [{"evidence_id": "e-1", "relationship": "supports"}],
         },
         "assessment": {
             "outcome": "insufficient_evidence",
@@ -141,7 +141,7 @@ class LocalAssessmentTests(unittest.TestCase):
                 invalid = payload()
                 invalid["evidence"][0]["id"] = "e-invalid"
                 invalid["claim"]["id"] = "c-invalid"
-                invalid["claim"]["evidence_ids"] = ["missing"]
+                invalid["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
                 code, error = post(port, invalid)
                 self.assertEqual(code, 400)
                 self.assertEqual(error["error"], "invalid_request")
@@ -183,10 +183,11 @@ class LocalAssessmentTests(unittest.TestCase):
         self.assertIn("non-clinical", result["notice"])
         self.assertEqual(result["substantiation"], "not_validated")
         self.assertEqual(result["storage"], "temporary_request_only")
+        self.assertEqual(result["example_status"], "synthetic_non_clinical")
 
     def test_missing_evidence_or_provenance_rejected(self):
         request = payload()
-        request["claim"]["evidence_ids"] = ["missing"]
+        request["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
         with self.assertRaises(RequestValidationError):
             temporary_request(request)
         request = payload()
@@ -223,7 +224,9 @@ class LocalAssessmentTests(unittest.TestCase):
             second_payload = payload()
             second_payload["evidence"][0]["id"] = "e-2"
             second_payload["claim"]["id"] = "c-2"
-            second_payload["claim"]["evidence_ids"] = ["e-2"]
+            second_payload["claim"]["relationships"] = [
+                {"evidence_id": "e-2", "relationship": "supports"}
+            ]
             second_payload["assessment"]["assessed_evidence_ids"] = ["e-2"]
             first = assess_local_request(
                 first_payload,
@@ -256,7 +259,9 @@ class LocalAssessmentTests(unittest.TestCase):
                 return SQLiteAssessmentRepository(database)
 
             invalid = payload()
-            invalid["claim"]["evidence_ids"] = ["does-not-exist"]
+            invalid["claim"]["relationships"] = [
+                {"evidence_id": "does-not-exist", "relationship": "supports"}
+            ]
             with self.assertRaises(RequestValidationError):
                 assess_local_request(
                     invalid,
@@ -281,7 +286,9 @@ class LocalAssessmentTests(unittest.TestCase):
                 request["evidence"][0]["id"] = f"e-{index}"
                 request["claim"]["id"] = f"c-{index}"
                 request["claim"]["statement"] = f"Synthetic concurrent claim {index}"
-                request["claim"]["evidence_ids"] = [f"e-{index}"]
+                request["claim"]["relationships"] = [
+                    {"evidence_id": f"e-{index}", "relationship": "supports"}
+                ]
                 request["assessment"]["assessed_evidence_ids"] = [f"e-{index}"]
                 result = assess_local_request(
                     request,

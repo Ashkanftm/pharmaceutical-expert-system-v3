@@ -14,6 +14,8 @@ from pharma_expert.domain import (
     Evidence,
     EvidenceConflict,
     EvidenceKind,
+    EvidenceClaimRelationship,
+    EvidenceRelationshipType,
     Provenance,
     UncertaintyLevel,
 )
@@ -44,8 +46,13 @@ class AssessmentWorkflowTests(unittest.TestCase):
         self,
     ) -> None:
         claim = self.workflow.submit_claim(
-            "claim-1", "A research claim requiring review.", ("e-1", "e-2")
+            "claim-1", "A research claim requiring review.",
+            (
+                EvidenceClaimRelationship("e-1", "claim-1", EvidenceRelationshipType.SUPPORTS),
+                EvidenceClaimRelationship("e-2", "claim-1", EvidenceRelationshipType.CONTRADICTS),
+            ),
         )
+        self.assertEqual([link.relationship for link in claim.relationships], [EvidenceRelationshipType.SUPPORTS, EvidenceRelationshipType.CONTRADICTS])
         conflict = EvidenceConflict(("e-1", "e-2"), "Results disagree.")
         assessment = self.workflow.assess_claim(
             claim.id,
@@ -64,7 +71,7 @@ class AssessmentWorkflowTests(unittest.TestCase):
         )
 
     def test_insufficient_evidence_is_inconclusive(self) -> None:
-        self.workflow.submit_claim("claim-1", "A research claim.", ("e-1",))
+        self.workflow.submit_claim("claim-1", "A research claim.", (EvidenceClaimRelationship("e-1", "claim-1", EvidenceRelationshipType.SUPPORTS),))
         assessment = self.workflow.assess_claim(
             "claim-1",
             outcome=AssessmentOutcome.INSUFFICIENT_EVIDENCE,
@@ -78,8 +85,8 @@ class AssessmentWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "at least one"):
             self.workflow.submit_claim("empty-claim", "Claim", ())
         with self.assertRaisesRegex(RecordNotFoundError, "missing"):
-            self.workflow.submit_claim("claim-1", "Claim", ("missing",))
-        self.workflow.submit_claim("claim-1", "Claim", ("e-1",))
+            self.workflow.submit_claim("claim-1", "Claim", (EvidenceClaimRelationship("missing", "claim-1", EvidenceRelationshipType.SUPPORTS),))
+        self.workflow.submit_claim("claim-1", "Claim", (EvidenceClaimRelationship("e-1", "claim-1", EvidenceRelationshipType.SUPPORTS),))
         with self.assertRaisesRegex(ValueError, "linked to the claim"):
             self.workflow.assess_claim(
                 "claim-1",

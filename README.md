@@ -1,5 +1,7 @@
 # Pharmaceutical Expert System V3
 
+> **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](AGENTS.md) before planning or modifying this project.
+
 V3 is an early implementation of an evidence-linked pharmaceutical assessment system. It contains validated, dependency-free Python domain models, an application workflow, a transport-neutral JSON API adapter, and a minimal React and TypeScript status shell. It does not make clinical decisions or scientific recommendations.
 
 ## Repository structure
@@ -101,6 +103,6 @@ The default API command above remains temporary and stores no records between re
 
     python -m pharma_expert.api.local_server --port 8000 --database ./local-data/assessments.sqlite3
 
-Create the local-data directory yourself before starting the server. The API remains loopback-only. The status endpoint reports persistent_local_file when this mode is active, and assessment responses carry the same storage mode. Records persist across requests and service restarts. Stop the API before deleting the database file to remove those records. Use synthetic or rights-cleared demonstration data only; this option does not add encryption, authentication, backup, or retention management.
+Create the local-data directory yourself before starting the server. The API remains loopback-only. The status endpoint reports persistent_local_file when this mode is active, and assessment responses carry the same storage mode. Records persist across requests and service restarts. Stop the API before deleting the database file to remove those records. Use synthetic demonstration data for project examples. The owner handles external legal and permitted-use determinations; the system does not assess or record them. This option does not add encryption, authentication, backup, or retention management.
 
 The frontend reads /api/status when it loads and displays the reported storage mode. If the status request fails or returns malformed content, it says the mode is unavailable rather than claiming temporary storage.

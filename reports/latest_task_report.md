@@ -2478,3 +2478,41 @@ CONFIDENCE_SCORE:
 
 NEXT_ACTION:
 Use the recorded delegation within its stated project scope.
+
+---
+
+REPORT_VERSION: 1.2
+TASK_ID: WP-4.1 / WP-4.2 / WP-4.3 final technical audit
+TASK_TYPE: technical audit and factual documentation correction
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Audit current WP-4.1/WP-4.2/WP-4.3 implementation, tests, prior run claims, and current Git state; correct factual reporting only.
+
+STATUS:
+AUDIT COMPLETE; implementation remains PARTIAL. No code changes made.
+
+FILES_ANALYZED:
+Scientific record domain and tests, SQLite repository and tests, WP-4.1/4.2/4.3 documents, conformance matrix, backend composition/API paths, and prior task report.
+
+FILES_CHANGED:
+reports/latest_task_report.md; docs/WP-4.1-data-contracts.md; docs/WP-4.2-scientific-record-persistence.md; docs/CATALOG_TO_PROFESSOR_IMPLEMENTATION_CONFORMANCE_MATRIX.md. All other current modified/untracked paths listed in the final response were present in the audit-start status snapshot and were left untouched. No claim is made that they predated task b324d196.
+
+IMPLEMENTATION_SUMMARY:
+WP-4.1 contracts and tests exist, but no scientific-record API/workflow integration was found. The existing FastAPI composition test exercises assessment records, not ScientificRecord. WP-4.2 SQLite `_connect()` closes after PRAGMA setup failure, but no injected failure regression test tests this path. WP-4.3 tests cover deterministic synthetic reconstruction, input integrity, exact method-version availability, and caller-supplied expected-output digest mismatch. Expected output digest is not persisted and persistent tamper-evident storage is absent.
+
+GIT STATUS RECONCILIATION:
+The task-start `git status --short` for task `b324d196` is available in the Codex Supervisor execution transcript, not as a repository artifact. Its captured initial untracked paths were `AGENTS.md`, `backend/src/pharma_expert/domain/scientific_records.py`, `backend/src/pharma_expert/infrastructure/postgres_repository.py`, `backend/src/pharma_expert/infrastructure/scientific_record_codec.py`, `backend/tests/test_postgres_scientific_records.py`, `backend/tests/test_scientific_records.py`, `docs/CATALOG_TO_PROFESSOR_IMPLEMENTATION_CONFORMANCE_MATRIX.md`, and `evidence/subplan_a/v3_working_baseline/catalog_to_professor_conformance_matrix.csv`. Later status captures include the additional untracked paths `docs/WP-4.1-data-contracts.md`, `docs/WP-4.2-scientific-record-persistence.md`, `docs/WP-4.3-evidence-provenance.md`, and `docs/work-packages/WP-4.1-evidence-claim-integrity.md`, which were absent from the captured initial status; their origin cannot be determined from these status captures. This reconciles the initial and later listings without asserting provenance beyond the transcript evidence.
+
+POSTGRESQL RUNS (SEPARATE):
+Earlier WP-4.2 run: its report records five PostgreSQL integration tests passed; full backend 98 passed, 2 platform skips, 119 subtests. This is historical report evidence and was not rerun during this audit.
+Current Windows run: full backend 93 passed, 7 skipped, 119 subtests; five PostgreSQL integration tests skipped because `PHARMA_TEST_POSTGRES_DSN` was unset. Focused scientific/SQLite run: 31 passed, two POSIX-only skips.
+
+VERIFICATION:
+`git diff --check` exited 0 after the documentation corrections; Git displayed only LF-to-CRLF working-copy notices. Current test outcomes above are from the recorded preceding run, not rerun for this audit.
+
+RISKS / OPEN ITEMS:
+WP-4.1 integration remains open. WP-4.2 canonical persistence/migration requirements and injected SQLite setup-failure regression coverage remain open. WP-4.3 remains bounded to synthetic reconstruction and caller-supplied digest checks; persistent tamper evidence remains open.
+
+NEXT ACTION:
+Implement and verify scientific-record application/API integration and remaining persistence requirements in their authorized work packages.

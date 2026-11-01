@@ -9,6 +9,8 @@ from pharma_expert.domain import (
     Evidence,
     EvidenceConflict,
     EvidenceKind,
+    EvidenceClaimRelationship,
+    EvidenceRelationshipType,
     Provenance,
     UncertaintyLevel,
 )
@@ -49,6 +51,12 @@ class DomainModelTests(unittest.TestCase):
     def test_claim_rejects_duplicate_evidence_links(self) -> None:
         with self.assertRaisesRegex(ValueError, "duplicates"):
             Claim("claim-1", "A bounded research claim.", ("e-1", "e-1"))
+
+    def test_claim_requires_one_typed_relationship_per_evidence(self) -> None:
+        with self.assertRaisesRegex(ValueError, "exactly one typed relationship"):
+            Claim("claim-1", "A claim", ("e-1",), ())
+        with self.assertRaisesRegex(ValueError, "exactly one typed relationship"):
+            Claim("claim-1", "A claim", ("e-1",), (EvidenceClaimRelationship("e-2", "claim-1", EvidenceRelationshipType.SUPPORTS),))
 
     def test_final_assessment_requires_explicit_findings(self) -> None:
         with self.assertRaisesRegex(ValueError, "requires outcome"):

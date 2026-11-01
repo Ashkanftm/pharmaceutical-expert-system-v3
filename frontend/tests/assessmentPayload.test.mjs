@@ -21,7 +21,8 @@ test('builds linked evidence and assessment payload with normalized provenance d
     new Date('2026-10-27T09:00:00Z'),
   );
   const evidenceId = payload.evidence[0].id;
-  assert.equal(payload.claim.evidence_ids[0], evidenceId);
+  assert.equal(payload.claim.relationships[0].evidence_id, evidenceId);
+  assert.equal(payload.claim.relationships[0].relationship, 'supports');
   assert.equal(payload.assessment.assessed_evidence_ids[0], evidenceId);
   assert.equal(
     payload.evidence[0].provenance.retrieved_at,
@@ -41,5 +42,32 @@ test('returns an actionable message for an invalid retrieval date', () => {
   assert.throws(
     () => buildAssessmentPayload({ ...form, retrievedAt: 'invalid' }),
     /valid source retrieval date/i,
+  );
+});
+
+test('preserves synthetic conflicting evidence as separate typed links', () => {
+  const payload = buildAssessmentPayload(
+    {
+      ...form,
+      secondSummary: 'Synthetic conflicting observation',
+      secondTitle: 'Synthetic source two',
+      secondUri: 'https://example.test/two',
+      secondRetrievedAt: '2026-10-27T09:00',
+      secondRelationship: 'contradicts',
+    },
+    new Date('2026-10-27T10:00:00Z'),
+  );
+  assert.equal(payload.evidence.length, 2);
+  assert.deepEqual(
+    payload.claim.relationships.map((link) => link.relationship),
+    ['supports', 'contradicts'],
+  );
+  assert.deepEqual(
+    payload.assessment.conflicts[0].evidence_ids,
+    payload.evidence.map((item) => item.id),
+  );
+  assert.deepEqual(
+    payload.assessment.assessed_evidence_ids,
+    payload.evidence.map((item) => item.id),
   );
 });

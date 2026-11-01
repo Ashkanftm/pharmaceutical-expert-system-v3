@@ -7,6 +7,7 @@ from pharma_expert.application import AssessmentRepository, InMemoryAssessmentRe
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 from pharma_expert.infrastructure.logging import configure_logging
 from pharma_expert.infrastructure.sqlite_repository import SQLiteAssessmentRepository
+from pharma_expert.infrastructure.postgres_repository import PostgreSQLScientificRecordRepository
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,11 +42,19 @@ def compose_local_assessment(database_path: str | None) -> LocalAssessmentRuntim
     )
 
 
+def compose_canonical_scientific_records(dsn: str | None = None) -> PostgreSQLScientificRecordRepository:
+    """Construct the canonical adapter only from an explicit DSN."""
+    if not dsn:
+        raise ConfigurationError("PHARMA_POSTGRES_DSN is required for canonical PostgreSQL storage")
+    return PostgreSQLScientificRecordRepository(dsn)
+
+
 __all__ = [
     "LocalAssessmentRuntime",
     "AssessmentRepository",
     "ConfigurationError",
     "compose_local_assessment",
+    "compose_canonical_scientific_records",
     "configure_runtime",
     "load_settings",
 ]

@@ -7,7 +7,7 @@ name = "pharma-expert"
 version = "0.1.0"
 description = "Foundational domain models for Pharmaceutical Expert System V3"
 requires-python = ">=3.11,<3.15"
-dependencies = ["fastapi==0.135.2", "pydantic==2.13.4", "uvicorn==0.41.0"]
+dependencies = ["fastapi==0.135.2", "pydantic==2.13.4", "uvicorn==0.41.0", "psycopg[binary]==3.2.10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -43,3 +43,7 @@ warn_redundant_casts = true
 warn_unused_ignores = true
 warn_return_any = true
 show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["psycopg", "psycopg.*"]
+ignore_missing_imports = true

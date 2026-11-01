@@ -10,7 +10,9 @@ from pharma_expert.domain import (
     AssessmentOutcome,
     Evidence,
     EvidenceConflict,
+    EvidenceClaimRelationship,
     EvidenceKind,
+    EvidenceRelationshipType,
     Provenance,
     UncertaintyLevel,
 )
@@ -36,6 +38,9 @@ class AssessmentApi:
                     source_uri=self._text(provenance, "source_uri"),
                     retrieved_at=self._timestamp(provenance, "retrieved_at"),
                     locator=self._optional_text(provenance, "locator"),
+                    source_version=self._optional_text(provenance, "source_version"),
+                    source_digest=self._optional_text(provenance, "source_digest"),
+                    processing_context=self._optional_text(provenance, "processing_context"),
                 ),
                 recorded_at=self._timestamp(payload, "recorded_at"),
             )
@@ -45,11 +50,21 @@ class AssessmentApi:
 
     def create_claim(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
-            evidence_ids = self._text_list(payload, "evidence_ids")
+            claim_id = self._text(payload, "id")
+            relationships = tuple(
+                EvidenceClaimRelationship(
+                    self._text(item, "evidence_id"), claim_id,
+                    EvidenceRelationshipType(self._text(item, "relationship")),
+                    self._optional_text(item, "source_locator"),
+                )
+                for item in self._mapping_list(payload, "relationships", default=[])
+            )
+            if not relationships:
+                raise ValueError("relationships must contain at least one evidence link")
             claim = self._workflow.submit_claim(
-                self._text(payload, "id"),
+                claim_id,
                 self._text(payload, "statement"),
-                evidence_ids,
+                relationships,
             )
             return _json_object(claim)
         except (KeyError, TypeError, ValueError) as error:

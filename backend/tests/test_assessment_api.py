@@ -24,6 +24,9 @@ class AssessmentApiTests(unittest.TestCase):
                 "source_uri": "https://example.test/source/1",
                 "retrieved_at": "2026-10-27T08:00:00Z",
                 "locator": "section 2",
+                "source_version": "v1",
+                "source_digest": "sha256:synthetic",
+                "processing_context": "synthetic fixture import",
             },
             "recorded_at": "2026-10-27T08:00:00Z",
         }
@@ -52,7 +55,7 @@ class AssessmentApiTests(unittest.TestCase):
                 "claim": {
                     "id": "claim-1",
                     "statement": "A claim.",
-                    "evidence_ids": ["e-1"],
+                    "relationships": [{"evidence_id": "e-1", "relationship": "supports"}],
                 },
                 "assessment": {
                     "outcome": "supported",
@@ -64,6 +67,9 @@ class AssessmentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["claim"]["status"], "under_review")
+        self.assertEqual(response.json()["example_status"], "synthetic_non_clinical")
+        self.assertEqual(response.json()["substantiation"], "not_validated")
+        self.assertEqual(response.json()["claim"]["relationships"][0]["relationship"], "supports")
         self.assertIn(
             "/api/v1/assessments", client.get("/openapi.json").json()["paths"]
         )
@@ -183,7 +189,7 @@ class AssessmentApiTests(unittest.TestCase):
     def test_complete_json_compatible_workflow(self) -> None:
         evidence = self.api.create_evidence(self.evidence_payload)
         claim = self.api.create_claim(
-            {"id": "claim-1", "statement": "A research claim.", "evidence_ids": ["e-1"]}
+            {"id": "claim-1", "statement": "A research claim.", "relationships": [{"evidence_id": "e-1", "relationship": "supports"}]}
         )
         assessment = self.api.create_assessment(
             "claim-1",
@@ -200,6 +206,7 @@ class AssessmentApiTests(unittest.TestCase):
         )
         self.assertEqual(claim["status"], "under_review")
         self.assertEqual(assessment["outcome"], "supported")
+        self.assertEqual(evidence["provenance"]["source_version"], "v1")
         self.assertEqual(assessment["updated_at"], "2026-10-27T08:00:00+00:00")
 
     def test_rejects_invalid_enum_and_unzoned_timestamp(self) -> None:
@@ -214,8 +221,13 @@ class AssessmentApiTests(unittest.TestCase):
     def test_rejects_non_array_evidence_links(self) -> None:
         with self.assertRaisesRegex(RequestValidationError, "must be an array"):
             self.api.create_claim(
-                {"id": "claim-1", "statement": "A claim.", "evidence_ids": "e-1"}
+                {"id": "claim-1", "statement": "A claim.", "relationships": "e-1"}
             )
+
+    def test_claim_relationship_types_are_required_and_bounded(self) -> None:
+        self.api.create_evidence(self.evidence_payload)
+        with self.assertRaises(RequestValidationError):
+            self.api.create_claim({"id": "claim-1", "statement": "Claim", "relationships": [{"evidence_id": "e-1", "relationship": "invented"}]})
 
     def test_rejects_blank_evidence_identifier_and_uri_surrounding_whitespace(
         self,

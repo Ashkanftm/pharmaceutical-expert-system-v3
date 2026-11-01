@@ -20,10 +20,21 @@ from pharma_expert.domain import (
     Claim,
     ClaimStatus,
     Evidence,
+    EvidenceClaimRelationship,
     EvidenceConflict,
     EvidenceKind,
+    EvidenceRelationshipType,
+    EvidenceStatus,
     Provenance,
+    ScientificRecord,
     UncertaintyLevel,
+)
+from pharma_expert.infrastructure.scientific_record_codec import (
+    decode_scientific_record,
+    encode_scientific_record,
+)
+from pharma_expert.infrastructure.scientific_record_codec import (
+    encode_value as _encode,
 )
 
 
@@ -79,6 +90,28 @@ class SQLiteAssessmentRepository:
                 connection.execute(
                     "CREATE INDEX IF NOT EXISTS assessments_by_claim ON assessments(claim_id)"
                 )
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS scientific_records (id TEXT PRIMARY KEY, version TEXT NOT NULL, record_json TEXT NOT NULL)"
+                )
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS schema_version (singleton INTEGER PRIMARY KEY CHECK (singleton=1), version INTEGER NOT NULL CHECK (version>=0))"
+                )
+                if connection.execute("SELECT 1 FROM schema_version LIMIT 1").fetchone() is None:
+                    connection.execute("INSERT INTO schema_version(singleton, version) VALUES (1, 0)")
+                row = connection.execute(
+                    "SELECT version FROM schema_version WHERE singleton=1"
+                ).fetchone()
+                if row is None:
+                    connection.execute(
+                        "INSERT INTO schema_version(singleton, version) VALUES (1, 1)"
+                    )
+                elif row["version"] > 1:
+                    raise ValueError("database schema version is newer than supported")
+                elif row["version"] < 1:
+                    connection.execute(
+                        "UPDATE schema_version SET version=1 WHERE singleton=1"
+                    )
+            self._validate_initialized_schema()
         except sqlite3.Error as error:
             raise ValueError(
                 "database file could not be opened or initialized"
@@ -99,7 +132,7 @@ class SQLiteAssessmentRepository:
             raise ValueError(
                 "existing database file is not a readable SQLite database"
             ) from error
-        expected = {"evidence", "claims", "assessments"}
+        expected = {"evidence", "claims", "assessments", "scientific_records", "schema_version"}
         if existing and not existing.issubset(expected):
             raise ValueError(
                 "database contains unrelated tables; choose a dedicated database file"
@@ -108,6 +141,8 @@ class SQLiteAssessmentRepository:
             "evidence": {"id", "record_json"},
             "claims": {"id", "record_json"},
             "assessments": {"id", "claim_id", "record_json"},
+            "scientific_records": {"id", "version", "record_json"},
+            "schema_version": {"singleton", "version"},
         }
         try:
             with closing(sqlite3.connect(self.database_path, timeout=5)) as connection:
@@ -123,7 +158,7 @@ class SQLiteAssessmentRepository:
                         for row in sorted(table_info, key=lambda row: row[5])
                         if row[5] > 0
                     ]
-                    if primary_key_columns != ["id"]:
+                    if primary_key_columns != (["singleton"] if table == "schema_version" else ["id"]):
                         raise ValueError(
                             "database schema is incompatible; choose a dedicated database file"
                         )
@@ -143,6 +178,30 @@ class SQLiteAssessmentRepository:
                 "existing database file has an unreadable schema"
             ) from error
 
+    def _validate_initialized_schema(self) -> None:
+        self._validate_existing_schema()
+
+    def add_scientific_record(self, record: ScientificRecord) -> None:
+        self._write(lambda connection: self._add_scientific_record_on(connection, record))
+
+    @staticmethod
+    def _add_scientific_record_on(connection: sqlite3.Connection, record: ScientificRecord) -> None:
+        payload = encode_scientific_record(record)
+        connection.execute(
+            "INSERT INTO scientific_records(id, version, record_json) VALUES (?, ?, ?)",
+            (record.id, record.version, payload),
+        )
+
+    def get_scientific_record(self, record_id: str) -> ScientificRecord | None:
+        try:
+            with closing(self._connect()) as connection:
+                row = connection.execute(
+                    "SELECT record_json FROM scientific_records WHERE id=?", (record_id,)
+                ).fetchone()
+                return decode_scientific_record(row["record_json"]) if row else None
+        except sqlite3.OperationalError as error:
+            raise StorageUnavailableError("local scientific-record storage is unavailable") from error
+
     @contextmanager
     def transaction(self) -> Iterator["SQLiteAssessmentRepository._Transaction"]:
         """Group a multi-record workflow request into one database transaction."""
@@ -156,8 +215,12 @@ class SQLiteAssessmentRepository:
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database_path, timeout=5)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+        except BaseException:
+            connection.close()
+            raise
         return connection
 
     class _Transaction:
@@ -189,6 +252,9 @@ class SQLiteAssessmentRepository:
 
         def add_assessment(self, assessment: Assessment) -> None:
             self.repository._add_assessment_on(self.connection, assessment)
+
+        def add_scientific_record(self, record: ScientificRecord) -> None:
+            self.repository._add_scientific_record_on(self.connection, record)
 
     def add_evidence(self, evidence: Evidence) -> None:
         self._insert("evidence", evidence.id, _encode(evidence))
@@ -288,32 +354,16 @@ class SQLiteAssessmentRepository:
             ) from error
 
 
-def _encode(value: Any) -> Any:
-    if isinstance(value, datetime):
-        return value.isoformat()
-    if hasattr(value, "value"):
-        return value.value
-    if isinstance(value, tuple):
-        return [_encode(item) for item in value]
-    if isinstance(value, list):
-        return [_encode(item) for item in value]
-    if isinstance(value, dict):
-        return {key: _encode(item) for key, item in value.items()}
-    if hasattr(value, "__dataclass_fields__"):
-        return {
-            name: _encode(getattr(value, name)) for name in value.__dataclass_fields__
-        }
-    return value
-
-
 def _provenance(data: dict[str, Any]) -> Provenance:
     return Provenance(
         data["source_title"],
         data["source_uri"],
         datetime.fromisoformat(data["retrieved_at"]),
-        data["locator"],
+        data.get("locator"),
+        data.get("source_version"),
+        data.get("source_digest"),
+        data.get("processing_context"),
     )
-
 
 def _evidence(data: dict[str, Any]) -> Evidence:
     return Evidence(
@@ -322,6 +372,8 @@ def _evidence(data: dict[str, Any]) -> Evidence:
         data["summary"],
         _provenance(data["provenance"]),
         datetime.fromisoformat(data["recorded_at"]),
+        EvidenceStatus(data.get("status", "current")),
+        data.get("supersedes_evidence_id"),
     )
 
 
@@ -330,6 +382,13 @@ def _claim(data: dict[str, Any]) -> Claim:
         data["id"],
         data["statement"],
         tuple(data["evidence_ids"]),
+        tuple(
+            EvidenceClaimRelationship(
+                item["evidence_id"], item["claim_id"],
+                EvidenceRelationshipType(item["relationship"]),
+            )
+            for item in data.get("relationships", [])
+        ),
         ClaimStatus(data["status"]),
     )
 
@@ -340,13 +399,9 @@ def _assessment(data: dict[str, Any]) -> Assessment:
         for item in data["conflicts"]
     )
     return Assessment(
-        data["id"],
-        data["claim_id"],
-        AssessmentStatus(data["status"]),
+        data["id"], data["claim_id"], AssessmentStatus(data["status"]),
         AssessmentOutcome(data["outcome"]) if data["outcome"] else None,
         UncertaintyLevel(data["uncertainty"]) if data["uncertainty"] else None,
-        data["rationale"],
-        tuple(data["assessed_evidence_ids"]),
-        conflicts,
+        data["rationale"], tuple(data["assessed_evidence_ids"]), conflicts,
         datetime.fromisoformat(data["updated_at"]),
     )

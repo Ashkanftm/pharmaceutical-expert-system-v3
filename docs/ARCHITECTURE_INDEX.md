@@ -1,5 +1,9 @@
 # Architecture index
 
+> **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](../AGENTS.md) before planning or modifying this project.
+
+The controlling scientific/technical scope boundary is recorded in [`docs/DECISIONS.md`](DECISIONS.md) under **Pharmaceutical Expert System scope boundary (2026-11-01)** and summarized in [`docs/V3_WORKING_BASELINE.md`](V3_WORKING_BASELINE.md). System architecture excludes governance, legal/regulatory, licensing/permitted-use, and organizational approval decisions.
+
 ## Accepted WP-3.1 baseline (2026-10-31)
 
 **Status: FORMALLY ACCEPTED by the owner, 2026-10-31.** The approved WP-3.1 module-boundary and composition architecture in this index is the accepted architectural baseline. Acceptance covers module boundaries, composition ownership, API entry-point responsibilities, dependency direction, adapter contracts, boundary tests, and the verification evidence recorded in `reports/wp-3.1-module-boundaries-execution-report.md`. It applies only to WP-3.1 and does not accept unrelated work packages or claim unimplemented capabilities. The prior readiness recommendation is retained as historical evidence and superseded by the owner acceptance and final closure record.

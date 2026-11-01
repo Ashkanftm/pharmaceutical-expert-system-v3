@@ -12,6 +12,7 @@ from pharma_expert.domain import (
     ClaimStatus,
     Evidence,
     EvidenceConflict,
+    EvidenceClaimRelationship,
     UncertaintyLevel,
 )
 
@@ -88,14 +89,20 @@ class AssessmentWorkflow:
         return evidence
 
     def submit_claim(
-        self, claim_id: str, statement: str, evidence_ids: tuple[str, ...]
+        self, claim_id: str, statement: str,
+        relationships: tuple[EvidenceClaimRelationship, ...]
     ) -> Claim:
+        evidence_ids = tuple(item.evidence_id for item in relationships)
         if not evidence_ids:
             raise ValueError(
                 "a submitted claim must reference at least one evidence record"
             )
         self._require_evidence(evidence_ids)
-        claim = Claim(claim_id, statement, evidence_ids, ClaimStatus.UNDER_REVIEW)
+        if any(item.claim_id != claim_id for item in relationships):
+            raise ValueError("relationship claim id must match the submitted claim")
+        claim = Claim(
+            claim_id, statement, evidence_ids, relationships, ClaimStatus.UNDER_REVIEW
+        )
         self._repository.add_claim(claim)
         return claim
 

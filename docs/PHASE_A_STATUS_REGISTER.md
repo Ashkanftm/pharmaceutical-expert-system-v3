@@ -6,6 +6,8 @@
 
 **2026-10-28 operative clarification:** The owner-approved corrections for L01-S01-C04, L01-S01-C05, L02-S10-C04, and L03-S10-C05 are resolved for the V3 working extraction. The preserved 170 exact / 4 `MISMATCH_NO_EXACT_SEQUENCE` result belongs to the separate historical V2 v1.6-to-Document-03 comparison and does not reopen those corrections or independently validate the V3 CSV. This clarification does not close WP-2.1 while Git baseline/index/commit issues remain.
 
+**2026-11-01 scope update:** The active owner-approved Pharmaceutical Expert System boundary in `docs/DECISIONS.md` places governance, legal/regulatory, rights/licensing, and organizational approval matters outside system scope. Rows below that previously requested such determinations from project/system artifacts describe external owner responsibilities, not system closure criteria; this note does not alter their dated 2026-10-28 evidence snapshot.
+
 This is a dated evidence snapshot, not timeless truth. A later update must add a new dated snapshot or changelog entry. Do not erase prior statuses. Status tags mean: `OPEN` = required evidence is absent or an owner decision is needed; `PARTIAL` = some supporting evidence exists but closure evidence is incomplete; `PROVISIONAL` = analysis or planning material is not an approved completion record; `COMPLETE` may be used only when the applicable evidence and acceptance record are present.
 
 ## Item-level snapshot

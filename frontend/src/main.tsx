@@ -9,7 +9,11 @@ type Result = {
   claim: {
     id: string;
     statement: string;
-    evidence_ids: string[];
+    relationships: {
+      evidence_id: string;
+      claim_id: string;
+      relationship: string;
+    }[];
     status: string;
   };
   evidence: {
@@ -20,7 +24,11 @@ type Result = {
       source_uri: string;
       retrieved_at: string;
       locator?: string;
+      source_version?: string;
+      source_digest?: string;
+      processing_context?: string;
     };
+    status: string;
   }[];
   assessment: {
     status: string;
@@ -32,6 +40,7 @@ type Result = {
   notice: string;
   storage: string;
   substantiation: string;
+  example_status: string;
 };
 
 export function App() {
@@ -41,6 +50,11 @@ export function App() {
   const [uri, setUri] = useState('');
   const [retrievedAt, setRetrievedAt] = useState('');
   const [locator, setLocator] = useState('');
+  const [secondSummary, setSecondSummary] = useState('');
+  const [secondTitle, setSecondTitle] = useState('');
+  const [secondUri, setSecondUri] = useState('');
+  const [secondRetrievedAt, setSecondRetrievedAt] = useState('');
+  const [secondRelationship, setSecondRelationship] = useState('contradicts');
   const [rationale, setRationale] = useState('');
   const [uncertainty, setUncertainty] = useState('not_estimated');
   const [outcome, setOutcome] = useState('insufficient_evidence');
@@ -91,6 +105,11 @@ export function App() {
         uri,
         retrievedAt,
         locator,
+        secondSummary,
+        secondTitle,
+        secondUri,
+        secondRetrievedAt,
+        secondRelationship,
         rationale,
         uncertainty,
         outcome,
@@ -170,6 +189,53 @@ export function App() {
           Source locator (optional)
           <input value={locator} onChange={(e) => setLocator(e.target.value)} />
         </label>
+        <h3>Second synthetic source (optional)</h3>
+        <label>
+          Second evidence summary
+          <input
+            value={secondSummary}
+            onChange={(e) => setSecondSummary(e.target.value)}
+          />
+        </label>
+        <label>
+          Second source title
+          <input
+            value={secondTitle}
+            onChange={(e) => setSecondTitle(e.target.value)}
+          />
+        </label>
+        <label>
+          Second source URI
+          <input
+            type="url"
+            value={secondUri}
+            onChange={(e) => setSecondUri(e.target.value)}
+          />
+        </label>
+        <label>
+          Second retrieved at
+          <input
+            type="datetime-local"
+            value={secondRetrievedAt}
+            onChange={(e) => setSecondRetrievedAt(e.target.value)}
+          />
+        </label>
+        <label>
+          Relationship
+          <select
+            value={secondRelationship}
+            onChange={(e) => setSecondRelationship(e.target.value)}
+          >
+            <option value="contradicts">Contradicts</option>
+            <option value="qualifies">Qualifies</option>
+            <option value="supports">Supports</option>
+          </select>
+        </label>
+        <p>
+          Source version, digest, and processing context are absent unless
+          supplied by an integrated source processing path; this form does not
+          fabricate them.
+        </p>
         <h2>Recorded assessment</h2>
         <label>
           Outcome
@@ -230,13 +296,29 @@ export function App() {
           <p>
             <strong>Scientific substantiation:</strong> {result.substantiation}
           </p>
+          <p>
+            <strong>Example:</strong> {result.example_status}
+          </p>
           <h3>Linked evidence</h3>
           <ul>
             {result.evidence
-              .filter((item) => result.claim.evidence_ids.includes(item.id))
+              .filter((item) =>
+                result.claim.relationships.some(
+                  (link) => link.evidence_id === item.id,
+                ),
+              )
               .map((item) => (
                 <li key={item.id}>
                   <p>{item.summary}</p>
+                  <p>
+                    <strong>Relationship to claim:</strong>{' '}
+                    {result.claim.relationships.find(
+                      (link) => link.evidence_id === item.id,
+                    )?.relationship ?? 'missing'}
+                  </p>
+                  <p>
+                    <strong>Evidence status:</strong> {item.status}
+                  </p>
                   <p>
                     {item.provenance.source_title} · Retrieved{' '}
                     {formatRetrievedAt(item.provenance.retrieved_at)}
@@ -245,6 +327,17 @@ export function App() {
                       : ''}
                   </p>
                   <p>Source: {item.provenance.source_uri}</p>
+                  {item.provenance.source_version && (
+                    <p>Version: {item.provenance.source_version}</p>
+                  )}
+                  {item.provenance.source_digest && (
+                    <p>Digest: {item.provenance.source_digest}</p>
+                  )}
+                  {item.provenance.processing_context && (
+                    <p>
+                      Processing context: {item.provenance.processing_context}
+                    </p>
+                  )}
                 </li>
               ))}
           </ul>

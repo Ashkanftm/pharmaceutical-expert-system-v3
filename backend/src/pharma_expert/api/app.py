@@ -42,10 +42,15 @@ class EvidenceRequest(StrictRequest):
     recorded_at: str
 
 
+class EvidenceRelationshipRequest(StrictRequest):
+    evidence_id: str
+    relationship: str
+
+
 class ClaimRequest(StrictRequest):
     id: str
     statement: str
-    evidence_ids: list[str]
+    relationships: list[EvidenceRelationshipRequest]
 
 
 class AssessmentRequest(StrictRequest):

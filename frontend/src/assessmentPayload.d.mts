@@ -8,6 +8,11 @@ type AssessmentForm = {
   rationale: string;
   uncertainty: string;
   outcome: string;
+  secondSummary?: string;
+  secondTitle?: string;
+  secondUri?: string;
+  secondRetrievedAt?: string;
+  secondRelationship?: string;
 };
 
 export function buildAssessmentPayload(

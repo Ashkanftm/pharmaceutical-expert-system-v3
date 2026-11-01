@@ -28,4 +28,4 @@ General autonomous orchestration; external model/tool calls; real patient data; 
 
 ## Dependencies and risks
 
-Use the six V.3 requirements in `evidence/subplan_a/v3_working_baseline/requirements_architecture_v3_working.csv` and the working baseline in `docs/V3_WORKING_BASELINE.md`. The present frontend is disconnected and the repository adapter is in memory, so both integration and data persistence/labeling require explicit implementation choices. Any data beyond synthetic or rights-cleared demonstration material must resolve GAP-07 first.
+Use the six V.3 requirements in `evidence/subplan_a/v3_working_baseline/requirements_architecture_v3_working.csv` and the working baseline in `docs/V3_WORKING_BASELINE.md`. The present frontend is disconnected and the repository adapter is in memory, so both integration and data persistence/labeling require explicit implementation choices. Use synthetic demonstration material; any external legal or permitted-use decisions remain the owner's responsibility and are not system checks or workflows.

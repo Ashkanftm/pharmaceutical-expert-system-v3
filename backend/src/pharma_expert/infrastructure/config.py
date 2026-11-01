@@ -13,6 +13,7 @@ class Settings:
     host: str = "127.0.0.1"
     port: int = 8000
     database_path: str | None = None
+    postgres_dsn: str | None = None
     log_level: str = "INFO"
 
     @classmethod
@@ -36,4 +37,5 @@ class Settings:
                 "PHARMA_LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR, or CRITICAL"
             )
         database = env.get("PHARMA_DATABASE") or None
-        return cls(host=host, port=port, database_path=database, log_level=level)
+        postgres_dsn = env.get("PHARMA_POSTGRES_DSN") or None
+        return cls(host=host, port=port, database_path=database, postgres_dsn=postgres_dsn, log_level=level)

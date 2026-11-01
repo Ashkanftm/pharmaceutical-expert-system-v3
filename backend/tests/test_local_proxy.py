@@ -110,7 +110,7 @@ class LocalProxyTests(unittest.TestCase):
             "claim": {
                 "id": "proxy-c",
                 "statement": "Synthetic test claim",
-                "evidence_ids": ["proxy-e"],
+                "relationships": [{"evidence_id": "proxy-e", "relationship": "supports"}],
             },
             "assessment": {
                 "outcome": "insufficient_evidence",
@@ -129,7 +129,7 @@ class LocalProxyTests(unittest.TestCase):
             result = json.load(response)
             self.assertEqual(response.status, 200)
             self.assertIn("non-clinical", result["notice"])
-        payload["claim"]["evidence_ids"] = ["missing"]
+        payload["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
         request = Request(
             self.base + "/api/assessments",
             data=json.dumps(payload).encode(),

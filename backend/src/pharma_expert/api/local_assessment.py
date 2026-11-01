@@ -91,4 +91,5 @@ def _record_assessment(
         "notice": NOTICE,
         "storage": storage_mode,
         "substantiation": "not_validated",
+        "example_status": "synthetic_non_clinical",
     }

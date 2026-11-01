@@ -1,5 +1,29 @@
 # Architecture decisions
 
+## Owner adoption of V2 Project Catalog v0.9 for V3 (2026-11-01)
+
+Decision: The owner explicitly states that the V2 Project Catalog v0.9 remains owner-approved for implementation in V3. This conversation decision makes V2 v0.9 the controlling requirements source for V3 Catalog-to-work-package traceability. It authorizes requirements interpretation, design, implementation planning, and traceability. It does not authorize a specific implementation operation, establish implementation/verification/acceptance, or change V3's separately approved scope boundaries.
+
+Controlling V3 baseline identity: **V2 Project Catalog v0.9 (owner-approved; adopted for V3 on 2026-11-01)**. The owner's selection of v0.9 controls V3 requirements interpretation and Catalog-to-work-package traceability. It is a requirements baseline identity, not a claim that a physical v0.9 file is present.
+
+Available source evidence: the located carrier is `Document/owner files/Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)/release/03_Project_Catalog_v1.0_CONTENT_REISSUE.docx`. Its header identifies “V2 Catalog v1.0 — content-identical reissue of approved v0.9” and says v1.0 supersedes v0.9 for its current-use context. Preserve that physical identity; the file is a carrier/reissue record, not the controlling V3 baseline identity. Existing comparison evidence records 78,508 bytes and SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`; the original v0.9 bytes were not located. The owner-selected baseline identity must not be conflated with independent verification of carrier text against v0.9: exact historical byte identity and equivalence remain UNVERIFIED. Do not assert a v0.9 hash or file presence. Use clause IDs/content demonstrably matching the carrier, preserve exact source references, and record discrepancies for reconciliation.
+
+Status: V3 applicability/adoption DECIDED by owner; exact historical v0.9 source-byte identity remains UNVERIFIED. No Catalog source artifact was changed.
+
+Authority: Explicit owner instruction in this conversation, 2026-11-01. No signed record or hash for v0.9 is asserted.
+
+## Pharmaceutical Expert System scope boundary (2026-11-01)
+
+Decision: The Pharmaceutical Expert System is limited to scientific and technical operations. Governance; legal or regulatory interpretation or compliance; licensing, copyright, and permitted-use assessment; ownership; authority; delegation; approval; authorization; institutional policy; and administrative decisions are entirely outside project scope and remain the owner's responsibility externally. The system must not implement, enforce, interpret, collect, or decide these matters. Do not add workflows, metadata fields, validation rules, approval gates, quarantine triggers, or automated decisions for them. This boundary does not assert that external legal or institutional obligations do not exist.
+
+Technical safeguards necessary for software and data integrity and security remain in scope, including filesystem permissions, authentication strictly for technical system security, and corruption prevention. These safeguards must not make organizational or legal authorization or governance decisions. Scientific and technical processing controls remain in scope, including data contracts, provenance needed for scientific reproducibility, integrity checks, extraction reliability, scientific quality, validation, and reproducibility. Do not add license-related metadata or checks.
+
+Impact: This decision controls V3 scope and architecture. Active V3 documents that assign external governance, legal, licensing, rights, or approval determinations to the system or make them system workflows are superseded to that extent. Historical records and execution reports remain unchanged.
+
+Status: ACTIVE; owner-approved project boundary.
+
+Date: 2026-11-01
+
 ## V3 owner project authority delegation (2026-10-31)
 
 Decision: The owner retains ownership of all Pharmaceutical Expert System V3 project resources and systems; ownership is not transferred. The assistant is granted permission to access and modify the project. The assistant is authorized to execute processes related to the project. The assistant is authorized to change protected project components and governance rules.
@@ -47,13 +71,13 @@ Date: 2026-10-30
 
 Decision: Explicit owner instructions and exact-scope owner decisions are mandatory within their stated scope. Apply the latest attributable decision that explicitly supersedes an earlier decision for that same scope; preserve earlier records as history. A decision about an archive selection, document baseline, or work package does not silently extend to other scopes. Where owner records conflict and no later competent decision resolves the conflict, record the conflict as open and do not infer approval, authority, or gate status.
 
-Current V.3 direction: V.3 is a greenfield, personal, local, non-clinical educational/presentation project. V.2 is documentary lineage and historical input unless an exact V.3 requirement adopts it. Historical V.2 gate records do not authorize V.3 implementation. Use synthetic or rights-cleared data; exclude identifiable patient data, clinical claims/recommendations, public exposure, external actions, and production use absent a separate decision. Subplan A source/gate status remains HOLD / NOT PASSED; structural validators and WP completion do not pass gates.
+Current V.3 direction: V.3 is a greenfield, personal, local, non-clinical educational/presentation project. V.2 is documentary lineage and historical input unless an exact V.3 requirement adopts it. Historical V.2 gate records do not authorize V.3 implementation. Use synthetic data for project examples; exclude identifiable patient data, clinical claims/recommendations, public exposure, external actions, and production use absent a separate technical scope decision. External legal, licensing, and permitted-use decisions remain the owner's responsibility under the active Pharmaceutical Expert System scope boundary. Subplan A source/gate status remains HOLD / NOT PASSED; structural validators and WP completion do not pass gates.
 
 Source precedence: (1) current explicit owner instructions and exact-scope owner decisions; (2) exact-byte, currently approved sources within the authority and scope they establish; (3) source registers, change records, and derived readiness/evidence records within their stated evidentiary scope; (4) V.3 working interpretations and implementation records. Derived records cannot approve source packages, appoint roles, grant permissions, authorize execution, or decide gates. Keep ownership, access/change permission, process authorization, and authority to alter protected rules separate.
 
 Resolved scoped precedence: owner disposition PA-PHASEA-OWNER-DISPOSITION-2026-10-27-01 selects archive SHA-256 584dc7b58e500934d58df40408b181be010fdbbef62e0a8fb06e168000431b72 for active V.2 documentation/PA-00A archive selection, superseding the 090 archive only for that selection. The separate exact v2.2 package approval sidecar binds SHA-256 090b0950dde8aded4ae0b4d4c6b425294afee8f5931a69cff13ba63c6b3391f8. Later PA-00B lineage report records that the 584 archive differs in Documents 06â€“09 and 13 package-control members and says approval applicability remains open; release index v2.5 repeats that boundary. Because these records conflict in release recency and scope interpretation, do not treat 584 as extending the sidecar approval to those differing members. For exact package-approval claims, 090 remains the sidecar-bound artifact; 584 remains the owner-selected archive for the limited PA-00A selection.
 
-Other currently bounded V.2 controls recorded by PA-FU release v2.5 and the lineage report: Roadmap v1.7, GDODR v1.0, governance/readiness requirements v1.3, and Project Catalog v1.0 under DCR-PA-FU-011. Their documentary authority does not itself appoint roles, grant permissions, authorize execution, or pass gates. Open decisions include package approval applicability/CON-01, missing requested D02 rev15.8 and D04 v1.2, missing named two-subplan plan v2.1, S0-G0 applicability/current G0 status, and GAP-07 readiness requirements. Resolve each only through competent attributable exact-scope evidence.
+Other currently bounded V.2 controls recorded by PA-FU release v2.5 and the lineage report: Roadmap v1.7, GDODR v1.0, governance/readiness requirements v1.3, and Project Catalog v1.0 under DCR-PA-FU-011. The Catalog v1.0 entry describes historical V.2 source authority and does not control V3; V3's controlling Catalog identity is v0.9 by the 2026-11-01 owner decision above. These documentary authorities do not themselves appoint roles, grant permissions, authorize execution, or pass gates. Open decisions include package approval applicability/CON-01, missing requested D02 rev15.8 and D04 v1.2, missing named two-subplan plan v2.1, S0-G0 applicability/current G0 status, and GAP-07 readiness requirements. Resolve each only through competent attributable exact-scope evidence.
 
 Controlling V.3 implementation boundary is detailed in `docs/V3_WORKING_BASELINE.md`; repository/application architecture decisions below remain subordinate to these scope and authority limits. `evidence/subplan_a/authority_decision_20261027T1354_candidate_v1/` and V.2 records are retained evidence, not new owner decisions.
 
@@ -122,7 +146,7 @@ Reason:
 The working baseline and repository boundary identify durable local storage as a possible next step. A replaceable adapter allows persistence without moving storage concerns into the domain/workflow. Opt-in avoids silently changing WP-V3-01's temporary behavior.
 
 Data boundary:
-The SQLite file is local and may contain user-entered assessment data. The containing directory must already exist; the application does not create arbitrary directories. The status endpoint and assessment responses identify persistent mode. The operator stops the server before deleting the file. No encryption, authentication, backups, automated retention, or personal-data processing is introduced. Synthetic or rights-cleared data only.
+The SQLite file is local and may contain user-entered assessment data. The containing directory must already exist; the application does not create arbitrary directories. The status endpoint and assessment responses identify persistent mode. The operator stops the server before deleting the file. No encryption, authentication, backups, automated retention, or personal-data processing is introduced. Use synthetic project examples; external legal/permitted-use determinations are outside the system.
 
 Status:
 IMPLEMENTED â€” bounded next-package interpretation, not a previously approved WP-V3-02 specification.

@@ -6,7 +6,7 @@
 
 ## Objective and boundaries
 
-Persist existing evidence-linked assessment records through requests and service restarts without changing assessment semantics. Keep the API bound to loopback. Use synthetic or rights-cleared demonstration data only. The operator chooses and manages the local database file. There is no encryption, authentication, backup/restore, automatic retention, deletion UI, or schema migration policy. Stop the service before manually deleting the selected DB file.
+Persist existing evidence-linked assessment records through requests and service restarts without changing assessment semantics. Keep the API bound to loopback. Use synthetic demonstration data for project examples. External legal or permitted-use determinations remain the owner's responsibility and are not system functions. The operator chooses and manages the local database file. There is no encryption, authentication, backup/restore, automatic retention, deletion UI, or schema migration policy. Stop the service before manually deleting the selected DB file.
 
 ## Acceptance criteria
 

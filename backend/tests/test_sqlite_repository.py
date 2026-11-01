@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from pharma_expert.application import AssessmentWorkflow, DuplicateRecordError
@@ -9,9 +10,21 @@ from pharma_expert.domain import (
     AssessmentStatus,
     ClaimStatus,
     Evidence,
+    EvidenceClaimRelationship,
     EvidenceConflict,
     EvidenceKind,
+    EvidenceRelationshipType,
+    EvidenceStatus,
+    MissingReason,
+    MissingValue,
     Provenance,
+    ProvenanceLink,
+    QualityFlag,
+    Quantity,
+    RecordKind,
+    RecordNature,
+    ScientificRecord,
+    SourceMetadata,
     UncertaintyLevel,
 )
 from pharma_expert.infrastructure import SQLiteAssessmentRepository
@@ -48,7 +61,11 @@ class SQLiteRepositoryTests(unittest.TestCase):
         workflow.register_evidence(item)
         workflow.register_evidence(evidence("e-2"))
         claim = workflow.submit_claim(
-            "claim-1", "Synthetic bounded claim", ("e-1", "e-2")
+            "claim-1", "Synthetic bounded claim",
+            (
+                EvidenceClaimRelationship("e-1", "claim-1", EvidenceRelationshipType.SUPPORTS),
+                EvidenceClaimRelationship("e-2", "claim-1", EvidenceRelationshipType.CONTRADICTS),
+            )
         )
         conflict = EvidenceConflict(("e-1", "e-2"), "Synthetic sources differ")
         assessment = workflow.assess_claim(
@@ -69,12 +86,86 @@ class SQLiteRepositoryTests(unittest.TestCase):
             reopened.get_assessment("assessment-1").status, AssessmentStatus.COMPLETED
         )
 
+    def test_scientific_record_round_trip_preserves_typed_values_and_provenance(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = ScientificRecord(
+            "experiment:one", RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            SourceMetadata("synthetic", "fixture-1", "1", "Fixture"),
+            (("concentration", Quantity(Decimal("1.25"), "mg", "mass")),
+             ("limit", MissingValue(MissingReason.BELOW_DETECTION_LIMIT, Decimal("0.1"), "mg"))),
+            (ProvenanceLink("resource:fixture", "derived_from"),),
+            quality_flags=(QualityFlag("range_check", "info", "synthetic check"),),
+        )
+        repository.add_scientific_record(item)
+        self.assertEqual(SQLiteAssessmentRepository(self.database).get_scientific_record(item.id), item)
+        import sqlite3
+        from contextlib import closing
+
+        from pharma_expert.infrastructure.scientific_record_codec import (
+            encode_scientific_record,
+        )
+
+        with closing(sqlite3.connect(self.database)) as connection:
+            payload = connection.execute(
+                "SELECT record_json FROM scientific_records WHERE id=?", (item.id,)
+            ).fetchone()[0]
+        self.assertEqual(payload, encode_scientific_record(item))
+
+    def test_scientific_record_invalid_write_does_not_create_row(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        invalid = ScientificRecord(
+            "experiment:invalid", RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            SourceMetadata("synthetic", "fixture-1", "1", "Fixture"),
+        )
+        with self.assertRaises(Exception):
+            with repository.transaction() as transaction:
+                transaction.add_scientific_record(invalid)
+                raise ValueError("reject write")
+        self.assertIsNone(repository.get_scientific_record(invalid.id))
+
+    def test_scientific_record_duplicate_and_transaction_rollback(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = ScientificRecord(
+            "experiment:rollback", RecordKind.EXPERIMENT, "1", RecordNature.OBSERVED,
+            SourceMetadata("synthetic", "fixture", "1", "Fixture"),
+        )
+        with self.assertRaises(RuntimeError):
+            with repository.transaction() as transaction:
+                transaction.add_scientific_record(item)
+                raise RuntimeError("rollback")
+        self.assertIsNone(repository.get_scientific_record(item.id))
+        repository.add_scientific_record(item)
+        with self.assertRaises(Exception):
+            repository.add_scientific_record(item)
+
+    def test_empty_database_migrates_idempotently_and_preserves_existing_assessment_schema(self):
+        first = SQLiteAssessmentRepository(self.database)
+        first.add_evidence(evidence("e-existing"))
+        second = SQLiteAssessmentRepository(self.database)
+        self.assertEqual(second.get_evidence("e-existing"), evidence("e-existing"))
+        self.assertIsNone(first.get_scientific_record("experiment:none"))
+        self.assertIsNone(second.get_scientific_record("experiment:none"))
+        import sqlite3
+        from contextlib import closing
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            self.assertEqual(connection.execute("SELECT version FROM schema_version").fetchone()[0], 1)
+
     def test_duplicate_ids_are_rejected(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = evidence("e-1")
         repository.add_evidence(item)
         with self.assertRaisesRegex(DuplicateRecordError, "already exists"):
             repository.add_evidence(item)
+
+    def test_optional_provenance_and_evidence_lifecycle_round_trip(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = Evidence(
+            "e-new", EvidenceKind.DOCUMENT, "Synthetic corrected source",
+            Provenance("Source", "https://example.test/new", NOW, source_version="2", source_digest="sha256:fixture", processing_context="manual synthetic transcription"),
+            NOW, EvidenceStatus.CORRECTED, "e-old",
+        )
+        repository.add_evidence(item)
+        self.assertEqual(SQLiteAssessmentRepository(self.database).get_evidence("e-new"), item)
 
     def test_missing_parent_directory_is_rejected_without_creating_it(self):
         missing = Path(self.temp.name) / "not-created" / "records.sqlite3"

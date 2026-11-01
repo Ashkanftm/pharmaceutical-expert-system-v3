@@ -135,6 +135,7 @@ def nested():
         forbidden = {
             "pharma_expert.infrastructure.config",
             "pharma_expert.infrastructure.sqlite_repository",
+            "pharma_expert.infrastructure.postgres_repository",
             "pharma_expert.infrastructure.Settings",
             "pharma_expert.infrastructure.SQLiteAssessmentRepository",
             "pharma_expert.application.InMemoryAssessmentRepository",
@@ -151,6 +152,12 @@ def nested():
                 continue
             with self.subTest(path=path.relative_to(SOURCE)):
                 self.assertFalse(matches(imported_modules(path), forbidden))
+
+    def test_storage_adapters_do_not_import_each_other(self):
+        for adapter, other in (("sqlite", "postgres"), ("postgres", "sqlite")):
+            with self.subTest(adapter=adapter):
+                modules = imported_modules(SOURCE / "infrastructure" / f"{adapter}_repository.py")
+                self.assertFalse(matches(modules, {f"pharma_expert.infrastructure.{other}_repository"}))
 
     def test_every_runtime_module_importing_concrete_runtime_types_is_composition(self):
         concrete = {
@@ -278,7 +285,7 @@ def nested():
                     "claim": {
                         "id": "c-1",
                         "statement": "Claim",
-                        "evidence_ids": ["e-1"],
+                        "relationships": [{"evidence_id": "e-1", "relationship": "supports"}],
                     },
                     "assessment": {
                         "outcome": "supported",

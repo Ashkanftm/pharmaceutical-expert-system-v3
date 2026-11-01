@@ -108,3 +108,7 @@ On exact SHA `20ee97bacef3346813e61a74c5bd1d9a312dcb1e` in PR [#3](https://githu
 - Continuous Integration push run [41115316009](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/actions/runs/41115316009): Backend 124267898095, Dependency audits 124267898306, and Frontend 124267898479 all passed.
 
 Runs were created at 2026-10-30 19:26:49Z (push) and 19:26:53Z (PR), and completed by 19:27:48Z. Earlier Quality checks failures 41101621530 (push) and 41114395250 (PR) on `45dd888046715122398d0bc4ae66e3874529c432` remain historical and were caused by the invalid `../package.json` Prettier target; they are superseded by successful runs on later SHAs.
+
+## Frontend Prettier availability follow-up
+
+The prior `format:check` reported that `prettier` was not recognized, so that invocation did not check formatting. On this inspection, the frontend manifest and lockfile both declare Prettier 3.9.10, and its package and local Windows executable exist. The cause of the earlier failure is not established. No install was performed: the existing dependency tree is in use, and an earlier in-place `npm ci` failed unlinking a loaded native binary. `cmd.exe /d /c npm.cmd run format:check` from `frontend` exited 0 and reported all matched files formatted, with a Windows path warning. Direct PowerShell `npm.cmd run format:check` reported the same formatter result but exited 1 with path warnings. Prettier availability is currently confirmed; the Windows invocation warning and inconsistent exit status remain a quality follow-up. WP-3.2 remains closed.

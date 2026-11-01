@@ -79,4 +79,10 @@ Excluded and preserved: `docs/work-packages/WP-2.3-basic-quality-checks.md` and 
 
 ## Integration outcome
 
-Commit, merge, push results and exact identifiers are appended only after command output confirms them. No signature is asserted.
+WP-3.2 commit `dd8a82b953b86bce302cdddd8d2c52bb213ec9ce` was created on `wp-3.2-runnable-skeleton`. A no-fast-forward merge into local `main` succeeded as merge commit `3b2056f87942de8576302ee0d474ebafb8e186a3`.
+
+Post-merge verification on local `main`: `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider backend/tests` passed (72 passed, 2 skipped, 105 subtests). The single requested full `backend/.venv/Scripts/python.exe tools/quality_check.py` retry passed (exit 0): Ruff formatting (36 files), Ruff lint, strict Mypy (26 files), unittest (74 run, 2 skipped), frontend formatting/lint/typecheck, 15 Node tests, pip-audit (no known vulnerabilities), and npm audit (zero vulnerabilities). pip-audit emitted a cache permission warning only. The earlier post-merge PyPI HTTPS timeout is superseded by this successful retry.
+
+Feature commit: `dd8a82b953b86bce302cdddd8d2c52bb213ec9ce` on `wp-3.2-runnable-skeleton`. Merge commit: `3b2056f87942de8576302ee0d474ebafb8e186a3` on local `main`, target `main`. Push status: pending; no push has yet been attempted.
+
+No signature is asserted. The unrelated dirty WP-2.3 document and `reports/latest_task_report.md` remain uncommitted and preserved.

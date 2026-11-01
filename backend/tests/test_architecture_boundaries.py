@@ -227,23 +227,22 @@ def nested():
         from pharma_expert.api.app import create_app
 
         runtime = Mock(repository_factory=Mock(), storage_mode="test-mode")
-        with patch(
-            "pharma_expert.api.app.compose_local_assessment", return_value=runtime
-        ) as compose:
+        with (
+            patch(
+                "pharma_expert.api.app.compose_local_assessment", return_value=runtime
+            ) as compose,
+            patch("pharma_expert.api.app.load_settings") as load_settings,
+            patch("pharma_expert.api.app.configure_runtime") as configure_runtime,
+        ):
             application = create_app()
-        compose.assert_called_once_with(None)
-        route = next(
-            route
-            for route in application.routes
-            if getattr(route, "path", None) == "/api/v1/assessments"
-        )
+            from fastapi.testclient import TestClient
+
+            with TestClient(application) as client:
+                self.assertEqual(client.get("/health/ready").status_code, 200)
+        compose.assert_called_once_with(load_settings.return_value.database_path)
+        configure_runtime.assert_called_once_with(load_settings.return_value)
         self.assertIs(
-            next(
-                cell.cell_contents
-                for cell in route.endpoint.__closure__
-                if hasattr(cell.cell_contents, "repository_factory")
-            ).repository_factory,
-            runtime.repository_factory,
+            application.state.runtime.repository_factory, runtime.repository_factory
         )
 
     def test_default_fastapi_app_uses_composition_runtime(self):

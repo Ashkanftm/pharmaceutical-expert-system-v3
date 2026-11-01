@@ -2,6 +2,7 @@
 
 import json
 import logging
+from datetime import UTC, datetime
 
 
 class JsonFormatter(logging.Formatter):
@@ -10,7 +11,9 @@ class JsonFormatter(logging.Formatter):
             {
                 "level": record.levelname,
                 "logger": record.name,
+                "timestamp": datetime.fromtimestamp(record.created, UTC).isoformat(),
                 "event": record.getMessage(),
+                **getattr(record, "context", {}),
             },
             ensure_ascii=False,
         )
@@ -20,6 +23,5 @@ def configure_logging(level: str) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
-    root.handlers.clear()
-    root.addHandler(handler)
+    root.handlers[:] = [handler]
     root.setLevel(level)

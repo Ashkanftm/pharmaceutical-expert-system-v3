@@ -76,6 +76,110 @@ class AssessmentApiTests(unittest.TestCase):
         response = TestClient(app).post("/api/v1/assessments", json={"extra": True})
         self.assertEqual(response.status_code, 422)
 
+    def test_fastapi_lifecycle_health_readiness_errors_and_request_ids(self) -> None:
+        import json
+
+        from fastapi.testclient import TestClient
+
+        from pharma_expert.api.app import create_app
+
+        application = create_app()
+        with self.assertLogs("pharma_expert.api", level="INFO") as captured:
+            with TestClient(application) as client:
+                self.assertEqual(client.get("/health/live").json(), {"status": "alive"})
+                self.assertEqual(
+                    client.get("/health/ready").json(), {"status": "ready"}
+                )
+                missing = client.get("/missing", headers={"X-Request-ID": "test:123"})
+                self.assertEqual(missing.status_code, 404)
+                self.assertEqual(missing.headers["x-request-id"], "test:123")
+                self.assertEqual(missing.json()["error"]["request_id"], "test:123")
+                invalid = client.post("/api/v1/assessments", json={})
+                self.assertEqual(invalid.status_code, 422)
+                self.assertEqual(
+                    invalid.headers["x-request-id"],
+                    invalid.json()["error"]["request_id"],
+                )
+                injected = client.get(
+                    "/health/live", headers={"X-Request-ID": "bad\ninjected"}
+                )
+                self.assertNotEqual(injected.headers["x-request-id"], "bad\ninjected")
+        from pharma_expert.infrastructure.logging import JsonFormatter
+
+        records = [
+            json.loads(JsonFormatter().format(record))
+            for record in captured.records
+            if record.name == "pharma_expert.api"
+        ]
+        self.assertTrue(
+            all(
+                record["timestamp"] and record["event"] == "http_request"
+                for record in records
+            )
+        )
+
+    def test_internal_error_keeps_request_id_and_hides_exception(self) -> None:
+        import json
+
+        from fastapi.testclient import TestClient
+
+        from pharma_expert.api.app import create_app
+        from pharma_expert.infrastructure.logging import JsonFormatter
+
+        application = create_app()
+
+        @application.get("/controlled-failure")
+        def controlled_failure() -> None:
+            raise RuntimeError("private exception detail")
+
+        client = TestClient(application, raise_server_exceptions=False)
+        with self.assertLogs("pharma_expert.api", level="ERROR") as captured:
+            response = client.get(
+                "/controlled-failure", headers={"X-Request-ID": "review:500"}
+            )
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.headers["x-request-id"], "review:500")
+        self.assertEqual(
+            response.json(),
+            {
+                "error": {
+                    "code": "internal_error",
+                    "message": "The request could not be completed.",
+                    "request_id": "review:500",
+                }
+            },
+        )
+        records = [
+            json.loads(JsonFormatter().format(record)) for record in captured.records
+        ]
+        self.assertTrue(
+            any(
+                record["event"] == "request_failed"
+                and record["request_id"] == "review:500"
+                and record["method"] == "GET"
+                and record["path"] == "/controlled-failure"
+                and record["status"] == 500
+                and isinstance(record["duration_ms"], (int, float))
+                and record["duration_ms"] >= 0
+                for record in records
+            )
+        )
+        self.assertNotIn("private exception detail", str(records))
+
+    def test_untrusted_request_id_is_replaced_with_safe_generated_id(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).get(
+            "/health/live", headers={"X-Request-ID": "bad\ninjected"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(
+            response.headers["x-request-id"], r"\A[A-Za-z0-9._:-]{1,128}\Z"
+        )
+        self.assertNotEqual(response.headers["x-request-id"], "bad\ninjected")
+
     def test_complete_json_compatible_workflow(self) -> None:
         evidence = self.api.create_evidence(self.evidence_payload)
         claim = self.api.create_claim(

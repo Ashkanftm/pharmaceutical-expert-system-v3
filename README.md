@@ -25,7 +25,15 @@ On a POSIX shell, run the equivalent command:
 PYTHONPATH=backend/src python -m unittest discover -s backend/tests -v
 ```
 
-Build a wheel with `python -m pip wheel --no-deps ./backend --wheel-dir dist`. Start the API with `python -m pharma_expert.api.local_server --port 8000`.
+Build a wheel with `python -m pip wheel --no-deps ./backend --wheel-dir dist`. The canonical FastAPI/Uvicorn service is started from the repository root with `python -m pharma_expert.api`; install the pinned project dependencies first (`uv sync --project backend --locked`). It binds to `127.0.0.1`. The existing standard-library compatibility server remains available as `python -m pharma_expert.api.local_server --port 8000` with its existing routes.
+
+### Runnable FastAPI service (WP-3.2)
+
+The canonical service reads and validates settings before binding. Optional environment variables are `PHARMA_HOST` (default `127.0.0.1`; other hosts are rejected), `PHARMA_PORT` (default `8000`; integer `0`–`65535`, where `0` selects an OS-assigned port), `PHARMA_DATABASE` (unset means temporary in-memory storage; set to opt into local SQLite), and `PHARMA_LOG_LEVEL` (default `INFO`; `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`). PostgreSQL remains the declared canonical database but has no configured runtime; readiness describes successful local runtime composition and does not claim PostgreSQL health.
+
+`GET http://127.0.0.1:8000/health` (also `/health/live`) is storage-independent liveness. `GET http://127.0.0.1:8000/ready` (also `/health/ready`) is successful startup/composition readiness. All responses carry `X-Request-ID`; a bounded `[A-Za-z0-9._:-]` value of at most 128 characters is accepted, otherwise a random ID is generated. Errors use `{"error":{"code":"...","message":"...","request_id":"..."}}`, preserve HTTP status semantics (including 404 and 422), and omit internal exception details. Operational JSON logs include timestamp, level, event, and request metadata; request bodies and durable audit data are not logged or recorded.
+
+For diagnosis, run `python -m pharma_expert.api` in a terminal. Invalid configuration exits with status 2 and a `startup_error` diagnostic before a listener is created. Check `/health` for process liveness and `/ready` for successful local runtime composition.
 
 The implemented workflow can register evidence with explicit provenance, submit claims linked to registered evidence, and record assessments with an outcome, uncertainty level, rationale, and explicit evidence conflicts. The in-memory repository is a development adapter and is not durable storage.
 
@@ -71,9 +79,11 @@ The project has no authentication or authorization infrastructure, durable audit
 
 ## Local assessment flow (WP-V3-01)
 
-Run the Python API from the repository root (settings may also come from `PHARMA_PORT`, `PHARMA_DATABASE`, and `PHARMA_LOG_LEVEL`; host is fixed to loopback):
+Run the canonical FastAPI/Uvicorn API from the repository root (settings may also come from `PHARMA_PORT`, `PHARMA_DATABASE`, and `PHARMA_LOG_LEVEL`; host is fixed to loopback):
 
-    python -m pharma_expert.api.local_server --port 8000
+    python -m pharma_expert.api
+
+The same entry point accepts `PHARMA_HOST` (must be `127.0.0.1`), `PHARMA_PORT` (0–65535; the supported port override), `PHARMA_DATABASE` (optional SQLite path), and `PHARMA_LOG_LEVEL` (`DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`). Invalid configuration stops startup with a clear message and nonzero exit. `/health/live` reports process liveness; `/health/ready` reports readiness only after validated startup and runtime construction. These checks do not claim PostgreSQL is connected or ready. `/api/v1/status` continues to identify PostgreSQL as canonical but not configured at runtime. Responses carry an `X-Request-ID`; a valid 1–128 character `[A-Za-z0-9._:-]` ID is preserved, otherwise a UUID is generated. Operational JSON logs include request metadata but omit request/response bodies. The legacy `python -m pharma_expert.api.local_server --port 8000` command remains available for compatibility.
 
 Run Vite from frontend/:
 
@@ -81,7 +91,7 @@ Run Vite from frontend/:
 
 Open http://127.0.0.1:5173/. Both services bind to loopback. Vite proxies /api to the Python service; no general CORS access is enabled. By default each request uses a fresh in-memory repository, and refreshing the page or restarting the service loses records. Optional persistent mode is documented below. Use synthetic examples only; do not enter identifiable patient data or rely on a recorded outcome for clinical decisions.
 
-The backend package metadata is in `backend/pyproject.toml`; its runtime has no third-party dependencies. Frontend dependencies are pinned in `frontend/package-lock.json`.
+The domain and application layers are transport-neutral. The FastAPI adapter uses the pinned FastAPI, Pydantic, and Uvicorn runtime dependencies declared in `backend/pyproject.toml`. Frontend dependencies are pinned in `frontend/package-lock.json`.
 
 The flow records a human-entered outcome and uncertainty; it does not generate a scientific conclusion. Responses include a non-clinical notice and substantiation set to not_validated. A source link records provenance; it does not establish the claim.
 

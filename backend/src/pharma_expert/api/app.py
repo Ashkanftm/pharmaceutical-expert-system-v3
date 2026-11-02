@@ -1,6 +1,7 @@
 """Versioned FastAPI transport for the local assessment workflow."""
 
 import contextvars
+import json
 import logging
 import re
 import time
@@ -16,6 +17,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
 from pharma_expert.application import WorkflowError
+from pharma_expert.application.scientific_review import review_scientific_record
+from pharma_expert.infrastructure.scientific_record_codec import decode_scientific_record
 from pharma_expert.composition import (
     LocalAssessmentRuntime,
     compose_local_assessment,
@@ -65,6 +68,11 @@ class LocalAssessmentRequest(StrictRequest):
     evidence: list[EvidenceRequest]
     claim: ClaimRequest
     assessment: AssessmentRequest
+
+
+class ScientificReviewRequest(StrictRequest):
+    record: dict[str, Any]
+    required_inputs: list[str] = Field(max_length=100)
 
 
 def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
@@ -208,6 +216,16 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             )
         except (RequestValidationError, WorkflowError, ValueError) as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
+
+    @application.post("/api/v1/scientific-records/review")
+    def review_record(request: ScientificReviewRequest) -> dict[str, Any]:
+        if not application.state.ready:
+            raise HTTPException(status_code=503, detail="Application is not ready.")
+        try:
+            record = decode_scientific_record(json.dumps(request.record))
+            return review_scientific_record(record, request.required_inputs)
+        except (KeyError, TypeError, ValueError, AttributeError, ArithmeticError) as error:
+            raise HTTPException(status_code=400, detail="Invalid scientific record.") from error
 
     return application
 

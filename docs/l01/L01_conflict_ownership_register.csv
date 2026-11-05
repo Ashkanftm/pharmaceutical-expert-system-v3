@@ -1,0 +1,4 @@
+﻿conflict_id,scope,accountable_owner,delegated_components,resolution,status
+C-001,Shared provenance and audit events,A-09,A-06;A-14,A-09 owns immutable audit event,DESIGN RESOLVED
+C-002,Authorization versus scientific reasoning,A-13,A-04;A-02,Reasoning recommends and A-13 permits or denies,DESIGN RESOLVED
+C-003,127 reassessment mappings,Document owner,none,No promotion without owner approval,OPEN OWNER DECISION

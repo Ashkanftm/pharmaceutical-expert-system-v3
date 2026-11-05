@@ -1,4 +1,4 @@
-﻿REPORT_VERSION: 1.2
+REPORT_VERSION: 1.2
 TASK_ID: WP-2.3-quality-checks-20261030
 TASK_TYPE: quality tooling implementation and verification
 TASK_COMPLEXITY: high
@@ -2516,3 +2516,81 @@ WP-4.1 integration remains open. WP-4.2 canonical persistence/migration requirem
 
 NEXT ACTION:
 Implement and verify scientific-record application/API integration and remaining persistence requirements in their authorized work packages.
+
+---
+
+REPORT_VERSION: 1.2
+TASK_ID: L01-rev15.12-clause-redesign-20261106
+TASK_TYPE: architectural investigation and design validation
+TASK_COMPLEXITY: high
+
+OBJECTIVE:
+Prepare a clause-specific L01 redesign and controlled rev15.12 candidate using Catalog v1.0 as authority, preserving rev15.11 status distinctions.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+- AGENTS.md and PROJECT_ENGINEERING_POLICY.md
+- Catalog v1.0 DOCX; D04 v1.1 DOCX
+- Four supplied L01/rev15.11 extracted snapshots
+- Existing execution plan, architecture index, and prior L01 validation findings
+
+FILES_CHANGED:
+- docs/l01/L01_CLAUSE_SPECIFIC_ARCHITECTURAL_REDESIGN.md
+- docs/l01/L01_ATOMIC_OBLIGATION_TRACEABILITY.csv
+- docs/l01/L01_CONTRACT_AND_RESPONSIBILITY_ADDENDA.md
+- docs/l01/L01_CONFLICT_DUPLICATION_REGISTER.csv
+- tools/build_l01_inventory.py
+- tools/validate_l01_redesign.py
+- reports/L01_REV15_12_VALIDATION_REPORT.md
+- docs/Document_02_rev15.12_CANDIDATE.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Created exact Catalog-wording source coverage for 89 L01 clauses, fail-closed trace validator, D04 component/contract inventory, conflict register, validation report and rev15.12 candidate cover with verbatim rev15.11 extracted snapshot carry-forward. Did not create fabricated atomic obligations or claim the rejected generic design passed.
+
+ARCHITECTURE_IMPACT:
+MEDIUM
+
+DECISIONS:
+- Catalog v1.0 DOCX is sole requirements baseline; SHA-256 verified as 87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b.
+- D04 v1.1 has 17 components and nine explicitly enumerated contracts. An unambiguous enumerated ten-invariant set was not found.
+- Exact sentence splitting was rejected as a substitute for semantic obligation review.
+- L01 remains blocked; implementation NOT IMPLEMENTED and runtime NOT VERIFIED.
+
+TESTS:
+Command: python tools/validate_l01_redesign.py
+Result: FAIL as intended; 89 Catalog IDs and 89 placeholder trace rows found, but decomposition, mechanism, contract, lifecycle, failure/recovery, acceptance/evidence and accountable component checks fail.
+
+Command: git diff --check
+Result: no whitespace errors on tracked diff; new untracked files are not included in git diff --check.
+
+FAILURES:
+- Actual per-clause semantic decomposition and clause-specific designs remain unperformed.
+- AT IDs/names were not independently verified.
+- No source-mapped positive/negative/boundary/failure fixture set exists.
+- L02/L03 carry-forward uses the extracted snapshot, not original DOCX bytes.
+
+RISKS:
+The rev15.12 candidate is incomplete and must not be accepted. The extracted carry-forward preserves supplied text but not source DOCX formatting/binary identity.
+
+SECURITY_CONSIDERATIONS:
+No credentials or security controls changed. V3 boundary is repeated; external owner governance workflows are excluded.
+
+TOKEN_EFFICIENCY:
+Context reused: supplied source snapshots and project docs.
+Context avoided: no broad repository scan beyond relevant source inputs.
+Potential waste: DOCX extraction used standard-library XML because python-docx is unavailable.
+
+SELF_CRITIQUE:
+This is not the requested complete redesign. It provides an honest blocking artifact and source extraction rather than an invented success claim. The validator currently proves coverage and detects obvious incompleteness; it is not a semantic classifier and must be expanded alongside reviewed designs.
+
+KNOWN_UNCERTAINTY:
+Paragraph-level exact source spans, all AT topic semantics, invariant enumeration, and preservation of rev15.11 non-L01 material require additional review.
+
+CONFIDENCE_SCORE:
+93
+
+NEXT_ACTION:
+Complete human-level clause-by-clause decomposition and mechanism design, then add semantic fixture assertions, rerun validation, and update the candidate only after a genuine design PASS.

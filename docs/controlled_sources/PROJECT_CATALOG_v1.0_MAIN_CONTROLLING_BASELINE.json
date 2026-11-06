@@ -1,0 +1,12 @@
+{
+  "role": "SOLE_MAIN_CONTROLLING_V3_REQUIREMENTS_BASELINE",
+  "document": "V2 Project Catalog v1.0 content reissue",
+  "carrier": "PROJECT_CATALOG_v1.0_MAIN_CONTROLLING_BASELINE.docx",
+  "source_reference": "Document/owner files/Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)/release/03_Project_Catalog_v1.0_CONTENT_REISSUE.docx",
+  "sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
+  "bytes": 78508,
+  "owner_approval_date": "2026-11-06",
+  "authority": "Requirements interpretation, design, planning, and traceability",
+  "limits": "Does not by itself establish implementation, verification, validation, acceptance, clinical validity, regulatory compliance, or a change to V3 scope boundaries.",
+  "historical_note": "No claim is made about original Catalog v0.9 source bytes or equivalence."
+}

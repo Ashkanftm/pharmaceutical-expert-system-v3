@@ -2732,3 +2732,65 @@ The owner's 2026-11-06 instruction conditionally delegates approval only after e
 **Blocking acceptance conditions:** (1) 174/174 D03 rows lack grounded semantic adjudication; (2) D02 item-level semantic dispositions and exact D04 locations remain unresolved across the row inventories; (3) weak AT mappings and component-role conflicts are not reconciled; (4) workbook values have not been reconciled cell-by-cell with the four CSV registers; (5) seven NOT CLOSED criteria and six redesign dispositions are inventoried but not evidenced in a successor; (6) v0.3/v1.0 draft metadata, D02 rev15.6, D03 v0.9, embedded D04 v1.0, and final D04 v1.1 contradictions have not been remediated; (7) no independent review or generated output validation exists. Consequently the conditional delegation has not taken effect.
 
 **Uncertainty and next action:** the exact current D04 successor/version-control status is not established beyond the recovered committed v1.1 blob. Complete workbook cell mapping, perform source-grounded semantic adjudication, draft an unversioned final candidate only after all dispositions are supported, then independently review and run the full release gate. Present the unchanged D03 source and D04 candidate only after those outputs exist and their hashes are verified.
+REPORT_VERSION: 1.2
+TASK_ID: catalog-baseline-carrier-and-control-tags-2026-11-06
+TASK_TYPE: repository configuration and traceability update
+TASK_COMPLEXITY: medium
+
+OBJECTIVE:
+Add the owner-approved Project Catalog v1.0 carrier to docs/controlled_sources, mark it as the sole main controlling V3 requirements baseline, and update stale v0.9 labels in active project records.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- PROJECT_ENGINEERING_POLICY.md
+- AGENTS.md
+- Existing controlled sources and active project records
+- Project Catalog v1.0 carrier
+
+FILES_CHANGED:
+- docs/controlled_sources/PROJECT_CATALOG_v1.0_MAIN_CONTROLLING_BASELINE.docx
+- docs/controlled_sources/PROJECT_CATALOG_v1.0_MAIN_CONTROLLING_BASELINE.json
+- docs/DECISIONS.md
+- docs/PROJECT_MEMORY.md
+- docs/EXECUTION_PLAN.md
+- docs/CATALOG_TO_PROFESSOR_IMPLEMENTATION_CONFORMANCE_MATRIX.md
+- tools/update_catalog_baseline_tags.py
+
+IMPLEMENTATION_SUMMARY:
+Copied the exact Catalog carrier bytes and recorded its source lineage, role, owner approval date, SHA-256, and authority limits. Updated active records from stale v0.9 baseline labels to the v1.0 main controlling baseline while retaining the no-v0.9-equivalence claim limitation.
+
+ARCHITECTURE_IMPACT: LOW
+
+DECISIONS:
+The v1.0 content reissue is the sole main controlling V3 requirements baseline. This does not establish implementation, verification, validation, acceptance, clinical validity, regulatory compliance, or a change to V3 scope.
+
+TESTS:
+Command: PowerShell SHA-256 and manifest comparison; rg stale-label scan.
+Result: PASS. Carrier hash matches 87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b; manifest agrees; stale active baseline label absent.
+
+FAILURES:
+None.
+
+RISKS:
+Historical reports may retain old wording as immutable execution history; active control records were updated.
+
+SECURITY_CONSIDERATIONS:
+No secrets or access controls changed.
+
+TOKEN_EFFICIENCY:
+Context reused: existing source identity and project records.
+Context avoided: unrelated historical archives.
+Potential waste: broad reference search output was truncated but did not affect the targeted edits.
+
+SELF_CRITIQUE:
+The exact carrier was preserved; label changes were limited to active baseline records.
+
+KNOWN_UNCERTAINTY:
+No claim is made about original Catalog v0.9 source bytes or equivalence.
+
+CONFIDENCE_SCORE: 98
+
+NEXT_ACTION:
+Commit and push the baseline carrier and control-record update.

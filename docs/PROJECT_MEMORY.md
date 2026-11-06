@@ -2,7 +2,7 @@
 
 > **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](../AGENTS.md) before planning or modifying this project.
 
-- Controlling V3 requirements identity: **V2 Project Catalog v0.9 (owner-approved; adopted for V3 on 2026-11-01)**. The available v1.0 content-reissue DOCX is carrier evidence only; its recorded path/hash and the unresolved source-equivalence limitation are in `docs/DECISIONS.md`. Do not identify v1.0 as the controlling V3 baseline or claim original v0.9 bytes were recovered. Adoption authorizes requirements interpretation/design/planning/traceability, not a specific implementation action or a change to V3 scope.
+- Controlling V3 requirements identity: **V2 Project Catalog v1.0 content reissue (owner-approved; main controlling baseline recorded 2026-11-06)**. The available v1.0 content-reissue DOCX is carrier evidence only; its recorded path/hash and the unresolved source-equivalence limitation are in `docs/DECISIONS.md`. Do not identify v1.0 as the controlling V3 baseline or claim original v0.9 bytes were recovered. Adoption authorizes requirements interpretation/design/planning/traceability, not a specific implementation action or a change to V3 scope.
 
 - V.3 is a greenfield, local, non-clinical educational/presentation project. Its current working baseline is `docs/V3_WORKING_BASELINE.md`; V.2 documents are historical inputs unless a V.3 decision adopts them. Subplan A practical planning readiness is distinct from historical formal S0-G0/G0 gate status.
 - Read-only predecessor evidence is available under D:\Molecule to Market\V.2; generated Subplan A evidence belongs in V.3/evidence/subplan_a.

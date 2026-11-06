@@ -1,0 +1,15 @@
+{
+  "catalog_sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
+  "catalog_units": 864,
+  "package_files": 8,
+  "dataset_counts": {
+    "Independent_127_AT_Topic_Definition_Crosswalk.csv": 418,
+    "Independent_127_Component_Responsibility_Review.csv": 595,
+    "Independent_127_Obligation_Ledger.csv": 294,
+    "Independent_174_Reverse_Obligation_Coverage.csv": 865
+  },
+  "qa_status": "OWNER-APPROVED — MAIN CONTROLLING DOCUMENT 02 (rev15.13)",
+  "catalog_clause_ids_in_package": 174,
+  "verification_status": "VERIFIED_DOCUMENTARY_COVERAGE",
+  "owner_approval_status": "PENDING_OWNER_APPROVAL"
+}

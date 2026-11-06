@@ -2794,3 +2794,62 @@ CONFIDENCE_SCORE: 98
 
 NEXT_ACTION:
 Commit and push the baseline carrier and control-record update.
+REPORT_VERSION: 1.2
+TASK_ID: authoritative-main-execution-plan-2026-11-06
+TASK_TYPE: controlled-source reconciliation and planning baseline
+TASK_COMPLEXITY: high
+
+OBJECTIVE:
+Evaluate the supplied V2 execution plan against docs/controlled_sources, rewrite incompatible content, and establish an authoritative active main execution plan.
+
+STATUS:
+SUCCESS
+
+FILES_ANALYZED:
+- Supplied Pharmaceutical Expert System V2 execution plan DOCX
+- Project Catalog v1.0 controlling carrier
+- Document 02 rev15.13 controlling package
+- Document 04 rev15.13 semantic redesign
+
+FILES_CHANGED:
+- docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3.md
+- docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3_VERIFICATION.json
+- docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/ACTIVE_MAIN_EXECUTION_PLAN.json
+- tools/build_authoritative_execution_plan.py
+
+IMPLEMENTATION_SUMMARY:
+Reconciled the supplied plan as historical input. The authoritative plan uses only controlled sources, records source identities and hashes, preserves Document 02 register rows, defines active gates and execution rules, and marks itself ACTIVE_MAIN_EXECUTION_PLAN under the project-leader directive.
+
+ARCHITECTURE_IMPACT: MEDIUM
+
+DECISIONS:
+The supplied V2 plan is superseded for active execution where it conflicts with controlled Catalog v1.0, Document 02 rev15.13, Document 04 rev15.13, or the V3 boundary. Historical source text remains preserved outside the active baseline.
+
+TESTS:
+Command: python tools/build_authoritative_execution_plan.py; JSON assertions for Catalog hash, package count, status, and active flag.
+Result: PASS. Catalog hash matches; eight Document 02 package files detected; verification status passed; active flag true.
+
+FAILURES:
+None.
+
+RISKS:
+The rewritten plan is documentary planning authority and does not by itself prove implementation, runtime capability, scientific validity, regulatory compliance, or acceptance.
+
+SECURITY_CONSIDERATIONS:
+No secrets, permissions, or security controls changed.
+
+TOKEN_EFFICIENCY:
+Context reused: existing controlled-source manifests and register schemas.
+Context avoided: unrelated historical archives.
+Potential waste: source DOCX visual formatting was not reproduced; semantic text and controlled register content were preserved.
+
+SELF_CRITIQUE:
+The active plan is generated reproducibly from the current controlled sources and identifies superseded historical input explicitly.
+
+KNOWN_UNCERTAINTY:
+The supplied DOCX's visual layout and any non-text Word metadata are not represented in the Markdown rewrite.
+
+CONFIDENCE_SCORE: 96
+
+NEXT_ACTION:
+Commit and push the authoritative active execution plan.

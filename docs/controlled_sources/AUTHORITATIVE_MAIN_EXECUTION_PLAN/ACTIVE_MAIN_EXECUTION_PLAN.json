@@ -1,0 +1,13 @@
+{
+  "status": "ACTIVE_MAIN_EXECUTION_PLAN",
+  "artifact": "AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3.md",
+  "authority": "PROJECT_LEADER_DIRECTIVE_2026-11-06",
+  "controlled_sources_root": "docs/controlled_sources",
+  "requirements_baseline": "PROJECT_CATALOG_v1.0_MAIN_CONTROLLING_BASELINE.docx",
+  "requirements_baseline_sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
+  "architecture_baseline": "Document_02_rev15.13_OWNER_APPROVED_MAIN_CONTROLLING_Package",
+  "semantic_redesign": "Document_04_rev15.13_SEMANTIC_REDESIGN",
+  "verification_record": "AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3_VERIFICATION.json",
+  "source_execution_plan_sha256": "925959f58ced148c0b1046bf1eba147e2ece087eba164a6b9ac381a78950a580",
+  "scope": "Active execution planning and traceability; does not itself establish implementation, validation, acceptance, clinical validity, regulatory compliance, or a change to V3 boundaries."
+}

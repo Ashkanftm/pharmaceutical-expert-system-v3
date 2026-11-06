@@ -1,0 +1,16 @@
+{
+  "original_execution_plan_sha256": "925959f58ced148c0b1046bf1eba147e2ece087eba164a6b9ac381a78950a580",
+  "catalog_sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
+  "catalog_units": 853,
+  "d02_package_files": 8,
+  "register_counts": {
+    "Independent_127_AT_Topic_Definition_Crosswalk.csv": 418,
+    "Independent_127_Component_Responsibility_Review.csv": 595,
+    "Independent_127_Obligation_Ledger.csv": 294,
+    "Independent_174_Reverse_Obligation_Coverage.csv": 865
+  },
+  "d02_qa_status": "OWNER-APPROVED — MAIN CONTROLLING DOCUMENT 02 (rev15.13)",
+  "status": "VERIFIED_AGAINST_CONTROLLED_SOURCES",
+  "active": true,
+  "authority": "PROJECT_LEADER_DIRECTIVE_2026-11-06"
+}

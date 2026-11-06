@@ -2594,3 +2594,141 @@ Qualified bilingual semantic review, followed by actual obligation design and in
 Additional check:
 Command: `python -m unittest discover -s backend/tests -p 'test_*.py'`
 Result: FAILED before meaningful regression coverage; 12 of 13 discovered test modules errored because the clean worktree environment lacks the installed `pharma_expert` package, and local API/Vite startup failed. These application tests are unrelated to the documentation/validator edits.
+
+
+---
+
+
+REPORT_VERSION: 1.2
+TASK_ID: D04-semantic-reconciliation-source-gate-20261106
+TASK_TYPE: controlled-source identity and reconciliation readiness investigation
+TASK_COMPLEXITY: high
+
+OBJECTIVE:
+Determine whether the controlled repository sources support the requested exhaustive Document 04 semantic reconciliation against D02 rev15.13 and D03 v1.0, while preserving all existing work.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+- `AGENTS.md`; `PROJECT_ENGINEERING_POLICY.md`; applicable `ai-report` and `project-memory` skill instructions.
+- D02/D03/D04 package release inventory, document version register, source authority register, hashes, existing D02 candidate records, D04 source authority assessment, and repository/reachable Git history.
+
+FILES_CHANGED:
+- `reports/D04_semantic_reconciliation_source_gate_2026-11-06.md`
+- `reports/latest_task_report.md`
+
+IMPLEMENTATION_SUMMARY:
+Established that D03 v1.0 and D04 v1.1 authority-copy identities match controlled hashes. The package release metadata identifies D02 rev15.7, while D02 rev15.13 and its companion registers do not appear in repository files or reachable Git history. Existing rev15.12 artifacts are candidates and are not substituted. The requested semantic deliverables were not fabricated because source-gated counts, dispositions, and D04 successor revision cannot be established.
+
+ARCHITECTURE_IMPACT:
+LOW
+
+DECISIONS:
+- No new D04 revision number assigned: actual latest engineering successor cannot be proven.
+- No D04 candidate, crosswalk, or coverage PASS generated without controlling D02 rev15.13 package.
+- No source artifacts, indices, or control records were modified.
+
+TESTS:
+
+Command: `git status --short --branch`
+Result: clean initial state, `## main...origin/main`.
+
+Command: repository file inventory filtered for controlled D02/D03/D04 revision, schedule, and register identifiers; text search for rev15.13 and requested schedule counts; `git log --all --name-only` and `git branch -a` review.
+Result: no D02 rev15.13 package/registers or D04 v1.2 successor found in repository or reachable history. Package control metadata identifies D02 rev15.7 and D04 v1.1.
+
+Command: `Get-FileHash` on D02 rev15.7, D03 v1.0, and D04 v1.1 controlled DOCX members.
+Result: D02 rev15.7 `b495cd1e8eda991a6c7259977c2fb5d0640ebe7a2450ac93b20fe2be458a831f`; D03 v1.0 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`; D04 v1.1 `482a0c7c9cdd5edc4f024aa1a5b4b3964caecf3d7ba26cb6d1fc54daad2fea56`.
+
+FAILURES:
+- Requested D02 rev15.13 DOCX and companion registers absent; prevents all D02 schedule and semantic coverage gates.
+- Actual latest D04 engineering successor not established; v1.2 is absent in current repository/reachable history, with dated prior evidence also recording absence.
+
+RISKS:
+- Proceeding from rev15.7/rev15.12 could misstate current requirements, dispositions, mappings, technical findings, or acceptance status.
+
+SECURITY_CONSIDERATIONS:
+No credentials, controls, or external resources changed. No files outside the authorized workspace were modified.
+
+TOKEN_EFFICIENCY:
+Context reused: existing source-authority assessment and package control registers.
+Context avoided: full semantic extraction of stale D02 sources and broad application code review.
+Potential waste: one malformed broad filename-filter attempt; corrected with PowerShell exact inventory.
+
+SELF_CRITIQUE:
+Correctly stopped at the source gate and preserved a precise blocker record. The absence conclusion is limited to this repository and its reachable Git history; no external archive or machine-wide search was performed.
+
+KNOWN_UNCERTAINTY:
+Whether D02 rev15.13 and a D04 successor exist outside this repository/reachable history is unknown.
+
+CONFIDENCE_SCORE:
+96
+
+NEXT_ACTION:
+Provide/hash the owner-approved D02 rev15.13 DOCX and complete companion registers, and identify the controlled latest D04 engineering baseline/version history; then resume the semantic reconciliation.
+---
+
+## D04 semantic reconciliation follow-up — 2026-11-06
+
+**Task ID:** 140057a6-7420-4785-963b-e997d9d1cf92
+**Status:** PARTIAL — source identities recovered and verified; semantic reconciliation not completed.
+
+The prior source-gate conclusion that D03/D04 bytes were unavailable was incorrect. The paths are pre-existing tracked deletions. I retrieved the committed blobs with `git show HEAD:<path>` into `C:UsersAshkanAppDataLocalTempD04-semantic-review-source-readonly-d7776a2770224cfea549b6daa776bcca`; nothing was restored to the repository. SHA-256 verified: D03 v1.0 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`; D04 v1.1 `482a0c7c9cdd5edc4f024aa1a5b4b3964caecf3d7ba26cb6d1fc54daad2fea56`; version register `c187fa2e172221e64ccff799cf75ad3827c68b1d67031c76224302e002322f18`; authority register `502b5402ad9f7276772180489099a8f104a36c07f9152d0b699659cf7c469f9b`; package manifest `e12eef37dc54aa90657338cf5b6a8c7c0e89da53c10e111c8e4cc22e47bf86cb`; approval record `781e2696bf46a9a4639426b23dc079653d783f9db3b0efe586e30657b219fb20`. The version register identifies D03 v1.0 and D04 v1.1 as owner-approved carried-forward package members. Reachable history shows only the v1.1 canonical architecture path; latest post-v1.1 D04 engineering revision cannot be ruled out repository-wide, so no successor revision was assigned.
+
+D02 rev15.13 package: all eight file hashes measured; the four supplied expected hashes (DOCX `409757a843cc1b48b3adf43136c9ca6c1b813c509adcd02e01f54e98a48e888b`, PDF `2d2e7d804e93ee53d107fbfe4a6a1294269411eab7192f92ca6af238d414ab04`, XLSX `908cfb61b5d32dd455bb55ccf46596e65a30a124c69ad76919932277295d45a4`, QA `83f46d5f5a3cde5733e1b2e6f09a67c31bdef81b82352327317a16ae6102b099`) match. CSV measured hashes are recorded in the prior follow-up report. QA and CSV row counts agree: 294 forward obligations / 127 Catalog IDs; 865 reverse units / 174 IDs; 595 component rows; 418 AT references. XLSX worksheet extents match these counts (128, 295, 175, 866, 596, and 419 rows including headers for the respective sheets); cell-level workbook-to-CSV equivalence was not completed. D02 QA preserves seven criteria NOT CLOSED and explicitly says source-unit segmentation is not certified full atomization.
+
+D03 XML has 174 base `Lxx-Sxx-Cxx` IDs plus one deeper `L01-S01-C01-D01` identifier; this supports the stated 174 clause count when deeper items are distinguished. D04 v1.1 embeds substantial contradictory stale text: a draft control block (block 7) calls it v0.3 / not approved; multiple sections state D02 rev15.6 and D03 v0.9; embedded approval records call it v1.0; the final controlled reissue and package register identify v1.1 and D02 rev15.7 / D03 v1.0. These are confirmed document consistency findings, not a completed clause-by-clause semantic assessment.
+
+**Not completed:** the 174-clause D03-to-D04 crosswalk; 127 clause / 294 forward / 174 reverse / 865 reverse-unit / 595 component / 418 AT item dispositions; A-01..A-17 role reconciliation; L03 runtime/administration dispositions; seven criteria and six foundational redesign assessment; findings and exact architecture locations; workbook-to-CSV cell validation; repository validators; detailed QA/source manifest and execution report. No coverage, implementation, acceptance, scientific validation, or compliance PASS is claimed.
+
+**Checks:** `git cat-file -e HEAD:<path>` succeeded for each extracted blob; SHA-256 identities above matched. D02 QA counts matched CSV records and workbook worksheet extents. `git diff --check` exited 0, with the pre-existing line-ending warning on this already modified report. No tests were added or run.
+
+**Preservation:** 640 pre-existing tracked deletions remain; pre-existing `reports/latest_task_report.md` changes were preserved and this entry appended only. Two pre-existing untracked source-gate reports were preserved. No files were staged, committed, reset, restored, cleaned, or deleted.
+
+**Next action:** complete the item-by-item semantic reconciliation from the extracted sources, after establishing the actual latest D04 successor/control history and validating workbook cell contents against all registers.
+## D04 semantic reconciliation detailed review — 2026-11-06
+
+**Task ID:** dc6d9592-03a4-4c99-b7e0-a006144bc260 (continuation)
+**Status:** PARTIAL — exhaustive row-preserving crosswalks generated; semantic acceptance and workbook cell-level equivalence remain open.
+
+**Files created:**
+- docs/reviews/D04_semantic_review_report.md
+- docs/reviews/D03_to_D04_crosswalk.csv (174 rows)
+- docs/reviews/D02_to_D04_forward_crosswalk.csv (294 rows)
+- docs/reviews/D02_reverse_coverage_crosswalk.csv (865 rows)
+- docs/reviews/component_allocation_reconciliation.csv (595 rows)
+- docs/reviews/AT_topic_reference_reconciliation.csv (418 rows)
+- docs/reviews/A01_A17_responsibility_reconciliation.csv (17 rows)
+- docs/reviews/L03_criteria_redesign_reconciliation.csv (15 rows)
+- docs/reviews/semantic_review_qa.json
+
+**Source identity:** D03 and D04 hashes plus version/authority/manifest/approval hashes are recorded in semantic_review_qa.json.
+
+**Review results:** D03 inventory is exactly 174 unique base IDs; D04 inventory contains 697 paragraph/table units. D02 registers preserve all requested rows: 294 forward, 865 reverse, 595 component, 418 AT. D04 stale/contradictory metadata remains confirmed. Seven design acceptance criteria remain NOT CLOSED. D02 source-unit atomization is not certified full.
+
+**Workbook check:** OOXML worksheet extents match expected rows; additional registry/disposition sheets were inventoried. Cell-level workbook-to-CSV equivalence is not completed and is explicitly marked in QA.
+
+**Claims boundary:** No D04 successor revision number, owner approval, implementation, runtime verification, scientific validation, regulatory compliance, or semantic coverage PASS is claimed. Candidate successor was not drafted because unresolved semantic adjudication would make it misleading.
+
+**Verification:** git diff --check exited 0 (pre-existing line-ending warning only). Machine QA records counts, unique IDs, source hashes, workbook extents, and PARTIAL status. No controlled source or pre-existing worktree data was changed.
+
+**Remaining work:** schema-aware workbook cell-by-cell comparison; exact D04 paragraph/table citation and qualified semantic disposition for each source row; reconciliation of stale identifiers and control metadata; consolidated findings/remediation register; independent review before any unversioned candidate.
+
+## Conditional D04 successor approval gate — 2026-11-06
+
+**Task ID:** D04-conditional-owner-approval-gate-2026-11-06
+**Status:** PARTIAL — approval gate not passed; no successor or presentation ZIP issued.
+
+The owner's 2026-11-06 instruction conditionally delegates approval only after every applicable D02 rev15.13 and D03 v1.0 aspect is demonstrably reflected in D04 and all seven listed acceptance conditions pass. The instruction does not waive evidence requirements. No D04 candidate was drafted and no owner-approved designation or approval record is issued.
+
+**Sources and preserved state:** root AGENTS.md and PROJECT_ENGINEERING_POLICY.md were read. D02 package and prior audit artifact schemas/counts were inspected; D03 v1.0 and D04 v1.1 are the committed blobs extracted in the pre-existing read-only temp directory cited above. Their supplied SHA-256 identities remain D03 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b` and D04 `482a0c7c9cdd5edc4f024aa1a5b4b3964caecf3d7ba26cb6d1fc54daad2fea56`. No D02/D03/D04 source or prior audit artifact was edited. Existing tracked deletions and modifications were preserved.
+
+**Checks performed:**
+- Confirmed prior review QA explicitly says `status=PARTIAL`, `semantic_coverage_pass=false`, and workbook cell check `NOT COMPLETED`; the 174-clause CSV dispositions were not reviewed semantically (sampled rows remain unresolved).
+- Parsed all 11 XLSX sheets as OOXML, including inline strings, and counted 52, 2,432, 4,130, 1,750, 10,392, 4,768, 4,190, 420, 104, 36, and 30 populated cells respectively. Sheet extents/counts correspond to the previously reported row totals; this pass did not yet compare each value with its mapped CSV cell.
+- Reconfirmed D02 QA declares 294 forward units, 865 reverse units, 595 component assignments, 418 AT references, seven criteria NOT CLOSED, and source-unit segmentation without certified full atomization. The prior audit marks 243 AT references weak and unresolved.
+- `git diff --check` exited 0 with the existing line-ending warning for the modified report. No project validator, independent semantic review, or output hash check applies because no successor was generated.
+
+**Blocking acceptance conditions:** (1) 174/174 D03 rows lack grounded semantic adjudication; (2) D02 item-level semantic dispositions and exact D04 locations remain unresolved across the row inventories; (3) weak AT mappings and component-role conflicts are not reconciled; (4) workbook values have not been reconciled cell-by-cell with the four CSV registers; (5) seven NOT CLOSED criteria and six redesign dispositions are inventoried but not evidenced in a successor; (6) v0.3/v1.0 draft metadata, D02 rev15.6, D03 v0.9, embedded D04 v1.0, and final D04 v1.1 contradictions have not been remediated; (7) no independent review or generated output validation exists. Consequently the conditional delegation has not taken effect.
+
+**Uncertainty and next action:** the exact current D04 successor/version-control status is not established beyond the recovered committed v1.1 blob. Complete workbook cell mapping, perform source-grounded semantic adjudication, draft an unversioned final candidate only after all dispositions are supported, then independently review and run the full release gate. Present the unchanged D03 source and D04 candidate only after those outputs exist and their hashes are verified.

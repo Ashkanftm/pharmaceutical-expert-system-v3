@@ -2516,3 +2516,81 @@ WP-4.1 integration remains open. WP-4.2 canonical persistence/migration requirem
 
 NEXT ACTION:
 Implement and verify scientific-record application/API integration and remaining persistence requirements in their authorized work packages.
+
+REPORT_VERSION: 1.2
+TASK_ID: L01-rev15.12-structured-redesign-20261106
+TASK_TYPE: requirements redesign investigation and validation
+TASK_COMPLEXITY: very high
+
+OBJECTIVE:
+Complete the L01 clause-specific redesign in the requested isolated worktree and report readiness honestly.
+
+STATUS:
+PARTIAL
+
+FILES_ANALYZED:
+- AGENTS.md and PROJECT_ENGINEERING_POLICY.md
+- Catalog v1.0 DOCX; structured L01 JSON; extracted D02 rev15.11, D04 v1.1, candidate scaffold and prior failed validation report
+
+FILES_CHANGED:
+- docs/l01/L01_CLAUSE_SPECIFIC_ARCHITECTURAL_REDESIGN.md
+- docs/l01/L01_ATOMIC_OBLIGATION_TRACEABILITY.csv
+- docs/l01/L01_CONTRACT_AND_RESPONSIBILITY_ADDENDA.md
+- docs/l01/L01_CONFLICT_DUPLICATION_REGISTER.csv
+- docs/Document_02_rev15.12_CANDIDATE.md
+- tools/validate_l01_redesign.py
+- tools/prepare_l01_partial.py
+- reports/L01_REV15_12_VALIDATION_REPORT.md
+- reports/latest_task_report.md
+
+IMPLEMENTATION_SUMMARY:
+Created a fail-closed partial package. Bound 89 complete clause texts and hashes to source IDs. Did not falsely segment the 83 Persian clauses into semantic obligations. The 89 trace rows are SOURCE-BOUND-ONLY placeholders. Recorded D04 context, overlap boundaries, D02 control discrepancy and unchanged L02/L03/127 status.
+
+ARCHITECTURE_IMPACT:
+MEDIUM
+
+DECISIONS:
+- Catalog v1.0 is sole baseline; DOCX carrier hash matches mandated value.
+- D04 v1.1 context is approved; refinements are not retroactively approved.
+- AT-001..AT-025 are topic keys, not decision IDs.
+- Semantic completion requires qualified Persian review.
+
+TESTS:
+Command: `python tools/validate_l01_redesign.py`
+Result: exit 1 intentionally; source binding PASS 89/89, semantic design FAIL, 180 failures.
+
+Command: `python -m py_compile tools/validate_l01_redesign.py tools/prepare_l01_partial.py`
+Result: exit 0.
+
+Command: `git diff --check`
+Result: exit 0.
+
+FAILURES:
+Semantic redesign, variable obligation trace, per-obligation typed mechanisms/owners/fixtures/evidence are incomplete. No commit or push was made because the requested completed branch deliverable is not achieved.
+
+RISKS:
+D02 and D04 inputs are extracted text snapshots, not original DOCX bytes. AT topic-title and clause fit remain unverified. No independent review.
+
+SECURITY_CONSIDERATIONS:
+Original worktree and protected baselines were not edited. No credentials or controls changed.
+
+TOKEN_EFFICIENCY:
+Context reused: structured inventory, predecessor/successor extracts and prior rejected validation.
+Context avoided: unrelated application code.
+Potential waste: semantic generation stopped when it would require unsupported Persian interpretation.
+
+SELF_CRITIQUE:
+Honest fail-closed package; does not satisfy completed redesign or successor integration.
+
+KNOWN_UNCERTAINTY:
+Semantic boundaries in 83 Persian clauses and complete D02 topic catalog need qualified review.
+
+CONFIDENCE_SCORE:
+99 for partial/fail disposition; no completion claim.
+
+NEXT_ACTION:
+Qualified bilingual semantic review, followed by actual obligation design and independent validation.
+
+Additional check:
+Command: `python -m unittest discover -s backend/tests -p 'test_*.py'`
+Result: FAILED before meaningful regression coverage; 12 of 13 discovered test modules errored because the clean worktree environment lacks the installed `pharma_expert` package, and local API/Vite startup failed. These application tests are unrelated to the documentation/validator edits.

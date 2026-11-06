@@ -1,0 +1,6 @@
+﻿conflict_id,affected_clause_ids,authority_and_conflict,resolution_and_accountability,impact
+C-01,All L01,D04 planning/authorization/execution overlap,"Proposed separation: A-04 plan, A-12 authorize, A-05 execute; exact obligation ownership open",No authority expansion
+C-02,L01-S05;L01-S06,D04 retrieval/qualification/assessment/synthesis overlap,"A-06 retrieve, A-07 qualify, A-08 assess, A-09 synthesize",Preserve evidence distinctions
+C-03,L01-S07;L01-S14,D04 observation/memory/change overlap,"A-10 observe, A-11 persist, A-13 control changes",History retained
+C-04,All L01,D02 rev15.11 front approval vs inherited rev15.10 candidate headers/footers,Correct successor metadata only; do not modify predecessor,Control discrepancy retained
+C-05,All AT references,D02 topic keys can be misread as decisions,Treat AT-001..025 as topic keys only,No decision claim

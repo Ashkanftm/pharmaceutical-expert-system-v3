@@ -116,6 +116,19 @@ class ScientificRecordTests(unittest.TestCase):
                 supersedes="observation:ph",
             )
 
+    def test_transformation_identity_requires_complete_matching_version(self):
+        base = dict(
+            provenance=(ProvenanceLink("observation:input", "input", "0" * 64),),
+            method_version="mean:1", parameters=(("scale", "1"),),
+            assumptions=("synthetic",), source_kind="calculation",
+            acquired_at="2026-01-01T00:00:00+00:00", technical_locator="fixture:one",
+            calculation_method="mean", calculation_version="1",
+        )
+        with self.assertRaisesRegex(ValueError, "provided together"):
+            ScientificRecord("derived:bad", RecordKind.DERIVED, "1", RecordNature.CALCULATION, source(), **base, transformation_id="mean")
+        with self.assertRaisesRegex(ValueError, "match method_version"):
+            ScientificRecord("derived:bad", RecordKind.DERIVED, "1", RecordNature.CALCULATION, source(), **base, transformation_id="other", transformation_version="1")
+
     def test_provenance_and_quality_flags_are_structured(self) -> None:
         link = ProvenanceLink("experiment:input", "derived_from")
         flag = QualityFlag("range_check", "warning", "Value outside expected range")
@@ -167,6 +180,16 @@ class ScientificRecordTests(unittest.TestCase):
             ).classification,
             DuplicateClass.NO_MATCH,
         )
+        self.assertEqual(assess_duplicate(record(), record()).classification, DuplicateClass.EXACT_IDENTITY)
+        conflict = record(values=(("x", Decimal("3")),))
+        same_id = assess_duplicate(record(), conflict)
+        self.assertEqual(same_id.classification, DuplicateClass.EXACT_IDENTITY)
+        self.assertTrue(same_id.review_required)
+        self.assertIn("conflicting", same_id.reason)
+        semantic = assess_duplicate(record(), record("experiment:two", source("different")), probable_semantic_match=True)
+        self.assertIn("no semantic algorithm", semantic.reason)
+        # Equal values alone do not establish identity across independent records.
+        self.assertEqual(assess_duplicate(record(values=(("x", Decimal("1")),)), record("experiment:two", source("different"), values=(("x", Decimal("1")),))).classification, DuplicateClass.NO_MATCH)
 
     def test_evidence_source_types_and_reconstruction_readiness(self) -> None:
         derived = ScientificRecord(
@@ -196,6 +219,7 @@ class ScientificRecordTests(unittest.TestCase):
             method_version="synthetic_sum:1", parameters=(("offset", "3"),), assumptions=("synthetic fixture only",),
             source_kind="calculation", acquired_at="2026-11-01T10:00:00+03:30", technical_locator="fixture:sum",
             calculation_method="synthetic_sum", calculation_version="1",
+            transformation_id="synthetic_sum", transformation_version="1",
         )
         registry = MethodRegistry()
         registry.register("synthetic_sum", "1", lambda inputs, parameters, assumptions: (("sum", inputs[0].values[0][1] + Decimal(dict(parameters)["offset"])),))

@@ -246,6 +246,9 @@ class ScientificRecord:
     technical_locator: str | None = None
     calculation_method: str | None = None
     calculation_version: str | None = None
+    expected_output_sha256: str | None = None
+    transformation_id: str | None = None
+    transformation_version: str | None = None
 
     def __post_init__(self) -> None:
         _identifier(self.id, "record id")
@@ -265,10 +268,12 @@ class ScientificRecord:
                 raise ValueError("acquired_at must be an ISO-8601 timestamp") from error
             if parsed.tzinfo is None:
                 raise ValueError("acquired_at must include a timezone")
-        for name in ("technical_locator", "calculation_method", "calculation_version"):
+        for name in ("technical_locator", "calculation_method", "calculation_version", "transformation_id", "transformation_version"):
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{name} must be nonblank when provided")
+        if self.expected_output_sha256 is not None and not _SHA256.fullmatch(self.expected_output_sha256):
+            raise ValueError("expected output digest must be lowercase SHA-256 hex")
         if self.supersedes is not None:
             _identifier(self.supersedes, "supersedes")
             if self.supersedes == self.id:
@@ -324,6 +329,10 @@ def _validate_provenance_metadata(record: ScientificRecord) -> None:
         raise ValueError("derived provenance links must identify input lineage")
     if any(link.input_sha256 is None for link in record.provenance):
         raise ValueError("derived input lineage requires immutable input digests")
+    if (record.transformation_id is None) != (record.transformation_version is None):
+        raise ValueError("transformation identity and version must be provided together")
+    if record.transformation_id is not None and record.method_version != f"{record.transformation_id}:{record.transformation_version}":
+        raise ValueError("transformation identity/version must match method_version")
 
 
 ReconstructionMethod = Callable[[tuple[ScientificRecord, ...], tuple[tuple[str, str], ...], tuple[str, ...]], tuple[tuple[str, Value], ...]]
@@ -374,9 +383,10 @@ class MethodRegistry:
             if not record.technical_locator or not record.technical_locator.strip():
                 return ReconstructionResult("integrity_mismatch", message="provenance metadata changed")
             output_hash = canonical_output_sha256(values)
-            if expected_output_sha256 is not None and not _SHA256.fullmatch(expected_output_sha256):
+            expected = expected_output_sha256 or record.expected_output_sha256
+            if expected is not None and not _SHA256.fullmatch(expected):
                 return ReconstructionResult("malformed_provenance", message="expected output digest must be lowercase SHA-256 hex")
-            if expected_output_sha256 is not None and output_hash != expected_output_sha256:
+            if expected is not None and output_hash != expected:
                 return ReconstructionResult("digest_mismatch", output_hash, values, "reconstructed output digest differs")
             return ReconstructionResult("reconstructed", output_hash, values)
         except Exception as error:
@@ -412,6 +422,7 @@ def _canonical(value: object) -> object:
 
 class DuplicateClass(str, Enum):
     EXACT_CONTENT = "exact_content"
+    EXACT_IDENTITY = "exact_identity"
     SAME_SOURCE_VERSION = "same_source_version"
     PROBABLE_SEMANTIC = "probable_semantic"
     DISTINCT_VERSION = "distinct_version"
@@ -422,6 +433,7 @@ class DuplicateClass(str, Enum):
 class DuplicateAssessment:
     classification: DuplicateClass
     review_required: bool
+    reason: str = ""
 
 
 def assess_duplicate(
@@ -430,8 +442,10 @@ def assess_duplicate(
     *,
     probable_semantic_match: bool = False,
 ) -> DuplicateAssessment:
-    if left.id == right.id and left.version != right.version:
-        return DuplicateAssessment(DuplicateClass.DISTINCT_VERSION, False)
+    if left.id == right.id:
+        if left == right:
+            return DuplicateAssessment(DuplicateClass.EXACT_IDENTITY, False, "same record identity and content")
+        return DuplicateAssessment(DuplicateClass.EXACT_IDENTITY, True, "same record ID has conflicting content; human review required")
     a, b = left.source, right.source
     if a.content_sha256 and a.content_sha256 == b.content_sha256:
         return DuplicateAssessment(DuplicateClass.EXACT_CONTENT, False)
@@ -447,5 +461,5 @@ def assess_duplicate(
     ) and a.version != b.version:
         return DuplicateAssessment(DuplicateClass.DISTINCT_VERSION, False)
     if probable_semantic_match:
-        return DuplicateAssessment(DuplicateClass.PROBABLE_SEMANTIC, True)
+        return DuplicateAssessment(DuplicateClass.PROBABLE_SEMANTIC, True, "caller indicated possible semantic similarity; no semantic algorithm is implemented")
     return DuplicateAssessment(DuplicateClass.NO_MATCH, False)

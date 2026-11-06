@@ -1,6 +1,7 @@
 # Pharmaceutical Expert System V3
 
 > **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](AGENTS.md) before planning or modifying this project.
+> **Engineering governance:** Read the canonical [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) for mandatory decision-to-verification traceability and acceptance rules.
 
 V3 is an early implementation of an evidence-linked pharmaceutical assessment system. It contains validated, dependency-free Python domain models, an application workflow, a transport-neutral JSON API adapter, and a minimal React and TypeScript status shell. It does not make clinical decisions or scientific recommendations.
 

@@ -15,7 +15,7 @@ from pharma_expert.infrastructure.scientific_record_codec import (
 )
 
 _SCHEMA = "pharma_expert"
-_VERSION = 1
+_VERSION = 2
 
 
 class PostgreSQLScientificRecordRepository:
@@ -44,7 +44,7 @@ class PostgreSQLScientificRecordRepository:
                     if not exists:
                         cursor.execute(f"CREATE SCHEMA {_SCHEMA}")
                         cursor.execute(f"CREATE TABLE {_SCHEMA}.schema_version (singleton SMALLINT PRIMARY KEY CHECK (singleton = 1), version INTEGER NOT NULL CHECK (version >= 0))")
-                        cursor.execute(f"CREATE TABLE {_SCHEMA}.scientific_records (id TEXT PRIMARY KEY, version TEXT NOT NULL, record_json JSONB NOT NULL CHECK (jsonb_typeof(record_json) = 'object'))")
+                        cursor.execute(f"CREATE TABLE {_SCHEMA}.scientific_records (id TEXT PRIMARY KEY, version TEXT NOT NULL, record_json JSONB NOT NULL CHECK (jsonb_typeof(record_json) = 'object'), expected_output_sha256 TEXT)")
                         cursor.execute(f"INSERT INTO {_SCHEMA}.schema_version(singleton, version) VALUES (1, %s)", (_VERSION,))
                     else:
                         cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = %s", (_SCHEMA,))
@@ -52,7 +52,7 @@ class PostgreSQLScientificRecordRepository:
                             raise ValueError("PostgreSQL scientific-record schema is incomplete or contains unexpected tables")
                         expected_columns = {
                             "schema_version": {"singleton", "version"},
-                            "scientific_records": {"id", "version", "record_json"},
+                            "scientific_records": {"id", "version", "record_json", "expected_output_sha256"},
                         }
                         for table, expected in expected_columns.items():
                             cursor.execute("SELECT column_name FROM information_schema.columns WHERE table_schema = %s AND table_name = %s", (_SCHEMA, table))
@@ -60,8 +60,11 @@ class PostgreSQLScientificRecordRepository:
                                 raise ValueError("PostgreSQL scientific-record schema columns are incompatible")
                         cursor.execute(f"SELECT version FROM {_SCHEMA}.schema_version WHERE singleton = 1")
                         versions = cursor.fetchall()
-                        if len(versions) != 1 or versions[0][0] != _VERSION:
+                        if len(versions) != 1 or versions[0][0] not in (1, _VERSION):
                             raise ValueError("PostgreSQL scientific-record schema version is unknown or incompatible")
+                        if versions[0][0] == 1:
+                            cursor.execute(f"ALTER TABLE {_SCHEMA}.scientific_records ADD COLUMN expected_output_sha256 TEXT")
+                            cursor.execute(f"UPDATE {_SCHEMA}.schema_version SET version = %s WHERE singleton = 1", (_VERSION,))
         except self._psycopg.Error as error:
             raise StorageUnavailableError("PostgreSQL scientific-record storage is unavailable") from error
 
@@ -69,7 +72,7 @@ class PostgreSQLScientificRecordRepository:
         payload = encode_scientific_record(record)
         try:
             with self._connect() as connection, connection.cursor() as cursor:
-                cursor.execute(f"INSERT INTO {_SCHEMA}.scientific_records(id, version, record_json) VALUES (%s, %s, %s::jsonb)", (record.id, record.version, payload))
+                cursor.execute(f"INSERT INTO {_SCHEMA}.scientific_records(id, version, record_json, expected_output_sha256) VALUES (%s, %s, %s::jsonb, %s)", (record.id, record.version, payload, record.expected_output_sha256))
         except self._psycopg.errors.UniqueViolation as error:
             raise DuplicateRecordError(f"scientific record '{record.id}' already exists") from error
         except self._psycopg.Error as error:
@@ -78,9 +81,14 @@ class PostgreSQLScientificRecordRepository:
     def get_scientific_record(self, record_id: str) -> ScientificRecord | None:
         try:
             with self._connect() as connection, connection.cursor() as cursor:
-                cursor.execute(f"SELECT record_json::text FROM {_SCHEMA}.scientific_records WHERE id = %s", (record_id,))
+                cursor.execute(f"SELECT record_json::text, expected_output_sha256 FROM {_SCHEMA}.scientific_records WHERE id = %s", (record_id,))
                 row = cursor.fetchone()
-                return decode_scientific_record(row[0]) if row else None
+                if not row:
+                    return None
+                record = decode_scientific_record(row[0])
+                if record.expected_output_sha256 != row[1]:
+                    raise ValueError("stored scientific-record output digest is inconsistent")
+                return record
         except self._psycopg.Error as error:
             raise StorageUnavailableError("PostgreSQL scientific-record storage is unavailable") from error
 
@@ -102,7 +110,7 @@ class PostgreSQLScientificRecordRepository:
         def add_scientific_record(self, record: ScientificRecord) -> None:
             payload = encode_scientific_record(record)
             with self._connection.cursor() as cursor:
-                cursor.execute(f"INSERT INTO {_SCHEMA}.scientific_records(id, version, record_json) VALUES (%s, %s, %s::jsonb)", (record.id, record.version, payload))
+                cursor.execute(f"INSERT INTO {_SCHEMA}.scientific_records(id, version, record_json, expected_output_sha256) VALUES (%s, %s, %s::jsonb, %s)", (record.id, record.version, payload, record.expected_output_sha256))
 
 
 def repository_from_environment() -> PostgreSQLScientificRecordRepository | None:

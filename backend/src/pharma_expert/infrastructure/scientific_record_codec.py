@@ -46,6 +46,9 @@ def encode_scientific_record(record: ScientificRecord) -> str:
 
 def decode_scientific_record(payload: str) -> ScientificRecord:
     data = json.loads(payload)
+    allowed = set(ScientificRecord.__dataclass_fields__)
+    if not isinstance(data, dict) or set(data) - allowed:
+        raise ValueError("unknown scientific record fields")
 
     def decode(value: Any) -> Any:
         if isinstance(value, dict) and "__type__" in value:
@@ -64,4 +67,12 @@ def decode_scientific_record(payload: str) -> ScientificRecord:
         tuple(ProvenanceLink(**item) for item in data["provenance"]), data["supersedes"],
         data["method_version"], tuple(tuple(item) for item in data["parameters"]),
         tuple(data["assumptions"]), tuple(QualityFlag(**item) for item in data["quality_flags"]),
+        source_kind=data.get("source_kind", "dataset"),
+        acquired_at=data.get("acquired_at"),
+        technical_locator=data.get("technical_locator"),
+        calculation_method=data.get("calculation_method"),
+        calculation_version=data.get("calculation_version"),
+        expected_output_sha256=data.get("expected_output_sha256"),
+        transformation_id=data.get("transformation_id"),
+        transformation_version=data.get("transformation_version"),
     )

@@ -3,6 +3,7 @@ import unittest
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from pharma_expert.application import AssessmentWorkflow, DuplicateRecordError
 from pharma_expert.domain import (
@@ -52,6 +53,31 @@ class SQLiteRepositoryTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_connection_setup_failure_closes_connection(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        connection = Mock()
+        connection.execute.side_effect = RuntimeError("setup failed")
+        with patch("pharma_expert.infrastructure.sqlite_repository.sqlite3.connect", return_value=connection):
+            with self.assertRaisesRegex(RuntimeError, "setup failed"):
+                repository._connect()
+        connection.close.assert_called_once_with()
+
+    def test_derived_record_round_trip_retains_reconstruction_metadata(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = ScientificRecord(
+            "derived:one", RecordKind.DERIVED, "1", RecordNature.CALCULATION,
+            SourceMetadata("synthetic", "fixture", "1", "Fixture"),
+            provenance=(ProvenanceLink("experiment:one", "input", "a" * 64),),
+            method_version="mean:1", parameters=(("scale", "1"),),
+            assumptions=("synthetic",), source_kind="calculation",
+            acquired_at="2026-01-01T00:00:00+00:00", technical_locator="fixture:one",
+            calculation_method="mean", calculation_version="1",
+            transformation_id="mean", transformation_version="1",
+            expected_output_sha256="b" * 64,
+        )
+        repository.add_scientific_record(item)
+        self.assertEqual(SQLiteAssessmentRepository(self.database).get_scientific_record(item.id), item)
+
     def test_records_survive_repository_reopen_and_preserve_domain_values(self):
         repository = SQLiteAssessmentRepository(self.database)
         workflow = AssessmentWorkflow(
@@ -95,6 +121,7 @@ class SQLiteRepositoryTests(unittest.TestCase):
              ("limit", MissingValue(MissingReason.BELOW_DETECTION_LIMIT, Decimal("0.1"), "mg"))),
             (ProvenanceLink("resource:fixture", "derived_from"),),
             quality_flags=(QualityFlag("range_check", "info", "synthetic check"),),
+            expected_output_sha256="a" * 64,
         )
         repository.add_scientific_record(item)
         self.assertEqual(SQLiteAssessmentRepository(self.database).get_scientific_record(item.id), item)
@@ -148,7 +175,7 @@ class SQLiteRepositoryTests(unittest.TestCase):
         import sqlite3
         from contextlib import closing
         with closing(sqlite3.connect(self.database)) as connection, connection:
-            self.assertEqual(connection.execute("SELECT version FROM schema_version").fetchone()[0], 1)
+            self.assertEqual(connection.execute("SELECT version FROM schema_version").fetchone()[0], 2)
 
     def test_duplicate_ids_are_rejected(self):
         repository = SQLiteAssessmentRepository(self.database)

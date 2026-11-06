@@ -45,6 +45,16 @@ class SQLiteAssessmentRepository:
     this adapter does not create arbitrary directories on the caller's behalf.
     """
 
+    _SCHEMA_VERSION = 2
+
+    def list_scientific_record_ids(self) -> tuple[str, ...]:
+        try:
+            with closing(self._connect()) as connection:
+                with connection:
+                    return tuple(row[0] for row in connection.execute("SELECT id FROM scientific_records ORDER BY id"))
+        except sqlite3.OperationalError as error:
+            raise StorageUnavailableError("local scientific-record storage is unavailable") from error
+
     def __init__(self, database_path: str | Path) -> None:
         self.database_path = Path(database_path).expanduser().resolve()
         if Path(database_path).name == ":memory:":
@@ -66,51 +76,49 @@ class SQLiteAssessmentRepository:
                 os.close(descriptor)
         self._validate_existing_schema()
         try:
-            with closing(self._connect()) as connection, connection:
+            with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
-                connection.execute(
-                    """CREATE TABLE IF NOT EXISTS evidence (
-                        id TEXT PRIMARY KEY,
-                        record_json TEXT NOT NULL
-                    )"""
-                )
-                connection.execute(
-                    """CREATE TABLE IF NOT EXISTS claims (
-                        id TEXT PRIMARY KEY,
-                        record_json TEXT NOT NULL
-                    )"""
-                )
-                connection.execute(
-                    """CREATE TABLE IF NOT EXISTS assessments (
-                        id TEXT PRIMARY KEY,
-                        claim_id TEXT NOT NULL REFERENCES claims(id),
-                        record_json TEXT NOT NULL
-                    )"""
-                )
-                connection.execute(
-                    "CREATE INDEX IF NOT EXISTS assessments_by_claim ON assessments(claim_id)"
-                )
-                connection.execute(
-                    "CREATE TABLE IF NOT EXISTS scientific_records (id TEXT PRIMARY KEY, version TEXT NOT NULL, record_json TEXT NOT NULL)"
-                )
-                connection.execute(
-                    "CREATE TABLE IF NOT EXISTS schema_version (singleton INTEGER PRIMARY KEY CHECK (singleton=1), version INTEGER NOT NULL CHECK (version>=0))"
-                )
-                if connection.execute("SELECT 1 FROM schema_version LIMIT 1").fetchone() is None:
-                    connection.execute("INSERT INTO schema_version(singleton, version) VALUES (1, 0)")
-                row = connection.execute(
-                    "SELECT version FROM schema_version WHERE singleton=1"
-                ).fetchone()
-                if row is None:
-                    connection.execute(
-                        "INSERT INTO schema_version(singleton, version) VALUES (1, 1)"
-                    )
-                elif row["version"] > 1:
-                    raise ValueError("database schema version is newer than supported")
-                elif row["version"] < 1:
-                    connection.execute(
-                        "UPDATE schema_version SET version=1 WHERE singleton=1"
-                    )
+                try:
+                    existing = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+                    expected_tables = {"evidence", "claims", "assessments", "scientific_records", "schema_version"}
+                    if existing and not existing.issubset(expected_tables):
+                        raise ValueError("database contains unrelated tables; choose a dedicated database file")
+                    known_v1 = {"evidence", "claims", "assessments", "scientific_records"}
+                    if "schema_version" not in existing and existing and existing != known_v1:
+                        raise ValueError("database schema is incompatible; refusing migration from unknown baseline")
+                    if existing == known_v1:
+                        required = {"evidence": {"id", "record_json"}, "claims": {"id", "record_json"}, "assessments": {"id", "claim_id", "record_json"}, "scientific_records": {"id", "version", "record_json"}}
+                        for table, columns in required.items():
+                            actual = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+                            if actual != columns:
+                                raise ValueError("database schema is incompatible; refusing migration from unknown baseline")
+                    connection.execute("CREATE TABLE IF NOT EXISTS evidence (id TEXT PRIMARY KEY, record_json TEXT NOT NULL)")
+                    connection.execute("CREATE TABLE IF NOT EXISTS claims (id TEXT PRIMARY KEY, record_json TEXT NOT NULL)")
+                    connection.execute("CREATE TABLE IF NOT EXISTS assessments (id TEXT PRIMARY KEY, claim_id TEXT NOT NULL REFERENCES claims(id), record_json TEXT NOT NULL)")
+                    connection.execute("CREATE INDEX IF NOT EXISTS assessments_by_claim ON assessments(claim_id)")
+                    if "scientific_records" not in existing:
+                        connection.execute("CREATE TABLE scientific_records (id TEXT PRIMARY KEY, version TEXT NOT NULL, record_json TEXT NOT NULL, expected_output_sha256 TEXT)")
+                    connection.execute("CREATE TABLE IF NOT EXISTS schema_version (singleton INTEGER PRIMARY KEY CHECK (singleton=1), version INTEGER NOT NULL CHECK (version>=0))")
+                    if "schema_version" not in existing:
+                        row = self._SCHEMA_VERSION if not existing else 1
+                        connection.execute("INSERT INTO schema_version(singleton, version) VALUES (1, ?)", (row,))
+                    else:
+                        versions = connection.execute("SELECT version FROM schema_version WHERE singleton=1").fetchall()
+                        if len(versions) != 1 or versions[0][0] not in (1, self._SCHEMA_VERSION):
+                            raise ValueError("database schema version is unknown or incompatible; refusing migration")
+                        row = versions[0][0]
+                    columns = {item[1] for item in connection.execute("PRAGMA table_info(scientific_records)")}
+                    if row == 1:
+                        if "expected_output_sha256" in columns:
+                            raise ValueError("database schema version is inconsistent; refusing migration")
+                        connection.execute("ALTER TABLE scientific_records ADD COLUMN expected_output_sha256 TEXT")
+                        connection.execute("UPDATE schema_version SET version=? WHERE singleton=1", (self._SCHEMA_VERSION,))
+                    elif "expected_output_sha256" not in columns:
+                        raise ValueError("database schema version is inconsistent; refusing migration")
+                    connection.commit()
+                except BaseException:
+                    connection.rollback()
+                    raise
             self._validate_initialized_schema()
         except sqlite3.Error as error:
             raise ValueError(
@@ -141,9 +149,14 @@ class SQLiteAssessmentRepository:
             "evidence": {"id", "record_json"},
             "claims": {"id", "record_json"},
             "assessments": {"id", "claim_id", "record_json"},
-            "scientific_records": {"id", "version", "record_json"},
+            "scientific_records": {"id", "version", "record_json", "expected_output_sha256"},
             "schema_version": {"singleton", "version"},
         }
+        if existing and "schema_version" in existing:
+            with closing(sqlite3.connect(self.database_path, timeout=5)) as connection:
+                version_rows = connection.execute("SELECT version FROM schema_version WHERE singleton=1").fetchall()
+                if version_rows == [(1,)]:
+                    required_columns["scientific_records"] = {"id", "version", "record_json"}
         try:
             with closing(sqlite3.connect(self.database_path, timeout=5)) as connection:
                 for table in existing:
@@ -188,17 +201,23 @@ class SQLiteAssessmentRepository:
     def _add_scientific_record_on(connection: sqlite3.Connection, record: ScientificRecord) -> None:
         payload = encode_scientific_record(record)
         connection.execute(
-            "INSERT INTO scientific_records(id, version, record_json) VALUES (?, ?, ?)",
-            (record.id, record.version, payload),
+            "INSERT INTO scientific_records(id, version, record_json, expected_output_sha256) VALUES (?, ?, ?, ?)",
+            (record.id, record.version, payload, record.expected_output_sha256),
         )
 
     def get_scientific_record(self, record_id: str) -> ScientificRecord | None:
         try:
             with closing(self._connect()) as connection:
-                row = connection.execute(
-                    "SELECT record_json FROM scientific_records WHERE id=?", (record_id,)
-                ).fetchone()
-                return decode_scientific_record(row["record_json"]) if row else None
+                with connection:
+                    row = connection.execute(
+                        "SELECT record_json, expected_output_sha256 FROM scientific_records WHERE id=?", (record_id,)
+                    ).fetchone()
+                    if not row:
+                        return None
+                    record = decode_scientific_record(row["record_json"])
+                    if record.expected_output_sha256 != row["expected_output_sha256"]:
+                        raise ValueError("stored scientific-record output digest is inconsistent")
+                    return record
         except sqlite3.OperationalError as error:
             raise StorageUnavailableError("local scientific-record storage is unavailable") from error
 
@@ -206,8 +225,9 @@ class SQLiteAssessmentRepository:
     def transaction(self) -> Iterator["SQLiteAssessmentRepository._Transaction"]:
         """Group a multi-record workflow request into one database transaction."""
         try:
-            with closing(self._connect()) as connection, connection:
-                yield SQLiteAssessmentRepository._Transaction(self, connection)
+            with closing(self._connect()) as connection:
+                with connection:
+                    yield SQLiteAssessmentRepository._Transaction(self, connection)
         except sqlite3.OperationalError as error:
             raise StorageUnavailableError(
                 "local assessment storage is unavailable"
@@ -288,8 +308,9 @@ class SQLiteAssessmentRepository:
 
     def _write(self, operation: Callable[[sqlite3.Connection], None]) -> None:
         try:
-            with closing(self._connect()) as connection, connection:
-                operation(connection)
+            with closing(self._connect()) as connection:
+                with connection:
+                    operation(connection)
         except sqlite3.OperationalError as error:
             raise StorageUnavailableError(
                 "local assessment storage is unavailable"
@@ -346,8 +367,9 @@ class SQLiteAssessmentRepository:
 
     def _get(self, table: str, record_id: str) -> dict[str, Any] | None:
         try:
-            with closing(self._connect()) as connection, connection:
-                return self._get_on(connection, table, record_id)
+            with closing(self._connect()) as connection:
+                with connection:
+                    return self._get_on(connection, table, record_id)
         except sqlite3.OperationalError as error:
             raise StorageUnavailableError(
                 "local assessment storage is unavailable"

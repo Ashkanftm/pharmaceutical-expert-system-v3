@@ -421,7 +421,10 @@ def create_app(
             405: "Method not allowed.",
             503: "A required local dependency is unavailable.",
         }
-        detail = error.detail if isinstance(error.detail, dict) else {}
+        detail_value: object = error.detail
+        detail: dict[str, Any] = (
+            detail_value if isinstance(detail_value, dict) else {}
+        )
         if error.status_code == 403:
             code = str(detail.get("code", "forbidden")).lower()
         message = (

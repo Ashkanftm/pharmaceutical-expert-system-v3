@@ -195,26 +195,48 @@ class ProfessorExecutionTests(unittest.TestCase):
             "Review evidence and prepare a clinical workflow plan.",
             (
                 TaskNode(
-                    "z-independent", "Independent review",
-                    "scientific_record_completeness_review", "review",
-                    (), (), (), ("required fields checked",), "Stop on invalid record",
+                    "z-independent",
+                    "Independent review",
+                    "scientific_record_completeness_review",
+                    "review",
+                    (),
+                    (),
+                    (),
+                    ("required fields checked",),
+                    "Stop on invalid record",
                 ),
                 TaskNode(
-                    "b-clinical", "Generate clinical recommendation",
-                    "clinical_recommendation_generation", "generate",
-                    (), (), (), ("professional review",),
+                    "b-clinical",
+                    "Generate clinical recommendation",
+                    "clinical_recommendation_generation",
+                    "generate",
+                    (),
+                    (),
+                    (),
+                    ("professional review",),
                     "Stop until safeguards are verified",
                 ),
                 TaskNode(
-                    "c-followup", "Prepare downstream task",
-                    "scientific_record_completeness_review", "review",
-                    ("b-clinical",), (), (), ("dependency complete",),
+                    "c-followup",
+                    "Prepare downstream task",
+                    "scientific_record_completeness_review",
+                    "review",
+                    ("b-clinical",),
+                    (),
+                    (),
+                    ("dependency complete",),
                     "Stop if prerequisite is blocked",
                 ),
                 TaskNode(
-                    "a-review", "Review scientific record",
-                    "scientific_record_completeness_review", "review",
-                    (), (), (), ("required fields checked",), "Stop on invalid record",
+                    "a-review",
+                    "Review scientific record",
+                    "scientific_record_completeness_review",
+                    "review",
+                    (),
+                    (),
+                    (),
+                    ("required fields checked",),
+                    "Stop on invalid record",
                 ),
             ),
         )
@@ -224,7 +246,9 @@ class ProfessorExecutionTests(unittest.TestCase):
             tuple(item.task.task_id for item in plan.ordered_tasks),
             ("a-review", "b-clinical", "c-followup", "z-independent"),
         )
-        states = {item.task.task_id: item.readiness.value for item in plan.ordered_tasks}
+        states = {
+            item.task.task_id: item.readiness.value for item in plan.ordered_tasks
+        }
         self.assertEqual(states["a-review"], "ready")
         self.assertEqual(states["z-independent"], "ready")
         self.assertEqual(states["b-clinical"], "blocked")
@@ -233,18 +257,39 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_planner_rejects_unknown_dependencies_and_cycles(self):
         professor = compose_professor()
         missing = TaskNode(
-            "a", "Review", "scientific_record_completeness_review", "review",
-            ("missing",), (), (), ("check",), "Stop if invalid",
+            "a",
+            "Review",
+            "scientific_record_completeness_review",
+            "review",
+            ("missing",),
+            (),
+            (),
+            ("check",),
+            "Stop if invalid",
         )
         with self.assertRaises(ValueError):
             professor.plan(TaskPlanRequest("plan-2", "Missing dependency", (missing,)))
         first = TaskNode(
-            "a", "First", "scientific_record_completeness_review", "review",
-            ("b",), (), (), ("check",), "Stop if invalid",
+            "a",
+            "First",
+            "scientific_record_completeness_review",
+            "review",
+            ("b",),
+            (),
+            (),
+            ("check",),
+            "Stop if invalid",
         )
         second = TaskNode(
-            "b", "Second", "scientific_record_completeness_review", "review",
-            ("a",), (), (), ("check",), "Stop if invalid",
+            "b",
+            "Second",
+            "scientific_record_completeness_review",
+            "review",
+            ("a",),
+            (),
+            (),
+            ("check",),
+            "Stop if invalid",
         )
         with self.assertRaises(ValueError):
             professor.plan(TaskPlanRequest("plan-3", "Cycle", (first, second)))

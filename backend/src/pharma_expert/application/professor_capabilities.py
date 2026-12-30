@@ -43,6 +43,7 @@ def review_claim_evidence_integrity_capability(
         "status": report.status.value,
         "linked_evidence_count": report.linked_evidence_count,
         "available_evidence_count": report.available_evidence_count,
+        "provenance_complete": report.provenance_complete,
         "supporting_count": report.supporting_count,
         "contradicting_count": report.contradicting_count,
         "qualifying_count": report.qualifying_count,

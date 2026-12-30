@@ -18,12 +18,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
-from pharma_expert.application.authorization import (
-    AuthorizationOutcome,
-    AuthorizationPort,
-    AuthorizationRequest,
-    DenyAllAuthorization,
-)
 from pharma_expert.application import (
     CapabilityNotExecutableError,
     CapabilityNotFoundError,
@@ -37,6 +31,12 @@ from pharma_expert.application import (
     TaskNode,
     TaskPlanRequest,
     WorkflowError,
+)
+from pharma_expert.application.authorization import (
+    AuthorizationOutcome,
+    AuthorizationPort,
+    AuthorizationRequest,
+    DenyAllAuthorization,
 )
 from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.composition import (

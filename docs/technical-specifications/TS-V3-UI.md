@@ -93,7 +93,7 @@ Response states are `REJECTED`, `GENERATING`, `GENERATED`, `DELIVERY_PENDING`, `
 
 ### 5.3 Content and integrity
 
-JSON export preserves typed claim/evidence/assessment records, IDs and versions, status/maturity, uncertainty, conflicts, missingness, units, source identifiers/versions/locators/digests, method/configuration refs, limitations, and V3 non-clinical/not-validated labels. PDF, if enabled, presents the same content and clearly identifies omitted detail; any omission is enumerated in an export manifest. Never omit a conflict or limitation silently.
+JSON export preserves typed claim/evidence/assessment records, IDs and versions, status/maturity, uncertainty, conflicts, missingness, units, source identifiers/versions/locators/digests, method/configuration refs, limitations, and current synthetic-demo non-clinical/not-validated labels. PDF, if enabled, presents the same content and clearly identifies omitted detail; any omission is enumerated in an export manifest. Never omit a conflict or limitation silently.
 
 Use a deterministic filename: `pharmaceutical-professor-{result-id}-{artifact-version}.{json|pdf}` with unsafe characters replaced by `-`. Browser download filename is a suggestion, not a trusted path. Verify SHA-256 and byte length before exposing download. Re-downloading the same immutable artifact returns the same bytes/hash; revised content creates a new artifact version.
 

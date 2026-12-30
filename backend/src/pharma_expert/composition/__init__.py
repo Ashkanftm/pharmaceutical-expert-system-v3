@@ -271,7 +271,9 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 if evidence.id not in claim.evidence_ids:
                     continue
                 source_id = source_ids.get(evidence.id)
-                trusted: dict[str, object] = {}
+                trusted_source_digest: str | None = None
+                trusted_source_status: str | None = None
+                trusted_source_locators: tuple[str, ...] | None = None
                 if source_id is not None:
                     version = evidence.provenance.source_version
                     registration = (
@@ -280,18 +282,20 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                         else None
                     )
                     if registration is None:
-                        trusted["trusted_source_status"] = "not_found"
+                        trusted_source_status = "not_found"
                     else:
-                        trusted["trusted_source_digest"] = (
-                            registration.source.artifact.sha256
-                        )
-                        trusted["trusted_source_status"] = registration.status
-                        trusted["trusted_source_locators"] = tuple(
+                        trusted_source_digest = registration.source.artifact.sha256
+                        trusted_source_status = registration.status
+                        trusted_source_locators = tuple(
                             chunk.locator for chunk in registration.source.chunks
                         )
                 qualification_reports.append(
                     qualify_evidence_candidate(
-                        evidence, claim.statement, **trusted
+                        evidence,
+                        claim.statement,
+                        trusted_source_digest=trusted_source_digest,
+                        trusted_source_status=trusted_source_status,
+                        trusted_source_locators=trusted_source_locators,
                     )
                 )
             readiness_payload = dict(payload)

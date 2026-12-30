@@ -65,7 +65,6 @@ def review_claim_evidence_integrity_capability(
     }
 
 
-
 def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
     """Screen provenance and digest integrity without claiming scientific validity."""
     evidence = payload.get("evidence")

@@ -2,9 +2,11 @@
 
 ## Authority and status
 
-Requirements identity: **V2 Project Catalog v0.9 (owner-approved; adopted for V3 on 2026-11-01)**. The located carrier is the v1.0 content reissue DOCX at `Document/owner files/Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)/release/03_Project_Catalog_v1.0_CONTENT_REISSUE.docx`, SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`. Original v0.9 bytes were not located; equivalence is not independently verified. Exact clause IDs/text and source locators remain in the 174-row CSV matrix.
+Requirements identity: **V2 Project Catalog v1.0 / D03**, the sole controlling V3 requirements baseline; SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`. Use the v1.0 carrier's exact clause IDs and content. Do not infer or claim equivalence to original v0.9 source bytes. The existing 174-row clause/locator matrix remains historical execution evidence; this correction does not reopen accepted Catalog semantic traceability.
 
-Status: **PARTIAL**. The local synthetic API/UI slice is implemented and targeted tests pass. Full WP closure is blocked by the Step 5 prerequisite: versioned schema/migration baseline and canonical PostgreSQL persistence are not present in the exercised runtime. SQLite remains its existing local adapter and is not promoted. This work records technical execution authority, not project ownership, owner approval, formal acceptance, or Professor capability. WP-4.2 and WP-4.3 remain gated.
+**Work-package identity:** This record covers the local synthetic Evidence-and-Claim Integrity slice. It must not be merged with a separate Scientific Data Contracts scope solely because both records use the WP-4.1 identifier. Preserve their original source identities and reconcile responsibilities against the adopted plan and Catalog before allocating work.
+
+Status: **PARTIAL**. The local synthetic API/UI slice is implemented and targeted tests pass. Full WP closure is blocked by the Step 5 prerequisite: versioned schema/migration baseline and canonical PostgreSQL persistence are not present in the exercised runtime. SQLite remains its existing local adapter and is not promoted. This record describes implementation status only; it does not assert formal acceptance, scientific validation, clinical readiness, or full Professor capability. Preserve the existing Step 5 dependency until its authoritative prerequisite is resolved.
 
 ## Clause scope and faithful interpretation
 
@@ -14,7 +16,9 @@ This slice keeps source evidence, claims, typed evidence-to-claim relationships,
 
 ## Boundaries and non-goals
 
-Local, synthetic, non-clinical educational/presentation examples only. No identifiable patient data, clinical recommendations, clinical validation, regulatory/GxP/GCP compliance assertions, or competence claims. No autonomous scientific reasoning, source-quality appraisal, independent review, retrieval, model/tool selection, orchestration or task planning. No external provider. No workflows/fields/gates/triggers/decisions for licensing, ownership, authority, delegation, approvals, authorization, institutional policy or administration.
+This implemented WP slice remains local and synthetic; it is not a patient-data or clinical decision-support implementation. Owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` expands V3's intended scope to real patient records, patient-specific analysis, and advisory recommendations for qualified healthcare professionals. That scope authorization does not establish readiness or validation. Real patient-data processing and clinical recommendation execution remain disabled until applicable security, privacy, authorization, storage, audit, retention, provenance, uncertainty, professional-review, and recovery safeguards are implemented and verified. Synthetic data remains mandatory for development, demonstrations, tests, benchmarks, and other non-production evaluations. Patient-specific information must remain distinct from synthetic data and general scientific knowledge.
+
+This WP does not implement autonomous scientific reasoning, source-quality appraisal, retrieval, model/tool selection, orchestration, task planning, clinical validation, regulatory/GxP/GCP compliance assertions, or professional competence claims. No external provider is enabled by this slice. Workflows/fields/gates/triggers/decisions for licensing, ownership, legal authority, institutional governance, or administration remain outside the software.
 
 ## Existing design and changes
 

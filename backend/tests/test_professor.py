@@ -109,7 +109,9 @@ class ProfessorExecutionTests(unittest.TestCase):
             {"echo": lambda payload: payload["value"]},
         )
         payload = {"value": "result"}
-        command = ProfessorCommand("cmd-1", "echo", "run", payload)
+        command = ProfessorCommand(
+            "cmd-1", "echo", "run", payload, ProfessorDataClass.GENERAL_SCIENTIFIC
+        )
         payload["value"] = "changed"
         result = professor.execute(command)
         self.assertEqual(result.status, "completed")
@@ -132,7 +134,11 @@ class ProfessorExecutionTests(unittest.TestCase):
             {"clinical": lambda payload: payload},
         )
         with self.assertRaises(CapabilityNotExecutableError):
-            professor.execute(ProfessorCommand("cmd-2", "clinical", "generate", {}))
+            professor.execute(
+                ProfessorCommand(
+                    "cmd-2", "clinical", "generate", {}, ProfessorDataClass.GENERAL_SCIENTIFIC
+                )
+            )
 
     def test_patient_data_is_denied_by_default(self):
         professor = compose_professor()
@@ -155,6 +161,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                     "scientific_record_completeness_review",
                     "recommend",
                     {},
+                    ProfessorDataClass.GENERAL_SCIENTIFIC,
                 )
             )
 
@@ -165,6 +172,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "scientific_record_completeness_review",
                 "review",
                 {"record": sample_record(), "required_inputs": ("yield", "assay")},
+                ProfessorDataClass.GENERAL_SCIENTIFIC,
             )
         )
         self.assertEqual(result.result["record_id"], "experiment:professor-test")
@@ -196,6 +204,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "command_id": "http-command-1",
                 "capability_id": "scientific_record_completeness_review",
                 "operation": "review",
+                "data_class": "general_scientific",
                 "payload": {"record": encoded, "required_inputs": ["yield"]},
             },
         )
@@ -373,6 +382,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "command_id": "source-search-1",
                 "capability_id": "local_source_candidate_retrieval",
                 "operation": "search",
+                "data_class": "general_scientific",
                 "payload": {
                     "source_id": "resource:professor-1",
                     "query": "paracetamol fever",
@@ -482,6 +492,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "command_id": "evidence-review-1",
                 "capability_id": "evidence_claim_integrity_review",
                 "operation": "review",
+                "data_class": "general_scientific",
                 "payload": {
                     "claim": {
                         "id": "claim-http-1",
@@ -527,6 +538,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "command_id": "http-command-2",
                 "capability_id": "clinical_recommendation_generation",
                 "operation": "generate",
+                "data_class": "general_scientific",
                 "payload": {},
             },
         )

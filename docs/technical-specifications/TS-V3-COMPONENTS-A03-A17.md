@@ -18,15 +18,17 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-03 — Domain Capability Registry
 
-**Purpose/responsibility:** Version capability definitions by domain and lifecycle stage, including operations, typed inputs/outputs, dependencies, risk, limitations, required evidence and reviewers.
+**Purpose/responsibility:** Provide versioned, deterministic capability definitions and resolve only declared operations to executable handlers. The registry is the runtime source of truth for what the Professor can and cannot execute.
 
-**Scope/interface/data:** Input is an immutable CapabilityDefinition: stable ID/version, domain/stage, allowed operations, input/output schema refs, limitations, prerequisites, risk, evidence refs, reviewer criteria and maturity. Output is an immutable registry snapshot and eligibility result with reasons. Composition supplies the registry port; the initial registry is version-controlled data, not a runtime authoring UI.
+**Current implementation:** `domain/capabilities.py` defines immutable `CapabilityDefinition`, `CapabilityState`, and `CapabilityRegistry`. Definitions currently contain ID/version, title, description, state, operations, Catalog clause references, limitations and patient/clinical review flags. A runtime snapshot allows one active version per capability ID and is sorted deterministically. `application/professor.py` resolves a command, checks state/operation/data class, and invokes only a registered handler. `composition.compose_professor()` registers one executable structural-review capability and two gated clinical capabilities. `GET /api/v1/professor/capabilities` exposes the registry.
 
-**Rules/state/errors:** Reject duplicate ID/version, invalid schemas, missing prerequisites, illegal maturity transitions and stale verification evidence. Capability eligibility is ELIGIBLE/INELIGIBLE/UNKNOWN. `VERIFIED` requires evidence bound to exact version/context. Historical versions remain queryable. Invalid transitions have no side effects.
+**Current limitations:** Domain/stage taxonomy, typed schema references, prerequisites, risk model, verification-evidence binding, eligibility transitions, registry persistence and protected authoring are not implemented. The runtime does not infer capability from free text. A capability definition is not proof of scientific validity or acceptance.
 
-**Security/operations:** Registry mutation requires protected technical write authorization via A-12. Do not store external legal/authority determinations. Bound snapshot size; no numeric SLA.
+**Rules/state/errors:** Duplicate capability IDs in one runtime snapshot, invalid definitions, unsupported operations, unknown capabilities, gated capabilities and prohibited patient-data operations fail closed. `AVAILABLE` and `PARTIAL` are executable only when a handler exists; `GATED` and `PLANNED` are not. No independent project-reviewer assignment or sign-off is required.
 
-**Acceptance/verification:** Schema and transition tests; duplicate/stale/missing prerequisite cases; evidence-bound maturity test; deterministic snapshot hash. **Dependencies:** A-11, A-13, A-15, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** Not runtime implemented; specification complete, verification pending.
+**Security/operations:** The registry is read-only at runtime. Patient data and clinical output remain disabled; no external legal/authority determinations are stored. Protected registry authoring and identity controls remain unimplemented.
+
+**Acceptance/verification:** Unit tests cover deterministic ordering, active-version uniqueness, command payload immutability, explicit handler dispatch, unsupported operation rejection, patient-data denial, and gated clinical execution. API tests cover capability discovery and one real structural-review execution. CI is the verification authority for this implementation. **Dependencies:** A-01, A-08, A-12, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** PARTIALLY IMPLEMENTED — CI verification pending.
 
 ## TS-V3-A-04 — Task Planner and Decomposer
 

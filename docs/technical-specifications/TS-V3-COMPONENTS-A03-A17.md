@@ -84,7 +84,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. Unqualified evidence or structural defects block readiness; missing qualification, unresolved unknowns or explicit conflicts require review. No auto-merge or silent overwrite. The current data-class field is caller-declared, not a verified patient-data classifier.
 
-**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness, exact source binding, missing/invalid qualification reports, unresolved unknowns and readiness API behavior. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIAL IMPLEMENTATION — FULL CI VERIFICATION PENDING.
+**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness, exact source binding, missing/invalid qualification reports, unresolved unknowns and readiness API behavior. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIAL IMPLEMENTATION — FULL CI VERIFIED; semantic relevance, methodological validity and contradiction resolution remain open.
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 

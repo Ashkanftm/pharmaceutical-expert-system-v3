@@ -40,6 +40,17 @@ from pharma_expert.composition import (
     configure_runtime,
     load_settings,
 )
+from pharma_expert.domain.models import (
+    Claim,
+    ClaimStatus,
+    Evidence,
+    EvidenceClaimRelationship,
+    EvidenceConflict,
+    EvidenceKind,
+    EvidenceRelationshipType,
+    EvidenceStatus,
+    Provenance,
+)
 from pharma_expert.infrastructure.scientific_record_codec import (
     decode_scientific_record,
 )
@@ -181,6 +192,49 @@ class LocalAssessmentRequest(StrictRequest):
     evidence: list[EvidenceRequest]
     claim: ClaimRequest
     assessment: AssessmentRequest
+
+
+
+class ProfessorEvidenceRelationshipRequest(StrictRequest):
+    evidence_id: str = Field(min_length=1, max_length=256)
+    claim_id: str = Field(min_length=1, max_length=256)
+    relationship: EvidenceRelationshipType
+    source_locator: str | None = Field(default=None, max_length=2048)
+
+
+class ProfessorClaimRequest(StrictRequest):
+    id: str = Field(min_length=1, max_length=256)
+    statement: str = Field(min_length=1, max_length=8192)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=500)
+    relationships: list[ProfessorEvidenceRelationshipRequest] = Field(
+        default_factory=list, max_length=500
+    )
+    status: ClaimStatus = ClaimStatus.DRAFT
+
+
+class ProfessorProvenanceRequest(StrictRequest):
+    source_title: str = Field(min_length=1, max_length=1024)
+    source_uri: str = Field(min_length=1, max_length=4096)
+    retrieved_at: datetime
+    locator: str | None = Field(default=None, max_length=2048)
+    source_version: str | None = Field(default=None, max_length=256)
+    source_digest: str | None = Field(default=None, max_length=256)
+    processing_context: str | None = Field(default=None, max_length=2048)
+
+
+class ProfessorEvidenceRequest(StrictRequest):
+    id: str = Field(min_length=1, max_length=256)
+    kind: EvidenceKind
+    summary: str = Field(min_length=1, max_length=8192)
+    provenance: ProfessorProvenanceRequest
+    recorded_at: datetime | None = None
+    status: EvidenceStatus = EvidenceStatus.CURRENT
+    supersedes_evidence_id: str | None = Field(default=None, max_length=256)
+
+
+class ProfessorEvidenceConflictRequest(StrictRequest):
+    evidence_ids: tuple[str, str]
+    description: str = Field(min_length=1, max_length=8192)
 
 
 class ProfessorTaskRequest(StrictRequest):
@@ -573,6 +627,67 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
                     status_code=400, detail="Invalid data class."
                 ) from error
             payload: dict[str, object] = dict(request.payload)
+            if request.capability_id == "evidence_claim_integrity_review":
+                try:
+                    claim_request = ProfessorClaimRequest.model_validate(
+                        payload.get("claim")
+                    )
+                    evidence_requests = [
+                        ProfessorEvidenceRequest.model_validate(item)
+                        for item in payload.get("evidence_records", [])
+                    ]
+                    conflict_requests = [
+                        ProfessorEvidenceConflictRequest.model_validate(item)
+                        for item in payload.get("conflicts", [])
+                    ]
+                    claim = Claim(
+                        claim_request.id,
+                        claim_request.statement,
+                        tuple(claim_request.evidence_ids),
+                        tuple(
+                            EvidenceClaimRelationship(
+                                item.evidence_id,
+                                item.claim_id,
+                                item.relationship,
+                                item.source_locator,
+                            )
+                            for item in claim_request.relationships
+                        ),
+                        claim_request.status,
+                    )
+                    evidence_records = tuple(
+                        Evidence(
+                            item.id,
+                            item.kind,
+                            item.summary,
+                            Provenance(
+                                item.provenance.source_title,
+                                item.provenance.source_uri,
+                                item.provenance.retrieved_at,
+                                item.provenance.locator,
+                                item.provenance.source_version,
+                                item.provenance.source_digest,
+                                item.provenance.processing_context,
+                            ),
+                            item.recorded_at or datetime.now(UTC),
+                            item.status,
+                            item.supersedes_evidence_id,
+                        )
+                        for item in evidence_requests
+                    )
+                    conflicts = tuple(
+                        EvidenceConflict(item.evidence_ids, item.description)
+                        for item in conflict_requests
+                    )
+                    payload = {
+                        "claim": claim,
+                        "evidence_records": evidence_records,
+                        "conflicts": conflicts,
+                    }
+                except (TypeError, ValueError) as error:
+                    raise HTTPException(
+                        status_code=400, detail="Invalid evidence-integrity payload."
+                    ) from error
             if request.capability_id == "scientific_record_completeness_review":
                 record_payload = payload.get("record")
                 if not isinstance(record_payload, dict):

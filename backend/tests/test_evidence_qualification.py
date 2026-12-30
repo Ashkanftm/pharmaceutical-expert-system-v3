@@ -1,0 +1,147 @@
+import hashlib
+import unittest
+from datetime import UTC, datetime
+
+from pharma_expert.application.evidence_qualification import (
+    CriterionStatus,
+    QualificationStatus,
+    qualify_evidence_candidate,
+)
+from pharma_expert.domain.models import (
+    Evidence,
+    EvidenceKind,
+    EvidenceStatus,
+    Provenance,
+)
+
+
+class EvidenceQualificationTests(unittest.TestCase):
+    def make_evidence(
+        self,
+        content: str,
+        *,
+        source_version: str | None = "v1",
+        locator: str | None = "page:1",
+        status: EvidenceStatus = EvidenceStatus.CURRENT,
+        digest: str | None = None,
+    ) -> Evidence:
+        source_digest = digest or hashlib.sha256(content.encode("utf-8")).hexdigest()
+        return Evidence(
+            "evidence-1",
+            EvidenceKind.DOCUMENT,
+            "A controlled synthetic evidence summary.",
+            Provenance(
+                "Synthetic source",
+                "urn:test:source-1",
+                datetime(2026, 12, 30, tzinfo=UTC),
+                locator,
+                source_version,
+                source_digest,
+            ),
+            status=status,
+        )
+
+    def test_matching_digest_is_screened_but_semantic_quality_stays_unknown(self):
+        content = "A synthetic source statement."
+        report = qualify_evidence_candidate(
+            self.make_evidence(content),
+            "The proposition to be assessed.",
+            source_content=content,
+            method_id="method-1",
+            method_description="Declared synthetic method.",
+            limitations=("Synthetic fixture only.",),
+        )
+        self.assertEqual(report.status, QualificationStatus.NEEDS_REVIEW)
+        criteria = {item.criterion_id: item for item in report.criteria}
+        self.assertEqual(
+            criteria["provenance_completeness"].status, CriterionStatus.PASS
+        )
+        self.assertEqual(criteria["content_integrity"].status, CriterionStatus.PASS)
+        self.assertEqual(
+            criteria["proposition_relevance"].status, CriterionStatus.UNKNOWN
+        )
+        self.assertEqual(
+            criteria["methodology_validity"].status, CriterionStatus.UNKNOWN
+        )
+        self.assertEqual(
+            criteria["limitations_documentation"].status, CriterionStatus.PASS
+        )
+
+    def test_digest_mismatch_makes_candidate_unqualified(self):
+        evidence = self.make_evidence(
+            "original source bytes",
+            digest=hashlib.sha256(b"different source bytes").hexdigest(),
+        )
+        report = qualify_evidence_candidate(
+            evidence,
+            "A proposition.",
+            source_content="original source bytes",
+        )
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+        criterion = next(
+            item for item in report.criteria if item.criterion_id == "content_integrity"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+
+    def test_missing_source_bytes_remain_unknown_not_pass(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source"),
+            "A proposition.",
+        )
+        criterion = next(
+            item for item in report.criteria if item.criterion_id == "content_integrity"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.UNKNOWN)
+        self.assertEqual(report.status, QualificationStatus.NEEDS_REVIEW)
+
+    def test_missing_required_provenance_fails(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source", source_version=None, locator=None),
+            "A proposition.",
+        )
+        criterion = next(
+            item
+            for item in report.criteria
+            if item.criterion_id == "provenance_completeness"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+
+    def test_retracted_evidence_cannot_be_qualified(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source", status=EvidenceStatus.RETRACTED),
+            "A proposition.",
+            source_content="source",
+        )
+        criterion = next(
+            item for item in report.criteria if item.criterion_id == "evidence_lifecycle"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+
+    def test_invalid_digest_is_rejected_as_integrity_failure(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source", digest="not-a-sha256"),
+            "A proposition.",
+            source_content="source",
+        )
+        criterion = next(
+            item for item in report.criteria if item.criterion_id == "content_integrity"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+
+    def test_rejects_duplicate_or_blank_limitations(self):
+        evidence = self.make_evidence("source")
+        with self.assertRaises(ValueError):
+            qualify_evidence_candidate(
+                evidence, "A proposition.", limitations=("same", "same")
+            )
+        with self.assertRaises(TypeError):
+            qualify_evidence_candidate(
+                evidence, "A proposition.", limitations=["not-a-tuple"]
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

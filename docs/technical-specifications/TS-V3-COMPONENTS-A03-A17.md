@@ -72,7 +72,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Current limitations:** No source-authority assessment, validated semantic relevance evaluator, methodological appraisal, reproducibility assessment, qualified-professional workflow, or patient-data capability is implemented. Content-hash verification is possible only when the exact UTF-8 source text is supplied; non-text source bytes require a future byte-preserving adapter. A \`NEEDS_REVIEW\` result is not a qualified evidence item and must not authorize clinical use.
 
-**Verification:** Unit tests cover digest match/mismatch, missing provenance, missing source bytes, invalid digest, retracted evidence and limitation validation. API tests verify capability discovery, policy/method version exposure and preservation of semantic/methodological unknowns. Full CI is the verification authority for the latest branch head. **Dependencies:** A-06, A-08, A-15, A-17. **Plan/WP:** Phase 6 WP-A07; Phase 16. **Status:** PARTIAL IMPLEMENTATION — PENDING CI.
+**Verification:** Unit tests cover digest match/mismatch, missing provenance, missing source bytes, invalid digest, retracted evidence and limitation validation. API tests verify capability discovery, policy/method version exposure and preservation of semantic/methodological unknowns. Full CI is the verification authority for the latest branch head. **Dependencies:** A-06, A-08, A-15, A-17. **Plan/WP:** Phase 6 WP-A07; Phase 16. **Status:** PARTIAL IMPLEMENTATION — FULL CI VERIFIED; source-authority assessment, proposition relevance and methodological validity remain open.
 
 ## TS-V3-A-08 — Claim–Evidence Graph and Assessment Service
 

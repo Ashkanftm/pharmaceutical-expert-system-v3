@@ -506,9 +506,7 @@ def create_app(
             503: "A required local dependency is unavailable.",
         }
         detail_value: object = error.detail
-        detail: dict[str, Any] = (
-            detail_value if isinstance(detail_value, dict) else {}
-        )
+        detail: dict[str, Any] = detail_value if isinstance(detail_value, dict) else {}
         if error.status_code == 403:
             code = str(detail.get("code", "forbidden")).lower()
         message = (
@@ -754,9 +752,7 @@ def create_app(
                 raise HTTPException(
                     status_code=400, detail="Invalid data class."
                 ) from error
-            payload = _prepare_professor_payload(
-                request.capability_id, request.payload
-            )
+            payload = _prepare_professor_payload(request.capability_id, request.payload)
             command = ProfessorCommand(
                 command_id=request.command_id,
                 capability_id=request.capability_id,
@@ -816,7 +812,9 @@ def create_app(
         try:
             data_class = ProfessorDataClass(request.data_class)
         except ValueError as error:
-            raise HTTPException(status_code=400, detail="Invalid data class.") from error
+            raise HTTPException(
+                status_code=400, detail="Invalid data class."
+            ) from error
         try:
             plan_request = TaskPlanRequest(
                 request.request_id,

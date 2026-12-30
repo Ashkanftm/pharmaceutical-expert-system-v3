@@ -244,6 +244,7 @@ class ProfessorEvidenceConflictRequest(StrictRequest):
 
 class ProfessorEvidenceQualificationRequest(StrictRequest):
     evidence: ProfessorEvidenceRequest
+    source_id: str | None = Field(default=None, min_length=1, max_length=256)
     proposition: str = Field(min_length=1, max_length=8192)
     source_content: str | None = Field(default=None, max_length=500000)
     method_id: str | None = Field(default=None, max_length=256)
@@ -376,6 +377,7 @@ def _prepare_professor_payload(
             )
             payload = {
                 "evidence": evidence,
+                "source_id": request.source_id,
                 "proposition": request.proposition,
                 "source_content": request.source_content,
                 "method_id": request.method_id,

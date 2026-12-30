@@ -309,9 +309,41 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
 
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
     sys.path.insert(0, str(ROOT / "backend" / "src"))
     sys.path.insert(0, str(ROOT / "backend" / "tests"))
-    from test_pdf_source import make_pdf, make_unicode_pdf
+    from test_pdf_source import make_pdf
+
+    def make_unicode_pdf(text: str) -> bytes:
+        writer = PdfWriter()
+        writer.add_blank_page(width=612, height=792)
+        page = writer.pages[-1]
+        stream = DecodedStreamObject()
+        encoded_text = (b"\\xfe\\xff" + text.encode("utf-16-be")).hex().upper()
+        stream.set_data(
+            f"BT /F1 12 Tf 72 720 Td <{encoded_text}> Tj ET".encode("ascii")
+        )
+        page[NameObject("/Contents")] = writer._add_object(stream)
+        font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+        resources = DictionaryObject(
+            {
+                NameObject("/Font"): DictionaryObject(
+                    {NameObject("/F1"): writer._add_object(font)}
+                )
+            }
+        )
+        page[NameObject("/Resources")] = writer._add_object(resources)
+        output = io.BytesIO()
+        writer.write(output)
+        return output.getvalue()
 
     fixtures_dir.mkdir(parents=True, exist_ok=True)
     font_path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")

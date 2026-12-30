@@ -57,7 +57,9 @@ class IngestedPdf:
     metadata: tuple[tuple[str, str], ...]
 
 
-def _normalized_line_spans(text: str, *, base_offset: int = 0) -> tuple[tuple[int, int, int, str], ...]:
+def _normalized_line_spans(
+    text: str, *, base_offset: int = 0
+) -> tuple[tuple[int, int, int, str], ...]:
     """Return line spans using UTF-8 byte offsets in normalized text."""
     normalized = text.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
     spans: list[tuple[int, int, int, str]] = []
@@ -716,4 +718,3 @@ def ingest_pdf_bytes(
         ),
         metadata,
     )
-

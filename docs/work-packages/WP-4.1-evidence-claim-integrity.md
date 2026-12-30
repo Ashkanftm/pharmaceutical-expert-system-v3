@@ -22,7 +22,7 @@ This WP does not implement autonomous scientific reasoning, source-quality appra
 
 ## Existing design and changes
 
-Reused the integrated domain/workflow/API/SQLite/UI path. The pre-existing `scientific_records.py` remains a separate structural module; it was not duplicated or falsely treated as integrated reasoning. Domain additions are `EvidenceClaimRelationship`, provisional `EvidenceRelationshipType`, explicit evidence status/supersession, and optional source version/digest/processing context on existing provenance. The request API requires explicit typed relationships. Assessments remain human-entered. Legacy SQLite JSON is read with compatibility defaults; current DB schema itself was not migrated or changed.
+Reused the integrated domain/workflow/API/SQLite/UI path. The PostgreSQL adapter code exists at `backend/src/pharma_expert/infrastructure/postgres_repository.py`, but it is not configured in the exercised runtime; PostgreSQL connection, parity, and runtime behavior are not verified. The pre-existing `scientific_records.py` remains a separate structural module; it was not duplicated or falsely treated as integrated reasoning. Domain additions are `EvidenceClaimRelationship`, provisional `EvidenceRelationshipType`, explicit evidence status/supersession, and optional source version/digest/processing context on existing provenance. The request API requires explicit typed relationships. Assessments remain human-entered. Legacy SQLite JSON is read with compatibility defaults; current DB schema itself was not migrated or changed.
 
 Observable route: `/api/v1/assessments` accepts synthetic evidence (up to 10 records), a claim with explicit typed relationships, and a human assessment with uncertainty/rationale/conflict pairs. Response keeps record categories distinct, marks `synthetic_non_clinical` and `not_validated`, and the UI renders provenance, missing optional metadata, link type, evidence state, uncertainty, conflicts and rationale separately. The UI can submit two synthetic sources and retains a contradictory link; it makes no resolution.
 
@@ -41,7 +41,7 @@ Catalog conflict handling is limited to preserving the user-entered conflict pai
 
 ## Code and tests
 
-Code: `backend/src/pharma_expert/domain/models.py`, `application/assessment_workflow.py`, `api/assessment_api.py`, `api/app.py`, `api/local_assessment.py`, `infrastructure/sqlite_repository.py`; `frontend/src/assessmentPayload.mjs`, `frontend/src/main.tsx`. Tests: `backend/tests/test_assessment_workflow.py`, `test_assessment_api.py`, `test_local_assessment.py`, `test_sqlite_repository.py`, `test_composition.py`; `frontend/tests/assessmentPayload.test.mjs`.
+Code: `backend/src/pharma_expert/domain/models.py`, `application/assessment_workflow.py`, `api/assessment_api.py`, `api/app.py`, `api/local_assessment.py`, `infrastructure/sqlite_repository.py`, `infrastructure/postgres_repository.py`, `infrastructure/scientific_record_codec.py`; `frontend/src/assessmentPayload.mjs`, `frontend/src/main.tsx`. Tests: `backend/tests/test_assessment_workflow.py`, `test_assessment_api.py`, `test_local_assessment.py`, `test_sqlite_repository.py`, `test_composition.py`; `frontend/tests/assessmentPayload.test.mjs`.
 
 ## Step 5/6 dependency disposition
 

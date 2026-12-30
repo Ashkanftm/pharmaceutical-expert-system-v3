@@ -6,6 +6,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Protocol
 
+from pharma_expert.application.task_planner import TaskPlan, TaskPlanRequest, TaskPlanner
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
@@ -89,6 +90,11 @@ class Professor:
         declared = {item.capability_id for item in registry.list()}
         if any(key not in declared for key in self._handlers):
             raise ValueError("a handler cannot be registered for an unknown capability")
+        self._planner = TaskPlanner(registry, frozenset(self._handlers))
+
+    def plan(self, request: TaskPlanRequest) -> TaskPlan:
+        """Create a bounded task DAG without executing any task."""
+        return self._planner.plan(request)
 
     @property
     def capabilities(self) -> tuple[CapabilityDefinition, ...]:

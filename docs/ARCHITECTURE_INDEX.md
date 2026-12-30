@@ -6,7 +6,7 @@ Owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` expands intended V3 scope 
 
 ## Current approval and specification status (2026-11-07)
 
-By explicit owner instruction dated 2026-11-07, D02 rev15.13 and D04 are OWNER APPROVED / ACCEPTED, and existing semantic traceability depth is accepted as sufficient. Technical specification completeness is the active workstream. The canonical inventory is [TECHNICAL_SPECIFICATION_REGISTER.csv](TECHNICAL_SPECIFICATION_REGISTER.csv); specifications are under [technical-specifications](technical-specifications/), with package mapping in [WORK_PACKAGE_READINESS_2026-11-07.md](WORK_PACKAGE_READINESS_2026-11-07.md) and readiness in [TECHNICAL_SPECIFICATION_ASSESSMENT_2026-11-07.md](TECHNICAL_SPECIFICATION_ASSESSMENT_2026-11-07.md). Source artifacts retain historical text. No implementation was performed.
+By explicit owner instruction dated 2026-11-07, D02 rev15.13 and D04 are OWNER APPROVED / ACCEPTED, and existing semantic traceability depth is accepted as sufficient. The 2026-11-07 technical-specification assessment and readiness table are historical snapshots, not blanket implementation gates. Current implementation readiness is evaluated per bounded task using the minimum-sufficient contract rule in [TS-V3-SPECIFICATION-STANDARD.md](technical-specifications/TS-V3-SPECIFICATION-STANDARD.md): close only material interfaces, state/side-effect, security, data-integrity, provenance and acceptance gaps that affect the slice. The canonical specification register remains an index; do not generate duplicate matrices or dossiers. The existing specifications remain the design references, with current runtime status determined from code and executable evidence.
 
 ## Accepted WP-3.1 baseline (2026-10-31)
 

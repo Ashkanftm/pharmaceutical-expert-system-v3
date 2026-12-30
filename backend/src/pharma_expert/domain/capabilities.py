@@ -40,11 +40,15 @@ class CapabilityDefinition:
             raise ValueError("operations must contain nonblank values")
         if len(self.operations) != len(set(self.operations)):
             raise ValueError("operations must be unique")
-        if any(not isinstance(item, str) or not item.strip() for item in self.catalog_refs):
+        if any(
+            not isinstance(item, str) or not item.strip() for item in self.catalog_refs
+        ):
             raise ValueError("catalog_refs must contain nonblank values")
         if len(self.catalog_refs) != len(set(self.catalog_refs)):
             raise ValueError("catalog_refs must be unique")
-        if any(not isinstance(item, str) or not item.strip() for item in self.limitations):
+        if any(
+            not isinstance(item, str) or not item.strip() for item in self.limitations
+        ):
             raise ValueError("limitations must contain nonblank values")
         if len(self.limitations) != len(set(self.limitations)):
             raise ValueError("limitations must be unique")

@@ -8,7 +8,8 @@ The Professor is intended to interpret pharmaceutical/scientific requests, selec
 
 ## Current capability status
 
-- **Executable:** scientific-record structural completeness review, deterministic bounded task planning and registered local-source candidate retrieval.
+- **Executable:** scientific-record structural completeness review, structural claim/evidence integrity review and deterministic bounded task planning.
+- **Partial:** registered local-source candidate retrieval with provenance.
 - **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
 - **Gated:** patient-record processing and clinical recommendation generation.
 - **Not implemented:** authenticated identity/authorization, task-DAG planning, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
@@ -61,7 +62,7 @@ The record must be a valid encoded scientific-record envelope. The response dist
 
 ## Safety and data use
 
-The owner-approved clinical scope allows future advisory patient-specific decision support, but approval of scope is not technical readiness. Real patient records and clinical recommendation generation remain disabled. Synthetic data is mandatory for development, demonstrations, automated tests, benchmarks and non-production evaluation. Patient-specific data must remain separate from general scientific knowledge. Clinical outputs, when implemented, must pass technical safeguards and qualified-healthcare-professional review. External legal, licensing, ownership and governance adjudications are outside system workflows.
+The owner-approved clinical scope allows future advisory patient-specific decision support, but approval of scope is not technical readiness. Real patient records and clinical recommendation generation remain disabled. The API's required data_class is caller-declared, not a PHI detector; do not submit patient-identifiable information by declaring it general scientific data. Synthetic data is mandatory for development, demonstrations, automated tests, benchmarks and non-production evaluation. Patient-specific data must remain separate from general scientific knowledge. Clinical outputs, when implemented, must pass technical safeguards and qualified-healthcare-professional review. External legal, licensing, ownership and governance adjudications are outside system workflows.
 
 ## Frontend
 

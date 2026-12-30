@@ -33,9 +33,9 @@ Do not reopen accepted semantic traceability or create a competing Catalog/WP re
 
 ## 3. Documentation and evidence
 
-Document only what materially helps implement, integrate, verify, secure, operate, or maintain the software, or records a consequential owner decision.
+Apply a strict direct-impact test before creating or retaining any document. A document is justified only when it directly changes or protects Professor behavior, scientific correctness, security/privacy, data integrity/provenance, component compatibility, verification of a critical behavior, or reliable operation/maintenance. A consequential owner decision that changes one of these areas is also justified. If no direct causal link to one of those outcomes can be stated, do not create the document; remove existing redundant or superseded copies rather than archiving them.
 
-Prefer executable evidence: code, types, schemas, migrations, tests, static checks, CI results, reproducible runtime observations, and inspectable artifacts. Do not write reports that merely repeat those outputs. Update an existing WP/task status where it helps; do not create a new tracker or per-task report when the current record already shows status and evidence. Preserve immutable approved sources and historical evidence; do not reconstruct historical rationale unless it resolves a current ambiguity or material risk.
+Prefer executable evidence: code, types, schemas, migrations, tests, static checks, CI results, reproducible runtime observations, and inspectable artifacts. Do not write reports that merely repeat those outputs. Do not create standalone status reports, registers, matrices, audit narratives, meeting records, or traceability packages for administrative completeness. Update an existing technical contract only when implementation or verification would otherwise be ambiguous or unsafe. Preserve canonical approved source documents and the minimum technical contracts needed to build the Professor correctly. Historical evidence may be retained only where it establishes an active source authority, owner decision, unresolved technical dependency, or accepted architecture that still constrains implementation; otherwise remove it.
 
 Keep these states distinct:
 

@@ -19,7 +19,7 @@ One modular Python application under `backend/src/pharma_expert/`, with a React/
 | Request and transport | `api/` | Implemented; strict FastAPI request validation and local compatibility server |
 | Capability definitions | `domain/capabilities.py` | Implemented; immutable versioned definitions |
 | Professor execution kernel | `application/professor.py` | Explicit capability and operation dispatch, fail-closed gates, bounded DAG planning |
-| Capability handlers | `application/professor_capabilities.py`, composition-bound retrieval handler | Structural scientific-record review and registered local-source candidate retrieval |
+| Capability handlers | `application/professor_capabilities.py`, composition-bound retrieval handler | Scientific-record structural review, claim/evidence integrity review and registered local-source candidate retrieval |
 | Evidence and assessment | `domain/models.py`, `application/assessment_workflow.py` | Typed records and user-supplied evidence-linked assessments; not autonomous reasoning |
 | Scientific records | `domain/scientific_records.py` | Typed values, missingness, units, provenance and reconstruction contracts |
 | Source ingestion and retrieval | `integrations/` | Local text/HTML/DOCX/PDF ingestion and lexical candidate retrieval |
@@ -32,12 +32,12 @@ One modular Python application under `backend/src/pharma_expert/`, with a React/
 
 The runtime exposes `GET /api/v1/professor/capabilities`, `POST /api/v1/professor/plan` and `POST /api/v1/professor/execute`.
 
-- Executable: scientific-record structural completeness review.
+- Executable: scientific-record structural completeness review and structural claim/evidence integrity review.
 - Partial: lexical retrieval from registered current local scientific-source versions; retrieval is not evidence qualification.
 - Gated: patient-record processing and clinical recommendation generation.
 - Not implemented: free-text autonomous reasoning, LLM/provider orchestration, clinical validation and qualified-professional review workflow. The task planner is implemented as a deterministic bounded DAG builder, but has no execution scheduler or durable lifecycle.
 
-No source document, specification, registry entry or successful test should be interpreted as proof of an unimplemented capability. Clinical scope approval is not patient-data readiness.
+No source document, specification, registry entry or successful test should be interpreted as proof of an unimplemented capability. The API data_class is caller-declared, not a PHI classifier; clinical scope approval is not patient-data readiness.
 
 ## Source of implementation truth
 

@@ -216,6 +216,9 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                     registration.source.artifact.sha256
                 )
                 trusted_payload["trusted_source_status"] = registration.status
+                trusted_payload["trusted_source_locators"] = tuple(
+                    chunk.locator for chunk in registration.source.chunks
+                )
             return qualify_evidence_capability(trusted_payload)
 
         handlers["evidence_qualification_screening"] = qualify_registered_evidence

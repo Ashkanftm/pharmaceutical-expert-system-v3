@@ -501,10 +501,15 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
                 if worker_output.exists()
                 else None
             )
+            version_matches = (
+                worker_result is not None
+                and worker_result.get("pypdf_version") == version
+            )
             run_results[version] = {
                 "install_successful": True,
                 "worker_exit_code": worker.returncode,
-                "worker_successful": worker.returncode == 0,
+                "worker_successful": worker.returncode == 0 and version_matches,
+                "worker_version_matches_request": version_matches,
                 "worker_stderr_tail": worker.stderr[-4000:],
                 "result": worker_result,
             }

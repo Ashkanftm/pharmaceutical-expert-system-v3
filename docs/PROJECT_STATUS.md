@@ -44,7 +44,7 @@ Synthetic data is mandatory for development, demonstrations, tests, benchmarks a
 
 ## Verification
 
-The last fully green CI run before the DAG-execution implementation was `52732503992`, with 246 backend tests passed, 6 skipped, and 192 subtests passed; the six live PostgreSQL integration tests were skipped because `PHARMA_TEST_POSTGRES_DSN` was not set in that run. Quality checks passed in `52732504053`. Subsequent changes add DAG execution, the `/execute-plan` route, and documentation cleanup. CI for the latest branch head has not yet been confirmed green; earlier intermediate attempts exposed type/format issues that have since been corrected. Do not treat the pre-DAG green run as verification of the new execution runner.
+Full CI run `52735441201` passed on branch head `6b5c2bbec6fd6da16396c127bd2b887462710819`: Python 3.11, 3.12, 3.13 and 3.14.7 each passed 273 unittest cases and 273 pytest cases (216 subtests reported per pytest run), including six live PostgreSQL 17 adapter integration tests per Python job. Frontend Node 20.19.0, 22.12.0 and 24.21.0 jobs passed typecheck, tests and production build; dependency vulnerability audits passed. Quality checks run `52735441197` also passed on the same head. This verifies the implemented contracts and tested runtime behavior only; it does not establish scientific validity, clinical readiness, or WP acceptance.
 
 ## Next engineering work
 

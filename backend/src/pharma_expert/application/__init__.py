@@ -19,6 +19,10 @@ from .professor import (
     ProfessorExecutionError,
     ProfessorResponse,
     ProtectedDataOperationDeniedError,
+    TaskExecutionItem,
+    TaskExecutionStatus,
+    TaskPlanExecutionReport,
+    TaskPlanExecutionStatus,
 )
 from .task_planner import (
     PlannedTask,
@@ -42,6 +46,10 @@ __all__ = [
     "ProfessorDataClass",
     "ProfessorResponse",
     "ProfessorExecutionError",
+    "TaskExecutionItem",
+    "TaskExecutionStatus",
+    "TaskPlanExecutionReport",
+    "TaskPlanExecutionStatus",
     "CapabilityNotFoundError",
     "CapabilityNotExecutableError",
     "CapabilityOperationNotSupportedError",

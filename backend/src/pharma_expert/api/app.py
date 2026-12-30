@@ -18,6 +18,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
+from pharma_expert.application.authorization import (
+    AuthorizationOutcome,
+    AuthorizationPort,
+    AuthorizationRequest,
+    DenyAllAuthorization,
+)
 from pharma_expert.application import (
     CapabilityNotExecutableError,
     CapabilityNotFoundError,
@@ -315,7 +321,10 @@ class RegisteredSourceSearchRequest(StrictRequest):
     limit: int = Field(default=10, ge=1, le=100, strict=True)
 
 
-def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
+def create_app(
+    runtime: LocalAssessmentRuntime | None = None,
+    authorization_port: AuthorizationPort | None = None,
+) -> FastAPI:
     if runtime is None:
         settings = load_settings()
         configure_runtime(settings)
@@ -348,6 +357,7 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     if unavailable_persistence is not None:
         application.state.source_registry._persistence = unavailable_persistence
     application.state.professor = compose_professor(application.state.source_registry)
+    application.state.authorization = authorization_port or DenyAllAuthorization()
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
@@ -619,6 +629,28 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         """Run one explicitly selected, currently executable Professor capability."""
         try:
+            authorization = application.state.authorization.authorize(
+                AuthorizationRequest(
+                    request.command_id,
+                    None,
+                    None,
+                    "execute",
+                    "professor_capability",
+                    request.capability_id,
+                    request.capability_id,
+                    "deny-all-v1",
+                )
+            )
+            if authorization.outcome is not AuthorizationOutcome.PERMIT:
+                raise HTTPException(
+                    status_code=403,
+                    detail={
+                        "code": authorization.reason_code,
+                        "message": authorization.message,
+                        "decision_id": authorization.decision_id,
+                        "policy_version": authorization.policy_version,
+                    },
+                )
             try:
                 data_class = ProfessorDataClass(request.data_class)
             except ValueError as error:
@@ -717,6 +749,7 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             result = application.state.professor.execute(command)
             return {
                 "command_id": result.command_id,
+                "authorization_decision_id": authorization.decision_id,
                 "capability_id": result.capability_id,
                 "capability_version": result.capability_version,
                 "status": result.status,

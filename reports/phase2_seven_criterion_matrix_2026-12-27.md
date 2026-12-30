@@ -22,7 +22,7 @@ STATUS_METADATA: CURRENT; VERSION: 1.1; DATE: 2026-12-30; REGISTER: reports/DOCU
 
 ## Count and lineage discrepancy
 
-The current machine-readable files report 727 realization contracts and 727 design cases; `P2-PHASE2-CLOSURE-SUMMARY.json` reports 727 applicable atoms and 138 non-atomic/out-of-scope units. The Phase 2 engineering-decision narrative reports 736 applicable contracts/cases and 129 non-atomic/out-of-scope units. These figures do not reconcile. Use the actual current CSV row counts as the observed file population, but do not silently overwrite the conflicting historical narrative or infer why the discrepancy arose. Resolve the discrepancy against the source builder/validator and exact artifact lineage before declaring population completeness.
+The current machine-readable files report 727 realization contracts and 727 design cases; `P2-PHASE2-CLOSURE-SUMMARY.json` reports 727 applicable atoms and 138 non-atomic/out-of-scope units. An earlier version of the Phase 2 engineering-decision narrative reported 736 applicable contracts/cases and 129 non-atomic/out-of-scope units; that current narrative has now been corrected on this branch to match the files. The historical 736/129 count remains in Git history, and its origin still requires source-builder/validator lineage reconciliation before population completeness is declared.
 
 The 92-domain v1.1 file is an active supporting-registry candidate, not a replacement for Catalog v1.0 paragraph 240 and not closure evidence for D02 O29/O30. Preserve exact Catalog/D02 source wording and existing frozen records.
 

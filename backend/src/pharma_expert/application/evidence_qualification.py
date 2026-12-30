@@ -218,19 +218,16 @@ def qualify_evidence_candidate(
         )
     elif trusted_digest is None or trusted_digest != expected:
         source_binding_status = CriterionStatus.FAIL
-        source_binding_rationale = (
-            "The trusted source registry digest is invalid or differs from the evidence digest."
-        )
-    elif trusted_source_locators is None or provenance.locator not in trusted_source_locators:
+        source_binding_rationale = "The trusted source registry digest is invalid or differs from the evidence digest."
+    elif (
+        trusted_source_locators is None
+        or provenance.locator not in trusted_source_locators
+    ):
         source_binding_status = CriterionStatus.FAIL
-        source_binding_rationale = (
-            "The evidence locator does not resolve to a chunk in the exact registered source version."
-        )
+        source_binding_rationale = "The evidence locator does not resolve to a chunk in the exact registered source version."
     else:
         source_binding_status = CriterionStatus.PASS
-        source_binding_rationale = (
-            "The evidence version, digest and locator match the exact current immutable source registration."
-        )
+        source_binding_rationale = "The evidence version, digest and locator match the exact current immutable source registration."
     criteria.append(
         QualificationCriterion(
             "source_binding",

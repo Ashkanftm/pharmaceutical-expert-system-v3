@@ -18,9 +18,9 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-03 — Domain Capability Registry
 
-**Purpose/responsibility:** Version capability definitions by domain and lifecycle stage, including operations, typed inputs/outputs, dependencies, risk, limitations, required evidence and reviewers.
+**Purpose/responsibility:** Version capability definitions by domain and lifecycle stage, including operations, typed inputs/outputs, dependencies, risk, limitations, required evidence and any qualified review criteria required by the capability.
 
-**Scope/interface/data:** Input is an immutable CapabilityDefinition: stable ID/version, domain/stage, allowed operations, input/output schema refs, limitations, prerequisites, risk, evidence refs, reviewer criteria and maturity. Output is an immutable registry snapshot and eligibility result with reasons. Composition supplies the registry port; the initial registry is version-controlled data, not a runtime authoring UI.
+**Scope/interface/data:** Input is an immutable CapabilityDefinition: stable ID/version, domain/stage, allowed operations, input/output schema refs, limitations, prerequisites, risk, evidence refs, optional qualified-review criteria and maturity. Output is an immutable registry snapshot and eligibility result with reasons. Composition supplies the registry port; the initial registry is version-controlled data, not a runtime authoring UI.
 
 **Rules/state/errors:** Reject duplicate ID/version, invalid schemas, missing prerequisites, illegal maturity transitions and stale verification evidence. Capability eligibility is ELIGIBLE/INELIGIBLE/UNKNOWN. `VERIFIED` requires evidence bound to exact version/context. Historical versions remain queryable. Invalid transitions have no side effects.
 
@@ -80,7 +80,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 
-**Purpose/responsibility:** Build evidence-grounded arguments and educational answer drafts with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns.
+**Purpose/responsibility:** Build evidence-grounded scientific and pharmaceutical arguments and advisory outputs with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns. Clinical/patient-specific recommendation behavior remains disabled until its technical safeguards and qualified-professional workflow are implemented and verified.
 
 **Scope/interface/data:** ArgumentGraph has typed claim nodes and supports/qualifies/contradicts/infer edges. Output binds evidence refs, method/model version, assumptions, uncertainty, context, limitations and digest. No model/provider is selected here.
 
@@ -156,19 +156,19 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 ## TS-V3-A-16 — Pharmaceutical Lifecycle Capability Pack
 
-**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts within educational boundaries.
+**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts, including future advisory clinical workflows within the owner-approved V3 scope.
 
-**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed educational operations, source/evidence refs, limitations and prerequisites. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
+**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed operations, source/evidence refs, limitations and prerequisites. Patient-specific operations remain unavailable until the applicable technical safeguards and professional-review workflow are verified. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
 
 **Rules/boundary:** The former prohibition on clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; any future pack must preserve advisory output/professional review and must not assert clinical or regulated validation without evidence. Pack content is versioned and traced using existing accepted depth; new semantic atomization is not part of this task. Contract reconciliation remains required before implementation.
 
-**Acceptance/verification:** Schema and specialist review per pack, cross-stage consistency, synthetic scenarios, missing prerequisite and output-boundary tests. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
+**Acceptance/verification:** Schema and domain/qualified-professional review where required by the capability, cross-stage consistency, synthetic scenarios, missing-prerequisite and output-boundary tests. Qualified-professional review is a product workflow requirement where applicable; independent project-review sign-off is not a gate. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
 
 ## TS-V3-A-17 — Verification and Validation Harness
 
 **Purpose/responsibility:** Run unit, contract, integration, migration, security, scientific-semantic, end-to-end and regression checks with evidence linked to specifications/tasks.
 
-**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status, evidence URI and reviewer.
+**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status and evidence URI. An optional assessor reference may identify who performed a primary evidence assessment; no independent reviewer assignment or sign-off is required.
 
 **Rules/failure:** PASS/FAIL/SKIPPED/BLOCKED distinct. Missing mandatory evidence cannot pass. A rerun creates a new record. Environment failure/timeouts/flaky outcomes remain partial/blocked.
 

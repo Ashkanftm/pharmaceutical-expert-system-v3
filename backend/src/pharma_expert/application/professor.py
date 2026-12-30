@@ -6,7 +6,11 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Protocol
 
-from pharma_expert.application.task_planner import TaskPlan, TaskPlanRequest, TaskPlanner
+from pharma_expert.application.task_planner import (
+    TaskPlan,
+    TaskPlanRequest,
+    TaskPlanner,
+)
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,

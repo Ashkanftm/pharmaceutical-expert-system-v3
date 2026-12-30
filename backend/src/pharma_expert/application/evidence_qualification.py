@@ -170,7 +170,9 @@ def qualify_evidence_candidate(
             integrity_rationale = "The trusted source registry did not provide a valid SHA-256 digest."
         else:
             integrity_status = (
-                CriterionStatus.PASS if trusted_digest == expected else CriterionStatus.FAIL
+                CriterionStatus.PASS
+                if trusted_digest == expected
+                else CriterionStatus.FAIL
             )
             integrity_rationale = (
                 "Trusted registry digest matches the evidence digest."
@@ -208,14 +210,10 @@ def qualify_evidence_candidate(
 
     if trusted_source_status is None:
         source_binding_status = CriterionStatus.UNKNOWN
-        source_binding_rationale = (
-            "The evidence digest is not resolved against an immutable registered source artifact."
-        )
+        source_binding_rationale = "The evidence digest is not resolved against an immutable registered source artifact."
     elif trusted_source_status != "current":
         source_binding_status = CriterionStatus.FAIL
-        source_binding_rationale = (
-            "The exact source version is missing or not current in the trusted source registry."
-        )
+        source_binding_rationale = "The exact source version is missing or not current in the trusted source registry."
     elif trusted_digest is None or trusted_digest != expected:
         source_binding_status = CriterionStatus.FAIL
         source_binding_rationale = "The trusted source registry digest is invalid or differs from the evidence digest."

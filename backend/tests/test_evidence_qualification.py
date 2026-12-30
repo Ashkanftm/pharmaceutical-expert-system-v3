@@ -151,9 +151,7 @@ class EvidenceQualificationTests(unittest.TestCase):
             trusted_source_locators=("line:2",),
         )
         criterion = next(
-            item
-            for item in report.criteria
-            if item.criterion_id == "source_binding"
+            item for item in report.criteria if item.criterion_id == "source_binding"
         )
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)

@@ -345,7 +345,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         application = create_app()
         application.state.source_registry.register(
             ingest_local_text(
-                source_id="source-professor-1",
+                source_id="resource:professor-1",
                 version="1",
                 acquired_at="2026-12-30T10:00:00Z",
                 content=b"Paracetamol is used for pain and fever.",
@@ -359,7 +359,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 "capability_id": "local_source_candidate_retrieval",
                 "operation": "search",
                 "payload": {
-                    "source_id": "source-professor-1",
+                    "source_id": "resource:professor-1",
                     "query": "paracetamol fever",
                     "limit": 5,
                 },
@@ -368,7 +368,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         hits = response.json()["result"]["hits"]
         self.assertEqual(len(hits), 1)
-        self.assertEqual(hits[0]["source_id"], "source-professor-1")
+        self.assertEqual(hits[0]["source_id"], "resource:professor-1")
         self.assertIn(
             "not evidence qualification", response.json()["result"]["limitation"]
         )

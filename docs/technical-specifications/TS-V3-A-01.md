@@ -36,8 +36,8 @@ Verification and evidence
 Schema positive/negative tests; body limit; unknown field; idempotency; correlation propagation; listener binding; logs checked for payload/secret leakage. Evidence: exact source hash, environment, test IDs/results, synthetic fixture hashes, report.
 
 Work package mapping
-WP-A01 in Plan Phase 8: T01 request schema/validation, T02 correlation/idempotency/error mapping, T03 API integration and evidence. Prerequisite: Phase 3 environment and applicable Phase 2 specification gate. No implementation performed.
+WP-A01 in Plan Phase 8: T01 request schema/validation, T02 correlation/idempotency/error mapping, T03 API integration and evidence. The current API now exposes Professor capability discovery and explicit capability execution. This is a bounded implementation increment; full natural-language intake, authenticated identity, protected actions and clinical workflows remain incomplete.
 
 Status
-BASELINE SPECIFICATION RECORDED — CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING
+PARTIALLY IMPLEMENTED — REQUEST GATEWAY AND PROFESSOR CAPABILITY ENDPOINTS ADDED; CLINICAL-SCOPE SAFEGUARDS AND FULL A-01 VERIFICATION PENDING
 

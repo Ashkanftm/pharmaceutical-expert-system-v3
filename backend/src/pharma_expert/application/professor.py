@@ -110,6 +110,7 @@ class TaskPlanExecutionReport:
     request_id: str
     status: TaskPlanExecutionStatus
     items: tuple[TaskExecutionItem, ...]
+    acceptance_checks_evaluated: bool = False
 
 
 class CapabilityHandler(Protocol):

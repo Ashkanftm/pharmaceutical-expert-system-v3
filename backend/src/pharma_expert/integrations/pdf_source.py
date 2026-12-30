@@ -95,6 +95,8 @@ def iter_pdf_pages(
     bounded page outcomes and chunks for that page range. Chunk offsets are
     page-local UTF-8 byte offsets, so they remain stable during resume.
     """
+    if not isinstance(declared_source_class, str):
+        raise ValueError("declared_source_class is unsupported")
     if declared_source_class == "patient":
         raise PatientSourceProcessingDisabledError(
             "patient source processing is disabled pending verified technical controls"

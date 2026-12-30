@@ -22,6 +22,7 @@
 - PostgreSQL scientific-record adapter with live integration tests in CI.
 - Initial Professor execution kernel: versioned capability definitions, immutable commands, explicit dispatch, operation/data-class checks and fail-closed gating.
 - Executable structural scientific-record completeness review.
+- Executable structural claim/evidence integrity review: missing/inactive evidence, conflict-link integrity and provenance-field completeness are reported without scoring scientific truth.
 - Partial local-source candidate retrieval over registered current scientific sources, returning source/version/hash/parser/locator metadata.
 - Deterministic bounded task DAG planning: 100-node maximum, 20-level depth maximum, cycle/unknown-dependency rejection and blocked-prerequisite propagation. Planning does not execute or authorize tasks.
 - API routes for capability discovery, task planning and explicit capability execution.

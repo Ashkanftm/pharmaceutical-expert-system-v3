@@ -58,7 +58,7 @@ Example request for the implemented structural review:
 }
 ```
 
-The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and patient-data requests fail closed.
+The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and declared patient-data requests fail closed. The execute endpoint also requires an injected A-12 authorization implementation; default runtime composition denies execution because authenticated identity and scoped grants are not yet implemented.
 
 ## Safety and data use
 

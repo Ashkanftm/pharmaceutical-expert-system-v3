@@ -97,7 +97,9 @@ def review_claim_evidence_readiness_capability(
         not isinstance(item, EvidenceQualificationReport)
         for item in qualification_reports
     ):
-        raise TypeError("qualification_reports must be a tuple of qualification reports")
+        raise TypeError(
+            "qualification_reports must be a tuple of qualification reports"
+        )
     report = review_claim_evidence_readiness(
         claim, evidence_records, qualification_reports, conflicts
     )

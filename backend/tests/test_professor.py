@@ -696,7 +696,9 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["error"]["code"], "authenticated_principal_required"
         )
         self.assertTrue(
-            response.json()["error"]["authorization_decision_id"].startswith("deny-all:")
+            response.json()["error"]["authorization_decision_id"].startswith(
+                "deny-all:"
+            )
         )
 
     def test_http_api_rejects_clinical_recommendation_execution(self):

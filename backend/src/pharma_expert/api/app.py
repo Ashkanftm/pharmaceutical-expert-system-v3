@@ -409,6 +409,7 @@ def create_app(
     ) -> JSONResponse:
         code = {
             400: "invalid_request",
+            403: "forbidden",
             409: "conflict",
             404: "not_found",
             405: "method_not_allowed",
@@ -420,19 +421,28 @@ def create_app(
             405: "Method not allowed.",
             503: "A required local dependency is unavailable.",
         }
+        detail = error.detail if isinstance(error.detail, dict) else {}
+        if error.status_code == 403:
+            code = str(detail.get("code", "forbidden")).lower()
         message = (
             str(error.detail)
             if error.status_code == 400
+            else str(detail.get("message"))
+            if error.status_code == 403 and detail.get("message")
             else messages.get(error.status_code, "Request could not be completed.")
         )
+        payload = _error_payload(
+            code,
+            message,
+            getattr(request.state, "request_id", ""),
+            retryable=error.status_code == 503,
+        )
+        if error.status_code == 403:
+            payload["error"]["authorization_decision_id"] = detail.get("decision_id")
+            payload["error"]["policy_version"] = detail.get("policy_version")
         return JSONResponse(
             status_code=error.status_code,
-            content=_error_payload(
-                code,
-                message,
-                getattr(request.state, "request_id", ""),
-                retryable=error.status_code == 503,
-            ),
+            content=payload,
             headers=error.headers,
         )
 

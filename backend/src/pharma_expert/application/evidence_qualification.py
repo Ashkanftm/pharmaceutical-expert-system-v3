@@ -161,19 +161,27 @@ def qualify_evidence_candidate(
                 CriterionStatus.PASS if actual == expected else CriterionStatus.FAIL
             )
             integrity_rationale = (
-                "Computed SHA-256 matches the registered source digest."
+                "Computed SHA-256 matches the digest declared on this evidence record; this is consistency, not independent source authentication."
                 if actual == expected
                 else "Computed SHA-256 does not match the registered source digest."
             )
     criteria.append(
         QualificationCriterion(
-            "content_integrity",
+            "content_digest_consistency",
             integrity_status,
             integrity_rationale,
             (evidence.id,),
         )
     )
 
+    criteria.append(
+        QualificationCriterion(
+            "source_binding",
+            CriterionStatus.UNKNOWN,
+            "The supplied evidence digest is not resolved against an immutable registered source artifact.",
+            (evidence.id,),
+        )
+    )
     criteria.append(
         QualificationCriterion(
             "proposition_relevance",
@@ -250,8 +258,8 @@ def qualify_evidence_candidate(
         UncertaintyLevel.NOT_ESTIMATED,
         tuple(criteria),
         (
-            "This screening does not determine scientific truth, causality, clinical relevance or treatment.",
-            "Proposition relevance and methodological validity remain UNKNOWN until validated evaluators are implemented.",
+            "This screening does not authenticate a source artifact or determine scientific truth, causality, clinical relevance or treatment.",
+            "Source binding, proposition relevance and methodological validity remain UNKNOWN until trusted source resolution and validated evaluators are implemented.",
             "A NEEDS_REVIEW result is not a positive evidence qualification and must not be used as clinical authorization.",
         ),
     )

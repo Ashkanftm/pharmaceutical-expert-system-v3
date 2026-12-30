@@ -86,12 +86,13 @@ def qualify_evidence_candidate(
     method_description: str | None = None,
     limitations: tuple[str, ...] = (),
 ) -> EvidenceQualificationReport:
-    """Check provenance completeness and declared-digest consistency.
+    """Check provenance, registry binding and declared-digest consistency.
 
-    The current method compares supplied UTF-8 text with the digest declared on
-    the evidence record. It does not authenticate that digest against an
-    immutable source artifact and cannot establish proposition relevance,
-    methodological validity, source authority, or scientific truth.
+    When trusted registry metadata is supplied, the exact source version and
+    digest are checked against it. Without that binding, supplied UTF-8 text is
+    compared only with the digest declared on the evidence record. Neither path
+    establishes proposition relevance, methodological validity, source
+    authority, or scientific truth.
     """
     if not isinstance(evidence, Evidence):
         raise TypeError("evidence must be an Evidence record")
@@ -304,7 +305,7 @@ def qualify_evidence_candidate(
         tuple(criteria),
         (
             "This screening does not authenticate a source artifact or determine scientific truth, causality, clinical relevance or treatment.",
-            "Source binding, proposition relevance and methodological validity remain UNKNOWN until trusted source resolution and validated evaluators are implemented.",
+            "Source binding remains UNKNOWN without exact registry resolution; proposition relevance and methodological validity remain UNKNOWN until validated evaluators are implemented.",
             "A NEEDS_REVIEW result is not a positive evidence qualification and must not be used as clinical authorization.",
         ),
     )

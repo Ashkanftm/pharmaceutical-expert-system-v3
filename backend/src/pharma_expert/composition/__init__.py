@@ -19,7 +19,8 @@ from pharma_expert.domain.capabilities import (
     CapabilityRegistry,
     CapabilityState,
 )
-from pharma_expert.domain.models import Evidence
+from pharma_expert.application.evidence_qualification import qualify_evidence_candidate
+from pharma_expert.domain.models import Claim, Evidence
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 from pharma_expert.infrastructure.logging import configure_logging
 from pharma_expert.infrastructure.postgres_repository import (
@@ -242,6 +243,64 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
             return qualify_evidence_capability(trusted_payload)
 
         handlers["evidence_qualification_screening"] = qualify_registered_evidence
+
+        def review_registered_claim_readiness(
+            payload: Mapping[str, object],
+        ) -> object:
+            claim = payload.get("claim")
+            evidence_records = payload.get("evidence_records")
+            source_ids = payload.get("source_ids", {})
+            if not isinstance(claim, Claim):
+                raise TypeError("claim must be a Claim")
+            if not isinstance(evidence_records, tuple) or any(
+                not isinstance(item, Evidence) for item in evidence_records
+            ):
+                raise TypeError("evidence_records must be a tuple of Evidence")
+            if not isinstance(source_ids, dict) or any(
+                not isinstance(key, str)
+                or not isinstance(value, str)
+                or not value.strip()
+                for key, value in source_ids.items()
+            ):
+                raise TypeError("source_ids must map evidence IDs to source IDs")
+            evidence_ids = {item.id for item in evidence_records}
+            if not set(source_ids).issubset(evidence_ids):
+                raise ValueError("source_ids contains an unknown evidence ID")
+            qualification_reports = []
+            for evidence in evidence_records:
+                if evidence.id not in claim.evidence_ids:
+                    continue
+                source_id = source_ids.get(evidence.id)
+                trusted: dict[str, object] = {}
+                if source_id is not None:
+                    version = evidence.provenance.source_version
+                    registration = (
+                        registered_sources.registration(source_id, version)
+                        if version is not None
+                        else None
+                    )
+                    if registration is None:
+                        trusted["trusted_source_status"] = "not_found"
+                    else:
+                        trusted["trusted_source_digest"] = (
+                            registration.source.artifact.sha256
+                        )
+                        trusted["trusted_source_status"] = registration.status
+                        trusted["trusted_source_locators"] = tuple(
+                            chunk.locator for chunk in registration.source.chunks
+                        )
+                qualification_reports.append(
+                    qualify_evidence_candidate(
+                        evidence, claim.statement, **trusted
+                    )
+                )
+            readiness_payload = dict(payload)
+            readiness_payload["qualification_reports"] = tuple(qualification_reports)
+            return review_claim_evidence_readiness_capability(readiness_payload)
+
+        handlers["claim_evidence_readiness_review"] = (
+            review_registered_claim_readiness
+        )
     return Professor(registry, handlers)
 
 

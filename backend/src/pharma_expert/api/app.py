@@ -259,7 +259,7 @@ class ProfessorExecuteRequest(StrictRequest):
     capability_id: str = Field(min_length=1, max_length=128)
     operation: str = Field(min_length=1, max_length=128)
     payload: dict[str, Any] = Field(default_factory=dict)
-    data_class: str = "general_scientific"
+    data_class: str
 
 
 class ScientificReviewRequest(StrictRequest):

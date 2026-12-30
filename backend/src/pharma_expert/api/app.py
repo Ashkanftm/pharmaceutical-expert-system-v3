@@ -27,9 +27,10 @@ from pharma_expert.application import (
     ProfessorDataClass,
     ProtectedDataOperationDeniedError,
     RecordNotFoundError,
-    TaskNode,
-    TaskPlanRequest,
     StorageUnavailableError,
+    TaskNode,
+    TaskPlanner,
+    TaskPlanRequest,
     WorkflowError,
 )
 from pharma_expert.application.scientific_review import review_scientific_record

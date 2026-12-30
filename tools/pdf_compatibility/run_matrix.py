@@ -788,6 +788,9 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
             "suite": "backend/tests/test_pdf_source.py",
             "fixture_generator": fixture_manifest["generator"],
             "fixture_count": len(fixture_manifest["fixtures"]),
+            "fixture_names": [
+                case["name"] for case in fixture_manifest["fixtures"]
+            ],
             "fixture_policy": (
                 "All fixtures are synthetic PDFs generated once with pypdf 7.4.2 "
                 "and ReportLab 4.4.10. No patient records or external checkpoint files are read."
@@ -808,6 +811,7 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
                 {
                     "versions": list(versions),
                     "successful_runs": successful_runs,
+                    "fixture_count": report["fixture_count"],
                     "comparisons": {
                         version: item.get("equal", False)
                         for version, item in comparisons.items()

@@ -170,7 +170,7 @@ class Professor:
         if any(not isinstance(value, Mapping) for value in payloads.values()):
             raise TypeError("each task payload must be a mapping")
 
-        completed: set[str] = set()
+        executed: set[str] = set()
         items: list[TaskExecutionItem] = []
         for planned in plan.ordered_tasks:
             task = planned.task
@@ -182,12 +182,12 @@ class Professor:
                     "PLAN_BLOCKED",
                     "; ".join(planned.blocked_reasons),
                 )
-            elif any(dependency not in completed for dependency in task.depends_on):
+            elif any(dependency not in executed for dependency in task.depends_on):
                 item = TaskExecutionItem(
                     task.task_id,
                     TaskExecutionStatus.BLOCKED,
                     None,
-                    "DEPENDENCY_NOT_COMPLETED",
+                    "DEPENDENCY_NOT_EXECUTED",
                     "One or more prerequisite tasks did not execute successfully.",
                 )
             else:
@@ -204,7 +204,7 @@ class Professor:
                     item = TaskExecutionItem(
                         task.task_id, TaskExecutionStatus.EXECUTED, response
                     )
-                    completed.add(task.task_id)
+                    executed.add(task.task_id)
                 except ProfessorExecutionError as error:
                     item = TaskExecutionItem(
                         task.task_id,
@@ -231,19 +231,19 @@ class Professor:
                     )
             items.append(item)
 
-        completed_count = sum(
+        executed_count = sum(
             item.status is TaskExecutionStatus.COMPLETED for item in items
         )
         failed_count = sum(
             item.status is TaskExecutionStatus.FAILED for item in items
         )
-        if completed_count == len(items):
+        if executed_count == len(items):
             status = TaskPlanExecutionStatus.EXECUTED
-        elif completed_count == 0 and failed_count == 0:
+        elif executed_count == 0 and failed_count == 0:
             status = TaskPlanExecutionStatus.BLOCKED
         elif failed_count == 0:
             status = TaskPlanExecutionStatus.PARTIAL
-        elif completed_count == 0:
+        elif executed_count == 0:
             status = TaskPlanExecutionStatus.FAILED
         else:
             status = TaskPlanExecutionStatus.PARTIAL

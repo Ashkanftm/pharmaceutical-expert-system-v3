@@ -451,11 +451,11 @@ class ProfessorExecutionTests(unittest.TestCase):
         )
         self.assertEqual(report.status.value, "partial")
         results = {item.task_id: item for item in report.items}
-        self.assertEqual(results["a-success"].status.value, "completed")
+        self.assertEqual(results["a-success"].status.value, "executed")
         self.assertEqual(results["a-success"].response.result, "A")
         self.assertEqual(results["b-failure"].status.value, "failed")
         self.assertEqual(results["b-failure"].error_code, "HANDLER_FAILURE")
-        self.assertEqual(results["c-independent"].status.value, "completed")
+        self.assertEqual(results["c-independent"].status.value, "executed")
         self.assertEqual(results["c-independent"].response.result, "C")
         self.assertEqual(results["d-dependent"].status.value, "blocked")
         self.assertEqual(results["d-dependent"].error_code, "DEPENDENCY_NOT_COMPLETED")
@@ -711,8 +711,8 @@ class ProfessorExecutionTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "completed")
-        self.assertEqual(response.json()["tasks"][0]["status"], "completed")
+        self.assertEqual(response.json()["status"], "executed")
+        self.assertEqual(response.json()["tasks"][0]["status"], "executed")
         self.assertEqual(
             response.json()["tasks"][0]["capability_id"],
             "scientific_record_completeness_review",

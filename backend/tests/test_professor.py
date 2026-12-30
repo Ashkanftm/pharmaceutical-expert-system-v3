@@ -450,6 +450,7 @@ class ProfessorExecutionTests(unittest.TestCase):
             ProfessorDataClass.SYNTHETIC,
         )
         self.assertEqual(report.status.value, "partial")
+        self.assertFalse(report.acceptance_checks_evaluated)
         results = {item.task_id: item for item in report.items}
         self.assertEqual(results["a-success"].status.value, "executed")
         self.assertEqual(results["a-success"].response.result, "A")
@@ -712,6 +713,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "executed")
+        self.assertFalse(response.json()["acceptance_checks_evaluated"])
         self.assertEqual(response.json()["tasks"][0]["status"], "executed")
         self.assertEqual(
             response.json()["tasks"][0]["capability_id"],

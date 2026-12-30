@@ -107,7 +107,10 @@ def qualify_evidence_candidate(
         raise TypeError("trusted_source_status must be text when supplied")
     if trusted_source_locators is not None and (
         not isinstance(trusted_source_locators, tuple)
-        or any(not isinstance(item, str) or not item.strip() for item in trusted_source_locators)
+        or any(
+            not isinstance(item, str) or not item.strip()
+            for item in trusted_source_locators
+        )
     ):
         raise TypeError("trusted_source_locators must be a tuple of nonblank strings")
     if method_id is not None and (
@@ -167,7 +170,9 @@ def qualify_evidence_candidate(
             integrity_rationale = "The exact source version is not current in the trusted source registry."
         elif trusted_digest is None:
             integrity_status = CriterionStatus.FAIL
-            integrity_rationale = "The trusted source registry did not provide a valid SHA-256 digest."
+            integrity_rationale = (
+                "The trusted source registry did not provide a valid SHA-256 digest."
+            )
         else:
             integrity_status = (
                 CriterionStatus.PASS

@@ -19,10 +19,6 @@ from pharma_expert.application.evidence_integrity import (
     EvidenceIntegrityStatus,
     review_claim_evidence_integrity,
 )
-from pharma_expert.application.evidence_integrity import (
-    EvidenceIntegrityStatus,
-    review_claim_evidence_integrity,
-)
 from pharma_expert.composition import compose_professor
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,

@@ -578,7 +578,9 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app()).post(
+        response = TestClient(
+            create_app(authorization_port=AllowTestAuthorization())
+        ).post(
             "/api/v1/professor/execute",
             json={
                 "command_id": "http-command-2",

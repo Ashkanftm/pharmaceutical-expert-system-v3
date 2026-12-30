@@ -3,6 +3,9 @@
 from collections.abc import Mapping
 
 from pharma_expert.application.evidence_integrity import review_claim_evidence_integrity
+from pharma_expert.application.evidence_qualification import (
+    qualify_evidence_candidate,
+)
 from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.domain import Claim, Evidence, EvidenceConflict, ScientificRecord
 
@@ -57,6 +60,54 @@ def review_claim_evidence_integrity_capability(
                 "missing_fields": list(gap.missing_fields),
             }
             for gap in report.provenance_gaps
+        ],
+        "limitations": list(report.limitations),
+    }
+
+
+
+def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
+    """Screen provenance and digest integrity without claiming scientific validity."""
+    evidence = payload.get("evidence")
+    proposition = payload.get("proposition")
+    source_content = payload.get("source_content")
+    method_id = payload.get("method_id")
+    method_description = payload.get("method_description")
+    limitations = payload.get("limitations", ())
+    if not isinstance(evidence, Evidence):
+        raise TypeError("evidence must be an Evidence record")
+    if not isinstance(proposition, str):
+        raise TypeError("proposition must be text")
+    if source_content is not None and not isinstance(source_content, str):
+        raise TypeError("source_content must be text")
+    if method_id is not None and not isinstance(method_id, str):
+        raise TypeError("method_id must be text")
+    if method_description is not None and not isinstance(method_description, str):
+        raise TypeError("method_description must be text")
+    if not isinstance(limitations, tuple):
+        raise TypeError("limitations must be a tuple of strings")
+    report = qualify_evidence_candidate(
+        evidence,
+        proposition,
+        source_content=source_content,
+        method_id=method_id,
+        method_description=method_description,
+        limitations=limitations,
+    )
+    return {
+        "evidence_id": report.evidence_id,
+        "proposition": report.proposition,
+        "status": report.status.value,
+        "policy_version": report.policy_version,
+        "method_version": report.method_version,
+        "criteria": [
+            {
+                "criterion_id": item.criterion_id,
+                "status": item.status.value,
+                "rationale": item.rationale,
+                "evidence_refs": list(item.evidence_refs),
+            }
+            for item in report.criteria
         ],
         "limitations": list(report.limitations),
     }

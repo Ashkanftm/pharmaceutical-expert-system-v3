@@ -630,6 +630,7 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
         fixtures_dir = temporary_path / "fixtures"
         environments: dict[str, Path] = {}
         run_results: dict[str, dict[str, Any]] = {}
+        generator_version = "7.4.2"
 
         for version in versions:
             environment = temporary_path / f"venv-{version}"
@@ -659,9 +660,32 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
                     "worker_successful": False,
                 }
                 continue
+            if version == generator_version:
+                reportlab_install = subprocess.run(
+                    [
+                        str(python),
+                        "-m",
+                        "pip",
+                        "install",
+                        "--disable-pip-version-check",
+                        "--no-input",
+                        "--no-cache-dir",
+                        "reportlab==4.4.10",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=240,
+                )
+                if reportlab_install.returncode != 0:
+                    run_results[version] = {
+                        "install_successful": False,
+                        "reportlab_install_stderr": reportlab_install.stderr[-4000:],
+                        "worker_successful": False,
+                    }
+                    continue
             environments[version] = environment
 
-        generator_version = "7.4.2"
         if generator_version not in environments:
             raise RuntimeError("The pypdf 7.4.2 fixture-generator environment is unavailable.")
         generator_python = _python_in_venv(environments[generator_version])
@@ -682,6 +706,9 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
             raise RuntimeError(
                 "Fixture generation failed: " + generation.stderr[-4000:]
             )
+        fixture_manifest = json.loads(
+            (fixtures_dir / "manifest.json").read_text(encoding="utf-8")
+        )
 
         for version, environment in environments.items():
             python = _python_in_venv(environment)
@@ -759,10 +786,11 @@ def _run_controller(versions: tuple[str, ...], output: Path) -> int:
             "schema_version": 1,
             "generated_at": datetime.now(UTC).isoformat(),
             "suite": "backend/tests/test_pdf_source.py",
-            "fixture_generator_version": generator_version,
+            "fixture_generator": fixture_manifest["generator"],
+            "fixture_count": len(fixture_manifest["fixtures"]),
             "fixture_policy": (
-                "All fixtures are synthetic PDFs generated once with pypdf 7.4.2. "
-                "No patient records or external checkpoint files are read."
+                "All fixtures are synthetic PDFs generated once with pypdf 7.4.2 "
+                "and ReportLab 4.4.10. No patient records or external checkpoint files are read."
             ),
             "versions": list(versions),
             "normalization": {

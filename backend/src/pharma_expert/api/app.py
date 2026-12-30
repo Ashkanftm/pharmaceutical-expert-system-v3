@@ -474,7 +474,6 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             "postgresql_runtime": "not_configured",
         }
 
-
     @application.get("/api/v1/professor/capabilities")
     def list_professor_capabilities() -> dict[str, Any]:
         """Expose the real executable/gated capability inventory."""

@@ -1,7 +1,7 @@
 # V3 Component Technical Specifications: A-03 to A-17
 
 **Version:** 1.0  
-**Status:** COMPLETE — VERIFICATION PENDING  
+**Status:** BASELINE SPECIFICATION RECORDED — EXPANDED CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING  
 
 > **Supersession note (2026-12-21):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant.
 

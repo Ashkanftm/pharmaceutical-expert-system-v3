@@ -1,8 +1,8 @@
 """Deterministic bounded task planning over registered Professor capabilities."""
 
+import heapq
 from dataclasses import dataclass
 from enum import StrEnum
-import heapq
 
 from pharma_expert.domain.capabilities import CapabilityRegistry, CapabilityState
 
@@ -37,6 +37,8 @@ class TaskNode:
                 raise ValueError(f"{name} must be nonblank text")
         for name in ("depends_on", "input_refs", "output_refs", "acceptance_checks"):
             values = getattr(self, name)
+            if not isinstance(values, tuple):
+                raise TypeError(f"{name} must be a tuple")
             if any(not isinstance(item, str) or not item.strip() for item in values):
                 raise ValueError(f"{name} must contain nonblank values")
             if len(values) != len(set(values)):
@@ -56,6 +58,8 @@ class TaskPlanRequest:
             raise ValueError("request_id and objective must be nonblank")
         if not isinstance(self.tasks, tuple) or not self.tasks:
             raise ValueError("tasks must be a nonempty tuple")
+        if any(not isinstance(task, TaskNode) for task in self.tasks):
+            raise TypeError("tasks must contain only TaskNode values")
         if len(self.tasks) > 100:
             raise ValueError("a plan may contain at most 100 tasks")
         ids = tuple(task.task_id for task in self.tasks)
@@ -114,6 +118,13 @@ class TaskPlanner:
                     heapq.heappush(ready, dependent)
         if len(ordered_ids) != len(nodes):
             raise ValueError("task dependencies contain a cycle")
+        depth: dict[str, int] = {}
+        for task_id in ordered_ids:
+            depth[task_id] = 1 + max(
+                (depth[item] for item in nodes[task_id].depends_on), default=0
+            )
+            if depth[task_id] > 20:
+                raise ValueError("task dependency depth may not exceed 20")
 
         planned: dict[str, PlannedTask] = {}
         for task_id in ordered_ids:

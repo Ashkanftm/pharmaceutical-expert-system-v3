@@ -8,7 +8,6 @@ import platform
 import subprocess
 import sys
 import tempfile
-import traceback
 import unittest
 import venv
 from datetime import UTC, datetime
@@ -362,15 +361,21 @@ def _python_in_venv(environment: Path) -> Path:
     return environment / "bin" / "python"
 
 
-def _normalize(value: Any) -> Any:
+def _normalize(value: Any, path: str = "$") -> Any:
     if isinstance(value, dict):
-        return {
-            key: _normalize(item)
-            for key, item in value.items()
-            if key not in {"parser_version", "id"}
-        }
+        normalized: dict[str, Any] = {}
+        for key, item in value.items():
+            if key == "parser_version":
+                continue
+            if key == "id" and "chunks" in path:
+                continue
+            normalized[key] = _normalize(item, f"{path}.{key}")
+        return normalized
     if isinstance(value, list):
-        return [_normalize(item) for item in value]
+        return [
+            _normalize(item, f"{path}[{index}]")
+            for index, item in enumerate(value)
+        ]
     return value
 
 

@@ -1,5 +1,6 @@
 """Typed domain primitives without scientific decision logic."""
 
+from .capabilities import CapabilityDefinition, CapabilityRegistry, CapabilityState
 from .models import (
     Assessment,
     AssessmentOutcome,
@@ -36,6 +37,9 @@ from .scientific_records import (
 )
 
 __all__ = [
+    "CapabilityDefinition",
+    "CapabilityRegistry",
+    "CapabilityState",
     "Assessment",
     "AssessmentOutcome",
     "AssessmentStatus",

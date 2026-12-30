@@ -509,7 +509,9 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_professor_api_executes_evidence_integrity_review(self):
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app()).post(
+        response = TestClient(
+            create_app(authorization_port=AllowTestAuthorization())
+        ).post(
             "/api/v1/professor/execute",
             json={
                 "command_id": "evidence-review-1",
@@ -567,7 +569,10 @@ class ProfessorExecutionTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 403)
         self.assertEqual(
-            response.json()["detail"]["code"], "AUTHENTICATED_PRINCIPAL_REQUIRED"
+            response.json()["error"]["code"], "authenticated_principal_required"
+        )
+        self.assertTrue(
+            response.json()["error"]["authorization_decision_id"].startswith("deny-all:")
         )
 
     def test_http_api_rejects_clinical_recommendation_execution(self):

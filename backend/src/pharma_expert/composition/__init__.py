@@ -193,6 +193,31 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
             }
 
         handlers["local_source_candidate_retrieval"] = search_registered_sources
+
+        def qualify_registered_evidence(payload: Mapping[str, object]) -> object:
+            source_id = payload.get("source_id")
+            evidence = payload.get("evidence")
+            if not isinstance(source_id, str) or not source_id.strip():
+                return qualify_evidence_capability(payload)
+            if not isinstance(evidence, Evidence):
+                raise TypeError("evidence must be an Evidence record")
+            version = evidence.provenance.source_version
+            registration = (
+                registered_sources.registration(source_id, version)
+                if version is not None
+                else None
+            )
+            trusted_payload = dict(payload)
+            if registration is None:
+                trusted_payload["trusted_source_status"] = "not_found"
+            else:
+                trusted_payload["trusted_source_digest"] = (
+                    registration.source.artifact.sha256
+                )
+                trusted_payload["trusted_source_status"] = registration.status
+            return qualify_evidence_capability(trusted_payload)
+
+        handlers["evidence_qualification_screening"] = qualify_registered_evidence
     return Professor(registry, handlers)
 
 

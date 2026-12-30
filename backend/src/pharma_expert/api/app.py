@@ -27,6 +27,8 @@ from pharma_expert.application import (
     ProfessorDataClass,
     ProtectedDataOperationDeniedError,
     RecordNotFoundError,
+    TaskNode,
+    TaskPlanRequest,
     StorageUnavailableError,
     WorkflowError,
 )
@@ -180,6 +182,23 @@ class LocalAssessmentRequest(StrictRequest):
     claim: ClaimRequest
     assessment: AssessmentRequest
 
+
+class ProfessorTaskRequest(StrictRequest):
+    task_id: str = Field(min_length=1, max_length=128)
+    objective: str = Field(min_length=1, max_length=2048)
+    capability_id: str = Field(min_length=1, max_length=128)
+    operation: str = Field(min_length=1, max_length=128)
+    depends_on: list[str] = Field(default_factory=list, max_length=100)
+    input_refs: list[str] = Field(default_factory=list, max_length=100)
+    output_refs: list[str] = Field(default_factory=list, max_length=100)
+    acceptance_checks: list[str] = Field(default_factory=list, max_length=50)
+    stop_condition: str = Field(min_length=1, max_length=2048)
+
+
+class ProfessorPlanRequest(StrictRequest):
+    request_id: str = Field(min_length=1, max_length=128)
+    objective: str = Field(min_length=1, max_length=4096)
+    tasks: list[ProfessorTaskRequest] = Field(min_length=1, max_length=100)
 
 class ProfessorExecuteRequest(StrictRequest):
     command_id: str = Field(min_length=1, max_length=128)
@@ -496,6 +515,49 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
                 for item in professor.capabilities
             ]
         }
+
+    @application.post("/api/v1/professor/plan")
+    def plan_professor_request(request: ProfessorPlanRequest) -> dict[str, Any]:
+        """Return a bounded task DAG; planning never executes its tasks."""
+        try:
+            plan_request = TaskPlanRequest(
+                request.request_id,
+                request.objective,
+                tuple(
+                    TaskNode(
+                        task.task_id,
+                        task.objective,
+                        task.capability_id,
+                        task.operation,
+                        tuple(task.depends_on),
+                        tuple(task.input_refs),
+                        tuple(task.output_refs),
+                        tuple(task.acceptance_checks),
+                        task.stop_condition,
+                    )
+                    for task in request.tasks
+                ),
+            )
+            plan = application.state.professor.plan(plan_request)
+            return {
+                "request_id": plan.request_id,
+                "objective": plan.objective,
+                "status": plan.status,
+                "tasks": [
+                    {
+                        "task_id": item.task.task_id,
+                        "objective": item.task.objective,
+                        "capability_id": item.task.capability_id,
+                        "operation": item.task.operation,
+                        "depends_on": list(item.task.depends_on),
+                        "readiness": item.readiness.value,
+                        "blocked_reasons": list(item.blocked_reasons),
+                    }
+                    for item in plan.ordered_tasks
+                ],
+            }
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/professor/execute")
     def execute_professor_command(

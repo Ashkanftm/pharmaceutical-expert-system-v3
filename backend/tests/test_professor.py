@@ -43,11 +43,19 @@ def sample_record() -> ScientificRecord:
 class ProfessorExecutionTests(unittest.TestCase):
     def test_registry_is_deterministic_and_rejects_duplicate_versions(self):
         first = CapabilityDefinition(
-            "capability_a", "1.0", "A", "A capability", CapabilityState.AVAILABLE,
+            "capability_a",
+            "1.0",
+            "A",
+            "A capability",
+            CapabilityState.AVAILABLE,
             ("run",),
         )
         second = CapabilityDefinition(
-            "capability_b", "1.0", "B", "B capability", CapabilityState.PLANNED,
+            "capability_b",
+            "1.0",
+            "B",
+            "B capability",
+            CapabilityState.PLANNED,
             ("run",),
         )
         registry = CapabilityRegistry((second, first))
@@ -60,8 +68,12 @@ class ProfessorExecutionTests(unittest.TestCase):
 
     def test_executes_only_registered_capability_handler(self):
         definition = CapabilityDefinition(
-            "echo", "1.0", "Echo", "Test capability",
-            CapabilityState.AVAILABLE, ("run",),
+            "echo",
+            "1.0",
+            "Echo",
+            "Test capability",
+            CapabilityState.AVAILABLE,
+            ("run",),
         )
         professor = Professor(
             CapabilityRegistry((definition,)),
@@ -76,18 +88,21 @@ class ProfessorExecutionTests(unittest.TestCase):
 
     def test_gated_capability_cannot_execute_even_with_a_handler(self):
         definition = CapabilityDefinition(
-            "clinical", "1.0", "Clinical", "Gated capability",
-            CapabilityState.GATED, ("generate",),
-            requires_professional_review=True, clinical_output=True,
+            "clinical",
+            "1.0",
+            "Clinical",
+            "Gated capability",
+            CapabilityState.GATED,
+            ("generate",),
+            requires_professional_review=True,
+            clinical_output=True,
         )
         professor = Professor(
             CapabilityRegistry((definition,)),
             {"clinical": lambda payload: payload},
         )
         with self.assertRaises(CapabilityNotExecutableError):
-            professor.execute(
-                ProfessorCommand("cmd-2", "clinical", "generate", {})
-            )
+            professor.execute(ProfessorCommand("cmd-2", "clinical", "generate", {}))
 
     def test_patient_data_is_denied_by_default(self):
         professor = compose_professor()
@@ -125,7 +140,9 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(result.result["record_id"], "experiment:professor-test")
         self.assertEqual(result.result["missing_inputs"], ["assay"])
         self.assertFalse(result.result["complete"])
-        self.assertIn("does not establish scientific validity", result.result["limitation"])
+        self.assertIn(
+            "does not establish scientific validity", result.result["limitation"]
+        )
 
     def test_http_capability_discovery_and_execution(self):
         from pharma_expert.api.app import create_app
@@ -153,7 +170,9 @@ class ProfessorExecutionTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["result"]["record_id"], "experiment:professor-test")
+        self.assertEqual(
+            response.json()["result"]["record_id"], "experiment:professor-test"
+        )
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

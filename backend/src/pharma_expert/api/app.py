@@ -245,7 +245,9 @@ class ProfessorEvidenceConflictRequest(StrictRequest):
 class ProfessorClaimEvidenceReadinessRequest(StrictRequest):
     claim: ProfessorClaimRequest
     evidence_records: list[ProfessorEvidenceRequest] = Field(max_length=500)
-    conflicts: list[ProfessorEvidenceConflictRequest] = Field(default_factory=list, max_length=500)
+    conflicts: list[ProfessorEvidenceConflictRequest] = Field(
+        default_factory=list, max_length=500
+    )
     source_ids: dict[str, str] = Field(default_factory=dict, max_length=500)
 
 

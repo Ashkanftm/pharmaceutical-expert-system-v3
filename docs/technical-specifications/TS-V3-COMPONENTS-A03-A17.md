@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Status:** BASELINE SPECIFICATION RECORDED — EXPANDED CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING  
 
-> **Supersession note (2026-12-21):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant.
+> **Scope/review correction (2026-12-30):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant. Where this specification uses “review” or “reviewer”, interpret it as domain/clinical workflow assessment or primary evidence assessment—not mandatory independent project reviewer assignment, sign-off, or availability. Clinical outputs require qualified-healthcare-professional review.
 
 **Authority:** D03 Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 is owner-approved by the explicit 2026-11-07 decision in `docs/DECISIONS.md`; its immutable source carrier and verification JSON retain historical pending-approval wording, which must remain visible; execution plan rev1.1. 
 **Shared standard:** [TS-V3-SPECIFICATION-STANDARD.md](TS-V3-SPECIFICATION-STANDARD.md)
@@ -156,19 +156,19 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 ## TS-V3-A-16 — Pharmaceutical Lifecycle Capability Pack
 
-**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts within educational boundaries.
+**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts, including advisory clinical-support contexts only after the required technical safeguards and qualified-professional review are active.
 
 **Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed educational operations, source/evidence refs, limitations and prerequisites. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
 
 **Rules/boundary:** The former prohibition on clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; any future pack must preserve advisory output/professional review and must not assert clinical or regulated validation without evidence. Pack content is versioned and traced using existing accepted depth; new semantic atomization is not part of this task. Contract reconciliation remains required before implementation.
 
-**Acceptance/verification:** Schema and specialist review per pack, cross-stage consistency, synthetic scenarios, missing prerequisite and output-boundary tests. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
+**Acceptance/verification:** Schema and qualified domain-specialist assessment per pack where scientifically material; qualified-healthcare-professional review for clinical outputs; cross-stage consistency, synthetic scenarios, missing-prerequisite and output-boundary tests. No independent project-reviewer assignment or sign-off gate. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
 
 ## TS-V3-A-17 — Verification and Validation Harness
 
 **Purpose/responsibility:** Run unit, contract, integration, migration, security, scientific-semantic, end-to-end and regression checks with evidence linked to specifications/tasks.
 
-**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status, evidence URI and reviewer.
+**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status, evidence URI, and optional primary-assessor identity/rationale. Independent reviewer assignment or sign-off is not required.
 
 **Rules/failure:** PASS/FAIL/SKIPPED/BLOCKED distinct. Missing mandatory evidence cannot pass. A rerun creates a new record. Environment failure/timeouts/flaky outcomes remain partial/blocked.
 

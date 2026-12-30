@@ -79,14 +79,15 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 version="1.0.0",
                 title="Evidence qualification screening",
                 description=(
-                    "Screen source provenance and content digest integrity, "
+                    "Screen source provenance completeness and declared digest consistency, "
                     "while explicitly retaining semantic and methodological unknowns."
                 ),
                 state=CapabilityState.PARTIAL,
                 operations=("qualify",),
                 catalog_refs=("L02-S03-C01", "L02-S03-C02", "L02-S04-C01"),
                 limitations=(
-                    "Proposition relevance and methodological validity are not evaluated.",
+                    "Source binding, proposition relevance and methodological validity are not evaluated.",
+                    "A matching caller-supplied digest is not independent source authentication.",
                     "A needs_review result is not positive scientific qualification.",
                     "This capability does not establish scientific truth or clinical suitability.",
                 ),

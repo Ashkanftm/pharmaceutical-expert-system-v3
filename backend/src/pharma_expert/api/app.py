@@ -193,6 +193,7 @@ class LocalAssessmentRequest(StrictRequest):
     claim: ClaimRequest
     assessment: AssessmentRequest
 
+
 class ProfessorEvidenceRelationshipRequest(StrictRequest):
     evidence_id: str = Field(min_length=1, max_length=256)
     claim_id: str = Field(min_length=1, max_length=256)

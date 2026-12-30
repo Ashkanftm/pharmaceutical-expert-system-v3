@@ -8,6 +8,7 @@ from pharma_expert.application.evidence_integrity import (
     review_claim_evidence_integrity,
 )
 from pharma_expert.application.evidence_qualification import (
+    CriterionStatus,
     EvidenceQualificationReport,
     QualificationStatus,
 )
@@ -121,7 +122,7 @@ def review_claim_evidence_readiness(
                 tuple(
                     item.criterion_id
                     for item in qualification_by_id[evidence_id].criteria
-                    if item.status.value == "fail"
+                    if item.status is CriterionStatus.FAIL
                 )
                 if evidence_id in qualification_by_id
                 else ()
@@ -130,7 +131,7 @@ def review_claim_evidence_readiness(
                 tuple(
                     item.criterion_id
                     for item in qualification_by_id[evidence_id].criteria
-                    if item.status.value == "unknown"
+                    if item.status is CriterionStatus.UNKNOWN
                 )
                 if evidence_id in qualification_by_id
                 else ()

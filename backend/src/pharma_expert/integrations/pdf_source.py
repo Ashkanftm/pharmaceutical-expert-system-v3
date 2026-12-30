@@ -101,6 +101,10 @@ def iter_pdf_pages(
         )
     if declared_source_class not in {"scientific", "synthetic_test"}:
         raise ValueError("declared_source_class is unsupported")
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes < 1:
+        raise ValueError("max_bytes must be positive")
+    if not isinstance(max_pages, int) or isinstance(max_pages, bool) or max_pages < 1:
+        raise ValueError("max_pages must be positive")
     if not isinstance(content, bytes) or len(content) > max_bytes:
         raise PdfIngestionError("PDF is empty or exceeds configured byte limit")
     try:

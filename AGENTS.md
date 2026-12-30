@@ -41,3 +41,5 @@ The owner-directed 92-domain registry is the current V3 supporting domain regist
 
 `OWNER-DECISION-2026-12-30-PRIMARY-EVIDENCE-ASSESSMENT` in `docs/DECISIONS.md` removes independent reviewer assignment, independent sign-off, reviewer availability waits, and independent-review artifacts as mandatory project gates. Active V3 work uses primary evidence assessment with direct source/evidence inspection, documented rationale, gaps, status, traceability, and integrity checks. Substantive technical architecture review, verification, validation, tests, security/data-integrity checks, and acceptance evidence remain in force where required. Immutable adopted sources and frozen records remain unchanged; superseded independent-review wording in them is historical/source wording and is not an active operational gate.
 
+The execution-first operational interpretation for the selected phases is maintained in `docs/WORK_PACKAGE_READINESS_2026-11-07.md`. Use its 16-phase table to guide bounded implementation and verification; it preserves the adopted plan's phase, step, WP/component identities, sequence and dependencies and does not replace or amend the plan.
+

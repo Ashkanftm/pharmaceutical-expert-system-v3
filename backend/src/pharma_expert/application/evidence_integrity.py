@@ -29,6 +29,7 @@ class EvidenceIntegrityReport:
     status: EvidenceIntegrityStatus
     linked_evidence_count: int
     available_evidence_count: int
+    provenance_complete: bool
     supporting_count: int
     contradicting_count: int
     qualifying_count: int
@@ -118,6 +119,7 @@ def review_claim_evidence_integrity(
         else EvidenceIntegrityStatus.COMPLETE,
         len(claim.evidence_ids),
         len(claim.evidence_ids) - len(missing),
+        not provenance_gaps,
         relationship_counts[EvidenceRelationshipType.SUPPORTS],
         relationship_counts[EvidenceRelationshipType.CONTRADICTS],
         relationship_counts[EvidenceRelationshipType.QUALIFIES],

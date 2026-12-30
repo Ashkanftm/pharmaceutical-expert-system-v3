@@ -87,7 +87,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 operations=("qualify",),
                 catalog_refs=("L02-S03-C01", "L02-S03-C02", "L02-S04-C01"),
                 limitations=(
-                    "Exact source binding requires a registered source ID and version.",
+                    "Exact source binding requires a registered source ID, version, digest and matching locator.",
                     "Proposition relevance and methodological validity are not evaluated.",
                     "A matching caller-supplied digest is not independent source authentication.",
                     "A needs_review result is not positive scientific qualification.",

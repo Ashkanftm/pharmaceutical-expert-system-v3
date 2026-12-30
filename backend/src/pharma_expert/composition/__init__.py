@@ -8,6 +8,7 @@ from pharma_expert.application import (
     InMemoryAssessmentRepository,
     Professor,
 )
+from pharma_expert.application.evidence_qualification import qualify_evidence_candidate
 from pharma_expert.application.professor_capabilities import (
     qualify_evidence_capability,
     review_claim_evidence_integrity_capability,
@@ -19,7 +20,6 @@ from pharma_expert.domain.capabilities import (
     CapabilityRegistry,
     CapabilityState,
 )
-from pharma_expert.application.evidence_qualification import qualify_evidence_candidate
 from pharma_expert.domain.models import Claim, Evidence
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 from pharma_expert.infrastructure.logging import configure_logging

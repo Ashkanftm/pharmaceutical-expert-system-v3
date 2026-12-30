@@ -4,7 +4,7 @@ Purpose and responsibility
 Present plans, evidence-backed answers, citations, uncertainty, conflicts, assumptions, artifacts and execution history without changing scientific meaning.
 
 Scope and exclusions
-Local UI and artifact rendering only. No scientific inference, clinical recommendation, approval inference, external action, or hidden status promotion.
+Local UI and artifact rendering only. The renderer does not perform scientific inference or generate clinical recommendations; it may render a typed upstream recommendation only after the clinical-scope contracts and safeguards are implemented and verified. This v1.0 contract does not yet define the patient-specific recommendation payload or qualified-professional review state. No approval inference, external action, or hidden status promotion is permitted.
 
 Source and architecture
 Catalog v1.0 at accepted depth; D02 rev15.13; D04 A-02. UI is a client boundary in the modular application.

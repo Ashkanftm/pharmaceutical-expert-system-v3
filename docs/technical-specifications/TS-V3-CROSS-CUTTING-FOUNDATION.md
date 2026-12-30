@@ -66,7 +66,7 @@ Recovery verifies configured schema, canonical payload hashes, version links, an
 | P2-FND-004 | Unknown schema version fails without migration or mutation. |
 | P2-FND-005 | Probe failure keeps readiness false and never selects fallback storage. |
 | P2-FND-006 | Cancellation before commit creates no record; after commit returns the committed result. |
-| P2-FND-007 | Patient-data or clinical-use requests are rejected before persistence. |
+| P2-FND-007 | While the patient-data readiness gate is closed, patient-data/clinical requests are rejected before persistence. After the applicable safeguards are implemented and verified, tests must demonstrate authorized access, patient/general-knowledge separation, and denial of unauthorized or out-of-scope access. |
 | P2-FND-008 | Logs carry correlation and safe category without payload, secret, DSN, or source text. |
 | P2-FND-009 | Supersession preserves predecessor bytes and links the successor. |
 | P2-FND-010 | Changed input hash causes reconstruction failure. |
@@ -89,7 +89,7 @@ Backup and restore are deployment operations over canonical persisted records an
 2. Normalize API error translation, request limits, correlation, and status.
 3. Add canonical persistence envelopes, version checks, and adapter conformance fixtures.
 4. Integrate PostgreSQL scientific-record persistence through an application port and readiness probe.
-5. Implement prohibited patient-data and clinical-use rejection.
+5. Implement typed data classification and a fail-closed patient-data readiness gate. Rejection while the gate is closed is a temporary safety behavior, not a permanent product-scope prohibition.
 6. Execute P2-FND-001 through P2-FND-010 before dependent features.
 
 Planner, scheduler, reasoning provider, export, A-12 authorization, A-15 audit, retrieval, and lifecycle packs remain dependency-gated. Their absence blocks dependent features but does not block this foundation sequence.

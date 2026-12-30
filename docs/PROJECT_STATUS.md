@@ -32,7 +32,7 @@
 - No free-text autonomous Professor reasoning or intent routing.
 - No task execution scheduler, scientific synthesis engine or validated pharmaceutical computation capability.
 - Retrieval relevance is not evidence qualification.
-- No authenticated identity/authorization service or protected capability authoring.
+- No authenticated identity/authorization service or protected capability authoring. A typed default-deny authorization port now gates the Professor execute endpoint, but legacy assessment/source-registry endpoints are not yet connected to it.
 - No patient-data processing or clinical recommendation generation.
 - No qualified-healthcare-professional review workflow.
 - PostgreSQL adapter verification does not mean the main application runtime is PostgreSQL-backed.

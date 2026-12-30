@@ -76,7 +76,9 @@ class EvidenceQualificationReport:
         if self.status is QualificationStatus.UNQUALIFIED and (
             CriterionStatus.FAIL not in statuses
         ):
-            raise ValueError("unqualified evidence requires at least one failed criterion")
+            raise ValueError(
+                "unqualified evidence requires at least one failed criterion"
+            )
         if self.status is QualificationStatus.NEEDS_REVIEW and (
             CriterionStatus.UNKNOWN not in statuses
             or CriterionStatus.FAIL in statuses

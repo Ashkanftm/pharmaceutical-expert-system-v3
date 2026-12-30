@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum
 
-from pharma_expert.domain.models import Evidence, EvidenceStatus
+from pharma_expert.domain.models import Evidence, EvidenceStatus, UncertaintyLevel
 
 _POLICY_VERSION = "evidence-qualification-policy:1.0.0"
 _METHOD_VERSION = "deterministic-evidence-screen:1.0.0"
@@ -47,6 +47,13 @@ class EvidenceQualificationReport:
     status: QualificationStatus
     policy_version: str
     method_version: str
+    source_uri: str
+    source_version: str | None
+    source_digest: str | None
+    locator: str | None
+    method_id: str | None
+    method_description: str | None
+    uncertainty: UncertaintyLevel
     criteria: tuple[QualificationCriterion, ...]
     limitations: tuple[str, ...]
 
@@ -57,6 +64,8 @@ class EvidenceQualificationReport:
             raise ValueError("policy and method versions must be nonblank")
         if not isinstance(self.status, QualificationStatus):
             raise ValueError("qualification status is invalid")
+        if not isinstance(self.uncertainty, UncertaintyLevel):
+            raise ValueError("qualification uncertainty is invalid")
         if len({item.criterion_id for item in self.criteria}) != len(self.criteria):
             raise ValueError("qualification criteria must be unique")
 
@@ -183,7 +192,7 @@ def qualify_evidence_candidate(
                 if method_documented
                 else "Method metadata is incomplete and methodological validity has not been evaluated."
             ),
-            tuple(value for value in (evidence.id, method_id) if value),
+            (evidence.id,),
         )
     )
     criteria.append(
@@ -232,6 +241,13 @@ def qualify_evidence_candidate(
         overall,
         _POLICY_VERSION,
         _METHOD_VERSION,
+        provenance.source_uri,
+        provenance.source_version,
+        provenance.source_digest,
+        provenance.locator,
+        method_id,
+        method_description,
+        UncertaintyLevel.NOT_ESTIMATED,
         tuple(criteria),
         (
             "This screening does not determine scientific truth, causality, clinical relevance or treatment.",

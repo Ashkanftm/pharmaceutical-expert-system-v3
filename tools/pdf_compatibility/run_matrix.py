@@ -519,9 +519,10 @@ def _worker(output: Path, fixtures_dir: Path) -> int:
 
     sys.path.insert(0, str(ROOT / "backend" / "src"))
     sys.path.insert(0, str(ROOT / "backend" / "tests"))
-    manifest = json.loads(
+    manifest_data = json.loads(
         (fixtures_dir / "manifest.json").read_text(encoding="utf-8")
     )
+    manifest = manifest_data["fixtures"]
     from test_pdf_source import PdfSourceTests
 
     loader = unittest.defaultTestLoader
@@ -537,6 +538,8 @@ def _worker(output: Path, fixtures_dir: Path) -> int:
         "pypdf_version": pypdf.__version__,
         "python_version": platform.python_version(),
         "suite": "backend/tests/test_pdf_source.py",
+        "fixture_generator": manifest_data["generator"],
+        "fixture_count": len(manifest),
         "tests_run": test_result.testsRun,
         "failures": len(test_result.failures),
         "errors": len(test_result.errors),

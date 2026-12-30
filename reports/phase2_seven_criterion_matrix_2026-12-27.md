@@ -4,6 +4,8 @@ STATUS_METADATA: CURRENT; VERSION: 1.1; DATE: 2026-12-30; REGISTER: reports/DOCU
 
 **Overall disposition: BLOCKED.** The current repository evidence does not establish Phase 2 design exit. This is a primary evidence assessment, not an independent review. The 2026-12-30 owner decision removes independent reviewer assignment, sign-off, and availability as mandatory gates. Step 39 remains a substantive architecture/design-readiness assessment.
 
+**Assessment boundary:** This is a current primary-evidence blocker assessment based on direct inspection of the current source files, row populations, reviewed-overlay counts, status fields, current owner decisions, and linked technical records. It does not re-adjudicate every one of the 865 source units, 727 realization contracts/cases, 595 component assignments, or 418 AT references. It therefore establishes current blockers and a safe execution disposition; it is not a completed Step 39 acceptance review.
+
 **Authority:** Catalog v1.0 / D03 controls requirements; D02 rev15.13 controls architecture and technical direction; D04 retains its controlling owner-established status; adopted Main Execution Plan rev1.1 controls sequence. The owner-approved clinical scope expansion is active, but real patient-data processing and clinical recommendation execution remain disabled pending technical safeguards and evidence.
 
 ## Current criterion disposition

@@ -1,7 +1,7 @@
 # WP-2.2 — Select and lock the technology stack
 
 **Date:** 2026-10-30 (Asia/Tehran)  
-**Status:** CLOSED — 2026-10-30. All 12 listed criteria are supported by the owner-approved baseline and recorded evidence. This work-package closure is recorded on `wp-2.2-mypy-environment-fix` pending integration into `main`; PR #2 remains open and unmerged.
+**Status:** CLOSED — integrated into `main` via PR #2 on 2026-10-30. All 12 listed criteria were supported by the owner-approved baseline and recorded evidence. The merge commit is `da45c987c844b7b22d87817edaab825b9d3e7bda`.
 **Scope:** Requirements 2.2.1–2.2.12 only. No WP-2.3 work performed.
 
 ## Controlling decision
@@ -51,4 +51,4 @@ Closed after technical acceptance of all 12 criteria and successful current-head
 
 The separate Quality checks workflow run 41087190894 fails at **Install locked root dependencies** because root `npm ci` requires a root lockfile that is absent. The same failure existed on base `main` in run 41075683837; it is inherited and outside WP-2.2 scope. It does not change the WP-2.2 CI result. Dependency audits are not SAST/CodeQL or secret scanning.
 
-PR #2 remains open, non-draft, and unmerged. Branch-protection required-check settings remain unavailable to inspect (GitHub API 403). This closure status exists on this feature branch only and will not appear on `main` until PR #2 is integrated. No WP-2.3 work was started.
+PR #2 is closed and merged into `main` at `da45c987c844b7b22d87817edaab825b9d3e7bda`. Branch-protection required-check settings were not established by this record. No WP-2.3 work was started.

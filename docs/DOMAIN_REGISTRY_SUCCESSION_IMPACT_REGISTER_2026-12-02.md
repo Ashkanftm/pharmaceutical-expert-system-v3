@@ -1,5 +1,15 @@
 # Domain registry succession impact and disposition register — 2026-12-02
 
+## Current status update — 2026-12-30
+
+The owner-authorized recovery task activated `DOMAIN_REGISTRY_92_CONTROLLED_SUCCESSOR_v1.1.csv` as the active supporting-registry candidate on 2026-12-26. It supersedes the reconstructed v1.0 artifact as the active candidate; it is not yet semantically accepted or fully Catalog-mapped.
+
+Primary structural check: 92 rows, unique sequential IDs D-001–D-092, 92 unique names, and all 12 defined fields populated. The current Catalog mapping contains 3 exact-name matches marked review-required and 89 rows with no defensible mapping. The dependency field repeats one generic value across all rows; several other fields use eight family-level patterns. All rows remain REGISTERED_DESIGNED_NOT_IMPLEMENTED.
+
+**Current disposition:** The 92-domain supporting inventory succession is active, but Phase 2 component-allocation/semantic closure remains BLOCKED. Do not treat the candidate as proof that Catalog v1.0 paragraph 240 or D02 O29/O30 has been satisfied; those source clauses retain 80-domain wording. Preserve the source text and frozen evidence. Complete only the missing semantic mapping and explicit requirement disposition—do not rebuild the registry or create a parallel inventory.
+
+
+
 ## Status and authority
 
 **Status: BLOCKED — successor source not established; no migration performed.** The owner-directed rule is binding: a new 92-domain registry supersedes the historic 80-domain registry throughout V3. This register records the instruction and required project-wide dispositions; it does not establish the identity, entries, version, approval, effective date, or integrity of the successor artifact. No entries are inferred or synthesized. The 2026-12-30 owner decision removes independent reviewer assignment/sign-off as an operational gate; primary evidence assessment and applicable technical/change-control gates remain.

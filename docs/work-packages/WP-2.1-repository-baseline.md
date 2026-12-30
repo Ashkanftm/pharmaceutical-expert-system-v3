@@ -1,5 +1,7 @@
 ﻿# WP-2.1 — Repository baseline and Git hygiene
 
+> **Current repository-state correction — 2026-12-30:** The historical statement below that no remote was configured describes the local audit environment on 2026-10-29 and is no longer current. The V3 repository is now published at [Ashkanftm/pharmaceutical-expert-system-v3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3), with `main` as its default branch. The historical 2026-10-29 local observations and clause dispositions are preserved. This correction does not promote WP-2.1 to PASS: its recorded 2.1.9/2.1.10 acceptance gaps remain to be resolved against the controlling plan, and no history rewrite or artificial initial commit is authorized.
+
 **Audit date:** 2026-10-29 (Asia/Tehran)
 **Status:** PARTIAL / NOT VERIFIED (scope is exactly clauses 2.1.1–2.1.10). Clauses 2.1.1–2.1.8 remain supported by the recorded local evidence; 2.1.9 and 2.1.10 are NOT VERIFIED against the Step 4 initial-commit and commit-bound verification acceptance. Earlier PASS entries below are historical dispositions, not current state. WP-2.2 and WP-2.3 are not assessed here; no remote is configured; this does not pass Subplan A.
 

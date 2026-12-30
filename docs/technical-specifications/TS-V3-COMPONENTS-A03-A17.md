@@ -1,11 +1,11 @@
 # V3 Component Technical Specifications: A-03 to A-17
 
 **Version:** 1.0  
-**Status:** COMPLETE — VERIFICATION PENDING  
+**Status:** BASELINE SPECIFICATION RECORDED — EXPANDED CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING  
 
-> **Supersession note (2026-12-21):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant.
+> **Scope/review correction (2026-12-30):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant. Where this specification uses “review” or “reviewer”, interpret it as domain/clinical workflow assessment or primary evidence assessment—not mandatory independent project reviewer assignment, sign-off, or availability. Clinical outputs require qualified-healthcare-professional review.
 
-**Authority:** D03 Catalog v1.0; D02 rev15.13 and D04 accepted by owner confirmation dated 2026-11-07; execution plan rev1.1.  
+**Authority:** D03 Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 is owner-approved by the explicit 2026-11-07 decision in `docs/DECISIONS.md`; its immutable source carrier and verification JSON retain historical pending-approval wording, which must remain visible; execution plan rev1.1. 
 **Shared standard:** [TS-V3-SPECIFICATION-STANDARD.md](TS-V3-SPECIFICATION-STANDARD.md)
 
 ## Shared implementation contract
@@ -18,25 +18,29 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-03 — Domain Capability Registry
 
-**Purpose/responsibility:** Version capability definitions by domain and lifecycle stage, including operations, typed inputs/outputs, dependencies, risk, limitations, required evidence and any qualified review criteria required by the capability.
+**Purpose/responsibility:** Provide versioned, deterministic capability definitions and resolve only declared operations to executable handlers. The registry is the runtime source of truth for what the Professor can and cannot execute.
 
-**Scope/interface/data:** Input is an immutable CapabilityDefinition: stable ID/version, domain/stage, allowed operations, input/output schema refs, limitations, prerequisites, risk, evidence refs, optional qualified-review criteria and maturity. Output is an immutable registry snapshot and eligibility result with reasons. Composition supplies the registry port; the initial registry is version-controlled data, not a runtime authoring UI.
+**Current implementation:** `domain/capabilities.py` defines immutable `CapabilityDefinition`, `CapabilityState`, and `CapabilityRegistry`. Definitions currently contain ID/version, title, description, state, operations, Catalog clause references, limitations and patient/clinical review flags. A runtime snapshot allows one active version per capability ID and is sorted deterministically. `application/professor.py` resolves a command, checks state/operation/data class, and invokes only a registered handler. `composition.compose_professor()` registers executable structural record review and evidence/claim integrity review, partial local-source candidate retrieval when a source registry is composed, and two gated clinical capabilities. `GET /api/v1/professor/capabilities` exposes the registry.
 
-**Rules/state/errors:** Reject duplicate ID/version, invalid schemas, missing prerequisites, illegal maturity transitions and stale verification evidence. Capability eligibility is ELIGIBLE/INELIGIBLE/UNKNOWN. `VERIFIED` requires evidence bound to exact version/context. Historical versions remain queryable. Invalid transitions have no side effects.
+**Current limitations:** Domain/stage taxonomy, typed schema references, prerequisites, risk model, verification-evidence binding, eligibility transitions, registry persistence and protected authoring are not implemented. The runtime does not infer capability from free text. A capability definition is not proof of scientific validity or acceptance.
 
-**Security/operations:** Registry mutation requires protected technical write authorization via A-12. Do not store external legal/authority determinations. Bound snapshot size; no numeric SLA.
+**Rules/state/errors:** Duplicate capability IDs in one runtime snapshot, invalid definitions, unsupported operations, unknown capabilities, gated capabilities and prohibited patient-data operations fail closed. `AVAILABLE` and `PARTIAL` are executable only when a handler exists; `GATED` and `PLANNED` are not. No independent project-reviewer assignment or sign-off is required.
 
-**Acceptance/verification:** Schema and transition tests; duplicate/stale/missing prerequisite cases; evidence-bound maturity test; deterministic snapshot hash. **Dependencies:** A-11, A-13, A-15, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** Not runtime implemented; specification complete, verification pending.
+**Security/operations:** The registry is read-only at runtime. Patient data and clinical output remain disabled; no external legal/authority determinations are stored. Protected registry authoring and identity controls remain unimplemented.
+
+**Acceptance/verification:** Unit tests cover deterministic ordering, active-version uniqueness, command payload immutability, explicit handler dispatch, unsupported operation rejection, patient-data denial, gated clinical execution, and registered-source retrieval. API tests cover capability discovery, structural review, source retrieval and task planning. CI is the verification authority for this implementation. **Dependencies:** A-01, A-08, A-12, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** PARTIALLY IMPLEMENTED — CI verification pending.
 
 ## TS-V3-A-04 — Task Planner and Decomposer
 
-**Purpose/responsibility:** Produce a bounded acyclic task DAG with objective, scope, dependencies, inputs/outputs, acceptance checks, stop conditions and optional estimates. Planning does not execute.
+**Purpose/responsibility:** Produce a bounded acyclic task DAG with objective, scope, dependencies, inputs/outputs, acceptance checks and stop conditions. Execute eligible planned nodes in dependency order without implying that handler execution is acceptance.
 
-**Scope/interface/data:** Task node contains stable ID, objective, scope, prerequisites, input/output refs, acceptance, evidence, verification, stop condition and state. Edge contains predecessor and typed dependency. Input includes request, capability snapshot and constraints; output includes ordered DAG and READY/BLOCKED reasons.
+**Current implementation:** \`application/task_planner.py\` defines immutable \`TaskNode\`, \`TaskPlanRequest\`, \`PlannedTask\` and \`TaskPlan\`. The planner validates unique IDs and dependencies, rejects unknown dependencies and cycles, enforces a 100-node and 20-level depth limit, produces deterministic topological order, and propagates blocked capability/prerequisite states while preserving independent ready tasks. \`Professor.plan()\` integrates it with the active capability registry and executable handler set. \`Professor.execute_plan()\` revalidates the plan against the current registry, requires exactly one explicit payload for each ready task, executes registered handlers sequentially in topological order, blocks dependents after a failed prerequisite, and continues independent tasks. Handler failures are recorded without converting handler execution into scientific acceptance. \`POST /api/v1/professor/plan\` and the A-12-protected \`POST /api/v1/professor/execute-plan\` expose planning and execution.
 
-**Rules/state/errors:** Reject missing required fields and cycles. Unmet prerequisites block dependent nodes while safe independent nodes may remain READY. Estimates are advisory. Unsupported capability blocks the node. No plan node grants action permission.
+**Current limitations:** The planner does not infer intent from free text or generate task nodes automatically. The runner does not resolve input/output references, evaluate acceptance checks or stop conditions, persist plans/results, schedule asynchronous jobs, retry, cancel, or roll back already completed independent tasks. Task payloads are caller-supplied; the runner does not automatically pass one task's result to another.
 
-**Security/operations:** Execution requires separate A-12 authorization. Bound graph size/depth. **Acceptance/verification:** Cycle, topological order, missing dependency, deterministic output, blocked propagation, and independent branch tests. **Dependencies:** A-03, A-11, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** Not runtime implemented; specification complete, verification pending.
+**Rules/state/errors:** Unsupported, gated, planned or handler-less capabilities block the relevant node. A blocked or failed prerequisite blocks dependent nodes; unrelated ready nodes remain eligible. Invalid graphs and payload-key mismatches reject before execution. An \`executed\` task means only that its handler returned successfully; it is not an accepted or scientifically validated result.
+
+**Acceptance/verification:** Tests cover deterministic topological order, cycle rejection, unknown dependencies, blocked propagation, preservation of independent ready work, depth bounds, handler-failure isolation, dependency blocking, payload validation and authorized API execution. CI is the verification authority; the current DAG-runner commits remain pending a green full matrix. **Dependencies:** A-03, A-05, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** IMPLEMENTED IN CODE — FULL CI VERIFICATION PENDING.
 
 ## TS-V3-A-05 — Model/Tool Router and Execution Scheduler
 
@@ -72,15 +76,17 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Purpose/responsibility:** Maintain distinct claims, typed evidence relationships, versioned assessments and explicit conflicts; prevent claim self-authentication.
 
-**Scope/interface/data:** ClaimEvidenceLink carries relation type and locator. Assessment carries version, scope, evidence refs, method, outcome, rationale and uncertainty. Conflict carries compared source refs, type and disposition.
+**Current implementation:** `domain/models.py` defines Claim, Evidence, EvidenceClaimRelationship, EvidenceConflict and Assessment. `application/assessment_workflow.py` records evidence-linked assessments supplied by the caller. `application/evidence_integrity.py` checks claim/evidence reference integrity, missing and superseded/retracted evidence, conflict references and presence of optional source-version/digest/locator fields. The Professor exposes this through the `evidence_claim_integrity_review` capability and the generic execution API.
 
-**Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite.
+**Current limitations:** The review is structural only. It does not assess evidence strength/quality, infer support or contradiction from source text, resolve conflicts, synthesize claims or autonomously create assessments. Provenance gaps are reported separately from link status because those metadata fields are optional in the current model.
 
-**Acceptance/verification:** Referential integrity, link-to-claim constraints, conflict round-trip, version history and atomic rollback. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** Domain types partially exist; full service contract specified, verification pending.
+**Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite. The current data-class field is caller-declared, not a verified patient-data classifier.
+
+**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness and API execution. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIALLY IMPLEMENTED — CI VERIFICATION PENDING.
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 
-**Purpose/responsibility:** Build evidence-grounded scientific and pharmaceutical arguments and advisory outputs with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns. Clinical/patient-specific recommendation behavior remains disabled until its technical safeguards and qualified-professional workflow are implemented and verified.
+**Purpose/responsibility:** Build evidence-grounded arguments and answer drafts for authorized pharmaceutical/scientific workflows, with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns. Patient-specific clinical recommendation generation remains gated by the required safeguards and qualified-professional review.
 
 **Scope/interface/data:** ArgumentGraph has typed claim nodes and supports/qualifies/contradicts/infer edges. Output binds evidence refs, method/model version, assumptions, uncertainty, context, limitations and digest. No model/provider is selected here.
 
@@ -118,11 +124,15 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Enforcement contract:** Every entry point constructs an AuthorizationRequest containing principal ID, authenticated mechanism, operation, resource type/ID, requested capability, request/correlation ID, and policy version. A-12 returns ALLOW or DENY with stable reason code, decision ID, policy version, evaluated scope and expiry. Only an explicit ALLOW for the exact operation and resource permits execution. Missing A-12 implementation, unavailable policy, unknown scope, stale grant or mismatched resource returns DENY. The application records the decision ID in the resulting technical event; ordinary logs contain decision metadata without protected payloads. Current runtime exposes no authenticated principal and therefore must not expose protected operations.
 
-**V3 scope disposition for Catalog L02-S06-C02/C03/C04/C06:** A-12 enforces technical identity, resource-scoped read/write/execute/protected-change permissions, exact operation authorization, technical prerequisites, and user confirmation for supported local actions. It does not decide ownership in law, professional/institutional/legal/ethical/regulatory approval, organizational policy, permitted external purpose, disclosure, transfer, or retention. Those owner-handled matters do not become system fields, workflows, approval gates, or automated decisions. Until an authorized technical principal and policy store exist, protected and external-transfer operations are disabled; loopback is not identity. This is a bounded technical realization under the current local educational boundary, not a claim that external approval obligations are discharged.
+**V3 scope disposition for Catalog L02-S06-C02/C03/C04/C06:** A-12 enforces technical identity, resource-scoped read/write/execute/protected-change permissions, exact operation authorization, technical prerequisites, and user confirmation for supported local actions. It does not decide ownership in law, professional/institutional/legal/ethical/regulatory approval, organizational policy, permitted external purpose, disclosure, transfer, or retention. Those owner-handled matters do not become system fields, workflows, approval gates, or automated decisions. Until an authorized technical principal and policy store exist, protected and external-transfer operations are disabled; loopback is not identity. This is only the technical authorization boundary; it does not establish patient-data readiness, clinical validation, or qualified-professional review. The current runtime has no authenticated principal or authorization service, so patient-data and protected clinical operations remain disabled until those safeguards are implemented and verified.
 
 Trust boundaries are UI/browser to loopback API, API to application, application to adapters, and adapters to local database or explicitly configured provider. Loopback location supplies transport restriction only. Scientific input and imported files are untrusted. Secrets enter only through composition references. The blanket patient-identifiable-input/clinical-recommendation rejection rule in this contract is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; the runtime remains gated pending technical reconciliation.
 
-**Acceptance/verification:** Authorization matrix across read/write/execute/protected-change, resource-scope mismatch, escalation, revocation, policy outage fail-closed, prohibited operation, and secret-redaction cases. **Dependencies:** A-01, A-05, A-11, A-13, A-15, A-17. **Plan/WP:** Phase 14 WP-A12; Phase 19. **Status:** Contract specified; no authentication or authorization behavior currently implemented; runtime verification pending.
+**Acceptance/verification:** Authorization matrix across read/write/execute/protected-change, resource-scope mismatch, escalation, revocation, policy outage fail-closed, prohibited operation, and secret-redaction cases. **Dependencies:** A-01, A-05, A-11, A-13, A-15, A-17. **Plan/WP:** Phase 14 WP-A12; Phase 19. **Current implementation:** `application/authorization.py` defines typed authorization requests/decisions and an `AuthorizationPort`. `DenyAllAuthorization` is the default application policy. `POST /api/v1/professor/execute` checks authorization before decoding or executing the command and returns a stable deny reason/decision ID. Test-only permit doubles are used in API tests; they are not part of runtime composition.
+
+**Current limitations:** No authenticated principal, credential verification, policy store, resource-scoped grants, revocation, approval workflow or durable authorization event is implemented. The default runtime denies every Professor capability execution. Capability discovery and non-executing planning remain available; execute requires an injected real authorization implementation. Legacy assessment and source-registry API routes are not yet connected to this authorization port and remain a local-prototype security gap; no production or patient-data use is permitted.
+
+**Status:** PARTIALLY IMPLEMENTED — FAIL-CLOSED DENY BOUNDARY ONLY; full authentication/authorization remains open.
 
 ## TS-V3-A-13 — Decision and Change-Control Service
 
@@ -138,7 +148,7 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 **Purpose/responsibility:** Measure task quality, latency, errors, provenance completeness and boundary behavior; metrics do not establish truth, calibration or acceptance alone.
 
-**Scope/interface/data:** EvaluationRun binds case/dataset hash, environment, metric definition/version, numerator/denominator, observed result, threshold source, limitations and report hash. Synthetic data only. Keep retrieval relevance, evidence quality, model confidence and scientific evaluation separate.
+**Scope/interface/data:** EvaluationRun binds case/dataset hash, environment, metric definition/version, numerator/denominator, observed result, threshold source, limitations and report hash. Synthetic data is mandatory for development, demonstrations, tests, benchmarks, and other non-production evaluation. Any future production evaluation using patient-specific data requires the A-12 safeguards and strict separation from synthetic data and general scientific knowledge. Keep retrieval relevance, evidence quality, model confidence and scientific evaluation separate.
 
 **Rules/failure:** Criteria precede run. Missing denominator/incomplete run invalidates metric. Threshold changes require versioned rationale. Separate evaluation from operational telemetry.
 
@@ -156,19 +166,19 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 ## TS-V3-A-16 — Pharmaceutical Lifecycle Capability Pack
 
-**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts, including future advisory clinical workflows within the owner-approved V3 scope.
+**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts, including advisory clinical-support contexts only after the required technical safeguards and qualified-professional review are active.
 
-**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed operations, source/evidence refs, limitations and prerequisites. Patient-specific operations remain unavailable until the applicable technical safeguards and professional-review workflow are verified. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
+**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed pharmaceutical operations within the approved V3 scope, source/evidence refs, limitations and prerequisites; patient-specific clinical operations remain disabled until their technical safeguards and qualified-professional review are verified. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
 
 **Rules/boundary:** The former prohibition on clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; any future pack must preserve advisory output/professional review and must not assert clinical or regulated validation without evidence. Pack content is versioned and traced using existing accepted depth; new semantic atomization is not part of this task. Contract reconciliation remains required before implementation.
 
-**Acceptance/verification:** Schema and domain/qualified-professional review where required by the capability, cross-stage consistency, synthetic scenarios, missing-prerequisite and output-boundary tests. Qualified-professional review is a product workflow requirement where applicable; independent project-review sign-off is not a gate. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
+**Acceptance/verification:** Schema and qualified domain-specialist assessment per pack where scientifically material; qualified-healthcare-professional review for clinical outputs; cross-stage consistency, synthetic scenarios, missing-prerequisite and output-boundary tests. No independent project-reviewer assignment or sign-off gate. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
 
 ## TS-V3-A-17 — Verification and Validation Harness
 
 **Purpose/responsibility:** Run unit, contract, integration, migration, security, scientific-semantic, end-to-end and regression checks with evidence linked to specifications/tasks.
 
-**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status and evidence URI. An optional assessor reference may identify who performed a primary evidence assessment; no independent reviewer assignment or sign-off is required.
+**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status, evidence URI, and optional primary-assessor identity/rationale. Independent reviewer assignment or sign-off is not required.
 
 **Rules/failure:** PASS/FAIL/SKIPPED/BLOCKED distinct. Missing mandatory evidence cannot pass. A rerun creates a new record. Environment failure/timeouts/flaky outcomes remain partial/blocked.
 

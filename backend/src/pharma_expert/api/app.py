@@ -19,17 +19,43 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
 from pharma_expert.application import (
+    CapabilityNotExecutableError,
+    CapabilityNotFoundError,
+    CapabilityOperationNotSupportedError,
     DuplicateRecordError,
+    ProfessorCommand,
+    ProfessorDataClass,
+    ProtectedDataOperationDeniedError,
     RecordNotFoundError,
     StorageUnavailableError,
+    TaskNode,
+    TaskPlanRequest,
     WorkflowError,
+)
+from pharma_expert.application.authorization import (
+    AuthorizationOutcome,
+    AuthorizationPort,
+    AuthorizationRequest,
+    DenyAllAuthorization,
 )
 from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.composition import (
     LocalAssessmentRuntime,
     compose_local_assessment,
+    compose_professor,
     configure_runtime,
     load_settings,
+)
+from pharma_expert.domain.models import (
+    Claim,
+    ClaimStatus,
+    Evidence,
+    EvidenceClaimRelationship,
+    EvidenceConflict,
+    EvidenceKind,
+    EvidenceRelationshipType,
+    EvidenceStatus,
+    Provenance,
 )
 from pharma_expert.infrastructure.scientific_record_codec import (
     decode_scientific_record,
@@ -174,9 +200,161 @@ class LocalAssessmentRequest(StrictRequest):
     assessment: AssessmentRequest
 
 
+class ProfessorEvidenceRelationshipRequest(StrictRequest):
+    evidence_id: str = Field(min_length=1, max_length=256)
+    claim_id: str = Field(min_length=1, max_length=256)
+    relationship: EvidenceRelationshipType
+    source_locator: str | None = Field(default=None, max_length=2048)
+
+
+class ProfessorClaimRequest(StrictRequest):
+    id: str = Field(min_length=1, max_length=256)
+    statement: str = Field(min_length=1, max_length=8192)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=500)
+    relationships: list[ProfessorEvidenceRelationshipRequest] = Field(
+        default_factory=list, max_length=500
+    )
+    status: ClaimStatus = ClaimStatus.DRAFT
+
+
+class ProfessorProvenanceRequest(StrictRequest):
+    source_title: str = Field(min_length=1, max_length=1024)
+    source_uri: str = Field(min_length=1, max_length=4096)
+    retrieved_at: datetime
+    locator: str | None = Field(default=None, max_length=2048)
+    source_version: str | None = Field(default=None, max_length=256)
+    source_digest: str | None = Field(default=None, max_length=256)
+    processing_context: str | None = Field(default=None, max_length=2048)
+
+
+class ProfessorEvidenceRequest(StrictRequest):
+    id: str = Field(min_length=1, max_length=256)
+    kind: EvidenceKind
+    summary: str = Field(min_length=1, max_length=8192)
+    provenance: ProfessorProvenanceRequest
+    recorded_at: datetime | None = None
+    status: EvidenceStatus = EvidenceStatus.CURRENT
+    supersedes_evidence_id: str | None = Field(default=None, max_length=256)
+
+
+class ProfessorEvidenceConflictRequest(StrictRequest):
+    evidence_ids: tuple[str, str]
+    description: str = Field(min_length=1, max_length=8192)
+
+
+class ProfessorTaskRequest(StrictRequest):
+    task_id: str = Field(min_length=1, max_length=128)
+    objective: str = Field(min_length=1, max_length=2048)
+    capability_id: str = Field(min_length=1, max_length=128)
+    operation: str = Field(min_length=1, max_length=128)
+    depends_on: list[str] = Field(default_factory=list, max_length=100)
+    input_refs: list[str] = Field(default_factory=list, max_length=100)
+    output_refs: list[str] = Field(default_factory=list, max_length=100)
+    acceptance_checks: list[str] = Field(default_factory=list, max_length=50)
+    stop_condition: str = Field(min_length=1, max_length=2048)
+
+
+class ProfessorPlanRequest(StrictRequest):
+    request_id: str = Field(min_length=1, max_length=128)
+    objective: str = Field(min_length=1, max_length=4096)
+    tasks: list[ProfessorTaskRequest] = Field(min_length=1, max_length=100)
+
+
+class ProfessorExecuteRequest(StrictRequest):
+    command_id: str = Field(min_length=1, max_length=128)
+    capability_id: str = Field(min_length=1, max_length=128)
+    operation: str = Field(min_length=1, max_length=128)
+    payload: dict[str, Any] = Field(default_factory=dict)
+    data_class: str
+
+
+class ProfessorExecutePlanRequest(ProfessorPlanRequest):
+    task_payloads: dict[str, dict[str, Any]]
+    data_class: str
+
+
 class ScientificReviewRequest(StrictRequest):
     record: dict[str, Any]
     required_inputs: list[str] = Field(max_length=100, strict=True)
+
+
+def _prepare_professor_payload(
+    capability_id: str, raw_payload: dict[str, Any]
+) -> dict[str, object]:
+    payload: dict[str, object] = dict(raw_payload)
+    if capability_id == "evidence_claim_integrity_review":
+        try:
+            claim_request = ProfessorClaimRequest.model_validate(payload.get("claim"))
+            raw_evidence_records = payload.get("evidence_records", [])
+            raw_conflicts = payload.get("conflicts", [])
+            if not isinstance(raw_evidence_records, list):
+                raise ValueError("evidence_records must be a list")
+            if not isinstance(raw_conflicts, list):
+                raise ValueError("conflicts must be a list")
+            evidence_requests = [
+                ProfessorEvidenceRequest.model_validate(item)
+                for item in raw_evidence_records
+            ]
+            conflict_requests = [
+                ProfessorEvidenceConflictRequest.model_validate(item)
+                for item in raw_conflicts
+            ]
+            payload = {
+                "claim": Claim(
+                    claim_request.id,
+                    claim_request.statement,
+                    tuple(claim_request.evidence_ids),
+                    tuple(
+                        EvidenceClaimRelationship(
+                            item.evidence_id,
+                            item.claim_id,
+                            item.relationship,
+                            item.source_locator,
+                        )
+                        for item in claim_request.relationships
+                    ),
+                    claim_request.status,
+                ),
+                "evidence_records": tuple(
+                    Evidence(
+                        item.id,
+                        item.kind,
+                        item.summary,
+                        Provenance(
+                            item.provenance.source_title,
+                            item.provenance.source_uri,
+                            item.provenance.retrieved_at,
+                            item.provenance.locator,
+                            item.provenance.source_version,
+                            item.provenance.source_digest,
+                            item.provenance.processing_context,
+                        ),
+                        item.recorded_at or datetime.now(UTC),
+                        item.status,
+                        item.supersedes_evidence_id,
+                    )
+                    for item in evidence_requests
+                ),
+                "conflicts": tuple(
+                    EvidenceConflict(item.evidence_ids, item.description)
+                    for item in conflict_requests
+                ),
+            }
+        except (TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid evidence-integrity payload."
+            ) from error
+    elif capability_id == "scientific_record_completeness_review":
+        record_payload = payload.get("record")
+        if not isinstance(record_payload, dict):
+            raise HTTPException(status_code=400, detail="Invalid scientific record.")
+        try:
+            payload["record"] = decode_scientific_record(json.dumps(record_payload))
+        except (KeyError, TypeError, ValueError, AttributeError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid scientific record."
+            ) from error
+    return payload
 
 
 class LocalSourceSearchRequest(StrictRequest):
@@ -227,7 +405,10 @@ class RegisteredSourceSearchRequest(StrictRequest):
     limit: int = Field(default=10, ge=1, le=100, strict=True)
 
 
-def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
+def create_app(
+    runtime: LocalAssessmentRuntime | None = None,
+    authorization_port: AuthorizationPort | None = None,
+) -> FastAPI:
     if runtime is None:
         settings = load_settings()
         configure_runtime(settings)
@@ -259,6 +440,8 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     application.state.source_registry = LocalSourceRegistry(persistence)
     if unavailable_persistence is not None:
         application.state.source_registry._persistence = unavailable_persistence
+    application.state.professor = compose_professor(application.state.source_registry)
+    application.state.authorization = authorization_port or DenyAllAuthorization()
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
@@ -310,6 +493,7 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     ) -> JSONResponse:
         code = {
             400: "invalid_request",
+            403: "forbidden",
             409: "conflict",
             404: "not_found",
             405: "method_not_allowed",
@@ -321,19 +505,31 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             405: "Method not allowed.",
             503: "A required local dependency is unavailable.",
         }
+        detail_value: object = error.detail
+        detail: dict[str, Any] = (
+            detail_value if isinstance(detail_value, dict) else {}
+        )
+        if error.status_code == 403:
+            code = str(detail.get("code", "forbidden")).lower()
         message = (
             str(error.detail)
             if error.status_code == 400
+            else str(detail.get("message"))
+            if error.status_code == 403 and detail.get("message")
             else messages.get(error.status_code, "Request could not be completed.")
         )
+        payload = _error_payload(
+            code,
+            message,
+            getattr(request.state, "request_id", ""),
+            retryable=error.status_code == 503,
+        )
+        if error.status_code == 403:
+            payload["error"]["authorization_decision_id"] = detail.get("decision_id")
+            payload["error"]["policy_version"] = detail.get("policy_version")
         return JSONResponse(
             status_code=error.status_code,
-            content=_error_payload(
-                code,
-                message,
-                getattr(request.state, "request_id", ""),
-                retryable=error.status_code == 503,
-            ),
+            content=payload,
             headers=error.headers,
         )
 
@@ -457,6 +653,242 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             "runtime_storage": storage_mode,
             "postgresql_runtime": "not_configured",
         }
+
+    @application.get("/api/v1/professor/capabilities")
+    def list_professor_capabilities() -> dict[str, Any]:
+        """Expose the real executable/gated capability inventory."""
+        professor = application.state.professor
+        return {
+            "capabilities": [
+                {
+                    "capability_id": item.capability_id,
+                    "version": item.version,
+                    "title": item.title,
+                    "description": item.description,
+                    "state": item.state.value,
+                    "operations": list(item.operations),
+                    "catalog_refs": list(item.catalog_refs),
+                    "limitations": list(item.limitations),
+                    "requires_professional_review": item.requires_professional_review,
+                    "accepts_patient_data": item.accepts_patient_data,
+                    "clinical_output": item.clinical_output,
+                }
+                for item in professor.capabilities
+            ]
+        }
+
+    @application.post("/api/v1/professor/plan")
+    def plan_professor_request(request: ProfessorPlanRequest) -> dict[str, Any]:
+        """Return a bounded task DAG; planning never executes its tasks."""
+        try:
+            plan_request = TaskPlanRequest(
+                request.request_id,
+                request.objective,
+                tuple(
+                    TaskNode(
+                        task.task_id,
+                        task.objective,
+                        task.capability_id,
+                        task.operation,
+                        tuple(task.depends_on),
+                        tuple(task.input_refs),
+                        tuple(task.output_refs),
+                        tuple(task.acceptance_checks),
+                        task.stop_condition,
+                    )
+                    for task in request.tasks
+                ),
+            )
+            plan = application.state.professor.plan(plan_request)
+            return {
+                "request_id": plan.request_id,
+                "objective": plan.objective,
+                "status": plan.status,
+                "tasks": [
+                    {
+                        "task_id": item.task.task_id,
+                        "objective": item.task.objective,
+                        "capability_id": item.task.capability_id,
+                        "operation": item.task.operation,
+                        "depends_on": list(item.task.depends_on),
+                        "readiness": item.readiness.value,
+                        "blocked_reasons": list(item.blocked_reasons),
+                    }
+                    for item in plan.ordered_tasks
+                ],
+            }
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+
+    @application.post("/api/v1/professor/execute")
+    def execute_professor_command(
+        request: ProfessorExecuteRequest,
+    ) -> dict[str, Any]:
+        """Run one explicitly selected, currently executable Professor capability."""
+        try:
+            authorization = application.state.authorization.authorize(
+                AuthorizationRequest(
+                    request.command_id,
+                    None,
+                    None,
+                    "execute",
+                    "professor_capability",
+                    request.capability_id,
+                    request.capability_id,
+                    "deny-all-v1",
+                )
+            )
+            if authorization.outcome is not AuthorizationOutcome.PERMIT:
+                raise HTTPException(
+                    status_code=403,
+                    detail={
+                        "code": authorization.reason_code,
+                        "message": authorization.message,
+                        "decision_id": authorization.decision_id,
+                        "policy_version": authorization.policy_version,
+                    },
+                )
+            try:
+                data_class = ProfessorDataClass(request.data_class)
+            except ValueError as error:
+                raise HTTPException(
+                    status_code=400, detail="Invalid data class."
+                ) from error
+            payload = _prepare_professor_payload(
+                request.capability_id, request.payload
+            )
+            command = ProfessorCommand(
+                command_id=request.command_id,
+                capability_id=request.capability_id,
+                operation=request.operation,
+                payload=payload,
+                data_class=data_class,
+            )
+            result = application.state.professor.execute(command)
+            return {
+                "command_id": result.command_id,
+                "authorization_decision_id": authorization.decision_id,
+                "capability_id": result.capability_id,
+                "capability_version": result.capability_version,
+                "status": result.status,
+                "result": result.result,
+                "limitations": list(result.limitations),
+                "professional_review_required": result.professional_review_required,
+            }
+        except CapabilityNotFoundError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except (
+            CapabilityNotExecutableError,
+            CapabilityOperationNotSupportedError,
+            ProtectedDataOperationDeniedError,
+        ) as error:
+            raise HTTPException(status_code=403, detail=str(error)) from error
+        except (TypeError, ValueError) as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+
+    @application.post("/api/v1/professor/execute-plan")
+    def execute_professor_plan(
+        request: ProfessorExecutePlanRequest,
+    ) -> dict[str, Any]:
+        """Execute a bounded capability DAG with dependency-aware partial results."""
+        authorization = application.state.authorization.authorize(
+            AuthorizationRequest(
+                request.request_id,
+                None,
+                None,
+                "execute",
+                "professor_task_plan",
+                request.request_id,
+                "task_plan_execution",
+                "deny-all-v1",
+            )
+        )
+        if authorization.outcome is not AuthorizationOutcome.PERMIT:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": authorization.reason_code,
+                    "message": authorization.message,
+                    "decision_id": authorization.decision_id,
+                    "policy_version": authorization.policy_version,
+                },
+            )
+        try:
+            data_class = ProfessorDataClass(request.data_class)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail="Invalid data class.") from error
+        try:
+            plan_request = TaskPlanRequest(
+                request.request_id,
+                request.objective,
+                tuple(
+                    TaskNode(
+                        task.task_id,
+                        task.objective,
+                        task.capability_id,
+                        task.operation,
+                        tuple(task.depends_on),
+                        tuple(task.input_refs),
+                        tuple(task.output_refs),
+                        tuple(task.acceptance_checks),
+                        task.stop_condition,
+                    )
+                    for task in request.tasks
+                ),
+            )
+            professor = application.state.professor
+            plan = professor.plan(plan_request)
+            ready_tasks = {
+                item.task.task_id: item.task
+                for item in plan.ordered_tasks
+                if item.readiness.value == "ready"
+            }
+            if set(request.task_payloads) != set(ready_tasks):
+                raise ValueError(
+                    "task_payloads must contain exactly the ready task IDs"
+                )
+            task_payloads = {
+                task_id: _prepare_professor_payload(
+                    task.capability_id, request.task_payloads[task_id]
+                )
+                for task_id, task in ready_tasks.items()
+            }
+            report = professor.execute_plan(plan, task_payloads, data_class)
+            return {
+                "request_id": report.request_id,
+                "authorization_decision_id": authorization.decision_id,
+                "status": report.status.value,
+                "acceptance_checks_evaluated": report.acceptance_checks_evaluated,
+                "tasks": [
+                    {
+                        "task_id": item.task_id,
+                        "status": item.status.value,
+                        "capability_id": (
+                            item.response.capability_id if item.response else None
+                        ),
+                        "capability_version": (
+                            item.response.capability_version if item.response else None
+                        ),
+                        "result": item.response.result if item.response else None,
+                        "limitations": (
+                            list(item.response.limitations) if item.response else []
+                        ),
+                        "error_code": item.error_code,
+                        "error_message": item.error_message,
+                    }
+                    for item in report.items
+                ],
+            }
+        except CapabilityNotFoundError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except (
+            CapabilityNotExecutableError,
+            CapabilityOperationNotSupportedError,
+            ProtectedDataOperationDeniedError,
+        ) as error:
+            raise HTTPException(status_code=403, detail=str(error)) from error
+        except (TypeError, ValueError) as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/assessments")
     def create_assessment(request: LocalAssessmentRequest) -> dict[str, Any]:

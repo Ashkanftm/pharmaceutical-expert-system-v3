@@ -30,7 +30,6 @@ class LocalAssessmentRuntime:
     storage_mode: str
 
 
-
 def compose_professor() -> Professor:
     """Compose the currently executable Professor capability set."""
     registry = CapabilityRegistry(
@@ -91,6 +90,7 @@ def compose_professor() -> Professor:
         registry,
         {"scientific_record_completeness_review": review_record_capability},
     )
+
 
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
     """Load validated runtime settings from the process environment."""

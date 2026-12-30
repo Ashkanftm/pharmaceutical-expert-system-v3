@@ -303,12 +303,12 @@ def _prepare_professor_payload(
     payload: dict[str, object] = dict(raw_payload)
     if capability_id == "claim_evidence_readiness_review":
         try:
-            request = ProfessorClaimEvidenceReadinessRequest.model_validate(raw_payload)
+            readiness_request = ProfessorClaimEvidenceReadinessRequest.model_validate(raw_payload)
             payload = {
                 "claim": Claim(
-                    request.claim.id,
-                    request.claim.statement,
-                    tuple(request.claim.evidence_ids),
+                    readiness_request.claim.id,
+                    readiness_request.claim.statement,
+                    tuple(readiness_request.claim.evidence_ids),
                     tuple(
                         EvidenceClaimRelationship(
                             item.evidence_id,
@@ -316,9 +316,9 @@ def _prepare_professor_payload(
                             item.relationship,
                             item.source_locator,
                         )
-                        for item in request.claim.relationships
+                        for item in readiness_request.claim.relationships
                     ),
-                    request.claim.status,
+                    readiness_request.claim.status,
                 ),
                 "evidence_records": tuple(
                     Evidence(
@@ -338,13 +338,13 @@ def _prepare_professor_payload(
                         item.status,
                         item.supersedes_evidence_id,
                     )
-                    for item in request.evidence_records
+                    for item in readiness_qualification_request.evidence_records
                 ),
                 "conflicts": tuple(
                     EvidenceConflict(item.evidence_ids, item.description)
-                    for item in request.conflicts
+                    for item in readiness_request.conflicts
                 ),
-                "source_ids": request.source_ids,
+                "source_ids": readiness_qualification_request.source_ids,
             }
         except (TypeError, ValueError) as error:
             raise HTTPException(
@@ -371,7 +371,7 @@ def _prepare_professor_payload(
                 "claim": Claim(
                     claim_request.id,
                     claim_request.statement,
-                    tuple(claim_request.evidence_ids),
+                    tuple(claim_qualification_request.evidence_ids),
                     tuple(
                         EvidenceClaimRelationship(
                             item.evidence_id,
@@ -414,8 +414,8 @@ def _prepare_professor_payload(
             ) from error
     elif capability_id == "evidence_qualification_screening":
         try:
-            request = ProfessorEvidenceQualificationRequest.model_validate(raw_payload)
-            item = request.evidence
+            qualification_request = ProfessorEvidenceQualificationRequest.model_validate(raw_payload)
+            item = qualification_request.evidence
             evidence = Evidence(
                 item.id,
                 item.kind,
@@ -435,12 +435,12 @@ def _prepare_professor_payload(
             )
             payload = {
                 "evidence": evidence,
-                "source_id": request.source_id,
-                "proposition": request.proposition,
-                "source_content": request.source_content,
-                "method_id": request.method_id,
-                "method_description": request.method_description,
-                "limitations": tuple(request.limitations),
+                "source_id": qualification_request.source_id,
+                "proposition": qualification_request.proposition,
+                "source_content": qualification_request.source_content,
+                "method_id": qualification_request.method_id,
+                "method_description": qualification_request.method_description,
+                "limitations": tuple(qualification_request.limitations),
             }
         except (TypeError, ValueError) as error:
             raise HTTPException(

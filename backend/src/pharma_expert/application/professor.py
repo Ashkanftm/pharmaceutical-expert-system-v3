@@ -1,6 +1,6 @@
 """Professor execution kernel: explicit capability routing with fail-closed gates."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType

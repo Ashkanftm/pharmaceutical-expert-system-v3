@@ -270,7 +270,6 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     application = FastAPI(title="Pharma Expert API", version="1.0.0")
     application.add_middleware(RequestBodyLimitMiddleware, max_bytes=_MAX_REQUEST_BYTES)
     application.state.runtime = runtime
-    application.state.professor = compose_professor()
     application.state.ready = True
     unavailable_persistence: _UnavailableSourcePersistence | None = None
     persistence: SourcePersistence | None = None
@@ -295,6 +294,7 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     application.state.source_registry = LocalSourceRegistry(persistence)
     if unavailable_persistence is not None:
         application.state.source_registry._persistence = unavailable_persistence
+    application.state.professor = compose_professor(application.state.source_registry)
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:

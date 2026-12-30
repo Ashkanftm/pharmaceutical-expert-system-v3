@@ -8,8 +8,8 @@ The Professor is intended to interpret pharmaceutical/scientific requests, selec
 
 ## Current capability status
 
-- **Executable:** scientific-record structural completeness review and deterministic bounded task planning.
-- **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), lexical candidate retrieval, SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
+- **Executable:** scientific-record structural completeness review, deterministic bounded task planning and registered local-source candidate retrieval.
+- **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
 - **Gated:** patient-record processing and clinical recommendation generation.
 - **Not implemented:** authenticated identity/authorization, task-DAG planning, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
 
@@ -57,7 +57,7 @@ Example request for the implemented structural review:
 }
 ```
 
-The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. Unknown capabilities, unsupported operations, gated capabilities and patient-data requests fail closed.
+The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and patient-data requests fail closed.
 
 ## Safety and data use
 

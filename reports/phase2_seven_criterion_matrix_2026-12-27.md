@@ -10,5 +10,5 @@
 | 4 Interfaces/operational behavior | BLOCKED | same assessment | Typed boundary schemas incomplete. |
 | 5 Data/state/persistence/recovery | BLOCKED | same assessment | Exact crosswalk and acceptance unestablished. |
 | 6 Authorization/security/safety | BLOCKED | same assessment | Safeguards unreconciled/unverified. |
-| 7 Verification/acceptance authority | BLOCKED | PHASE2_STEP39_REVIEW_PACKET_2026-12-26.md | Cases NOT_RUN/NOT_ACCEPTED; reviewer unavailable. |
+| 7 Verification/acceptance authority | BLOCKED | PHASE2_STEP39_REVIEW_PACKET_2026-12-26.md; `OWNER-DECISION-2026-12-30-PRIMARY-EVIDENCE-ASSESSMENT` | Cases NOT_RUN/NOT_ACCEPTED; current substantive design-readiness disposition and measurable acceptance remain unresolved. Reviewer availability/sign-off is not an active blocker. |
 

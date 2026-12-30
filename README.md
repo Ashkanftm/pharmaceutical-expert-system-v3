@@ -8,7 +8,7 @@ The Professor is intended to interpret pharmaceutical/scientific requests, selec
 
 ## Current capability status
 
-- **Executable:** scientific-record structural completeness review.
+- **Executable:** scientific-record structural completeness review and deterministic bounded task planning.
 - **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), lexical candidate retrieval, SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
 - **Gated:** patient-record processing and clinical recommendation generation.
 - **Not implemented:** authenticated identity/authorization, task-DAG planning, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
@@ -39,6 +39,7 @@ The service binds to loopback by default at `127.0.0.1:8000`. Optional settings 
 ## Professor API
 
 - `GET /api/v1/professor/capabilities` — lists registered capability versions, operations, maturity and limitations.
+- `POST /api/v1/professor/plan` — validates a bounded task DAG, orders dependencies and reports blocked tasks; it does not execute them.
 - `POST /api/v1/professor/execute` — executes one explicitly selected capability.
 
 Example request for the implemented structural review:

@@ -631,13 +631,19 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
                     claim_request = ProfessorClaimRequest.model_validate(
                         payload.get("claim")
                     )
+                    raw_evidence_records = payload.get("evidence_records", [])
+                    raw_conflicts = payload.get("conflicts", [])
+                    if not isinstance(raw_evidence_records, list):
+                        raise ValueError("evidence_records must be a list")
+                    if not isinstance(raw_conflicts, list):
+                        raise ValueError("conflicts must be a list")
                     evidence_requests = [
                         ProfessorEvidenceRequest.model_validate(item)
-                        for item in payload.get("evidence_records", [])
+                        for item in raw_evidence_records
                     ]
                     conflict_requests = [
                         ProfessorEvidenceConflictRequest.model_validate(item)
-                        for item in payload.get("conflicts", [])
+                        for item in raw_conflicts
                     ]
                     claim = Claim(
                         claim_request.id,

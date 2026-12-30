@@ -858,6 +858,7 @@ def create_app(
                 "request_id": report.request_id,
                 "authorization_decision_id": authorization.decision_id,
                 "status": report.status.value,
+                "acceptance_checks_evaluated": report.acceptance_checks_evaluated,
                 "tasks": [
                     {
                         "task_id": item.task_id,

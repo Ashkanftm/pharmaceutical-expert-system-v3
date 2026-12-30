@@ -145,9 +145,7 @@ def qualify_evidence_candidate(
         integrity_rationale = "Source digest is not a valid SHA-256 value."
     elif source_content is None:
         integrity_status = CriterionStatus.UNKNOWN
-        integrity_rationale = (
-            "Source text was not supplied; declared-digest consistency cannot be checked."
-        )
+        integrity_rationale = "Source text was not supplied; declared-digest consistency cannot be checked."
     else:
         try:
             actual = hashlib.sha256(

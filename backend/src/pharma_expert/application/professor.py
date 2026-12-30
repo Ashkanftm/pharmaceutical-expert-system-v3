@@ -232,7 +232,7 @@ class Professor:
             items.append(item)
 
         executed_count = sum(
-            item.status is TaskExecutionStatus.COMPLETED for item in items
+            item.status is TaskExecutionStatus.EXECUTED for item in items
         )
         failed_count = sum(
             item.status is TaskExecutionStatus.FAILED for item in items

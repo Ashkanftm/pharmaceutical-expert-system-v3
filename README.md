@@ -4,7 +4,7 @@
 
 V3 implements the **Pharmaceutical Professor** defined by the owner-approved Project Catalog v1.0. The Catalog defines product identity and behavior; the owner-adopted Main Execution Plan rev1.1 controls sequence; D02 rev15.13 and D04 rev15.13 provide accepted technical direction.
 
-The Professor is intended to interpret pharmaceutical/scientific requests, select domain capabilities, plan and execute work, retrieve and assess evidence, reason with uncertainty, and deliver explainable outputs with provenance. The current runtime is an early implementation: it has an initial capability execution kernel and one executable structural scientific-record review. It is not yet an autonomous conversational reasoning system.
+The Professor is intended to interpret pharmaceutical/scientific requests, select domain capabilities, plan and execute work, retrieve and assess evidence, reason with uncertainty, and deliver explainable outputs with provenance. The current runtime is an early implementation: it has a versioned capability execution kernel, structural scientific-record and evidence/claim reviews, partial source retrieval, and bounded task-DAG planning/execution. It is not yet an autonomous conversational reasoning system.
 
 ## Current capability status
 
@@ -12,7 +12,7 @@ The Professor is intended to interpret pharmaceutical/scientific requests, selec
 - **Partial:** registered local-source candidate retrieval with provenance.
 - **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
 - **Gated:** patient-record processing and clinical recommendation generation.
-- **Not implemented:** authenticated identity/authorization, task-DAG planning, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
+- **Not implemented:** authenticated identity/authorization service, automatic task decomposition, durable task scheduling/queueing, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
 
 See [Professor Architecture](docs/PROFESSOR_ARCHITECTURE.md) for the runtime map, intended behavior, safety boundaries and next engineering direction.
 
@@ -42,6 +42,7 @@ The service binds to loopback by default at `127.0.0.1:8000`. Optional settings 
 - `GET /api/v1/professor/capabilities` — lists registered capability versions, operations, maturity and limitations.
 - `POST /api/v1/professor/plan` — validates a bounded task DAG, orders dependencies and reports blocked tasks; it does not execute them.
 - `POST /api/v1/professor/execute` — executes one explicitly selected capability.
+- `POST /api/v1/professor/execute-plan` — executes ready tasks in a bounded DAG in topological order; failed prerequisites block dependents while independent tasks can continue.
 
 Example request for the implemented structural review:
 
@@ -58,7 +59,7 @@ Example request for the implemented structural review:
 }
 ```
 
-The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and declared patient-data requests fail closed. The execute endpoint also requires an injected A-12 authorization implementation; default runtime composition denies execution because authenticated identity and scoped grants are not yet implemented.
+The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and declared patient-data requests fail closed. Both execute endpoints require an injected A-12 authorization implementation; default runtime composition denies execution because authenticated identity and scoped grants are not yet implemented. The DAG runner reports handler execution only; it does not resolve inter-task references or evaluate acceptance checks.
 
 ## Safety and data use
 

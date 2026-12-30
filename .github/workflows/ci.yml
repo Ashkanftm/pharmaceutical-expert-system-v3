@@ -21,6 +21,22 @@ jobs:
   backend:
     name: Backend — Python ${{ matrix.python-version }} — lock, types, lint, tests
     runs-on: ubuntu-latest
+    env:
+      PHARMA_TEST_POSTGRES_DSN: postgresql://pharma_test:pharma_test@localhost:5432/pharma_test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pharma_test
+          POSTGRES_PASSWORD: pharma_test
+          POSTGRES_DB: pharma_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pharma_test -d pharma_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     strategy:
       fail-fast: false
       matrix:

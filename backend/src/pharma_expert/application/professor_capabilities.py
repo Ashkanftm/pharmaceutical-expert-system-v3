@@ -99,6 +99,17 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         "status": report.status.value,
         "policy_version": report.policy_version,
         "method_version": report.method_version,
+        "provenance": {
+            "source_uri": report.source_uri,
+            "source_version": report.source_version,
+            "source_digest": report.source_digest,
+            "locator": report.locator,
+        },
+        "method": {
+            "method_id": report.method_id,
+            "description": report.method_description,
+        },
+        "uncertainty": report.uncertainty.value,
         "criteria": [
             {
                 "criterion_id": item.criterion_id,

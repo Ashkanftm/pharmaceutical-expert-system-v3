@@ -1,5 +1,7 @@
 """Versioned FastAPI transport for the local assessment workflow."""
 
+import base64
+import binascii
 import contextvars
 import json
 import logging
@@ -467,7 +469,10 @@ class LocalSourceSearchRequest(StrictRequest):
     source_id: str
     version: str
     acquired_at: str
-    content: str = Field(max_length=_MAX_REQUEST_BYTES, strict=True)
+    content: str | None = Field(default=None, max_length=_MAX_REQUEST_BYTES, strict=True)
+    content_base64: str | None = Field(
+        default=None, max_length=_MAX_REQUEST_BYTES, strict=True
+    )
     query: str
     limit: int = Field(default=10, ge=1, le=100, strict=True)
     media_type: str = Field(default="text/plain", strict=True)
@@ -1046,13 +1051,36 @@ def create_app(
 
     @application.post("/api/v1/sources/search")
     def search_local_source(request: LocalSourceSearchRequest) -> dict[str, Any]:
-        """Search one explicitly supplied local text source for relevant chunks.
+        """Search one explicitly supplied local source artifact without registering it.
 
-        Submitted bytes are processed for this request only; search does not
-        register durable source data or qualify matches as evidence.
+        Text sources use UTF-8 content; binary PDF/DOCX sources use base64. All
+        submitted bytes are processed for this request only and are not retained.
+        Search matches are not qualified as evidence.
         """
         try:
-            ingest_content = request.content.encode("utf-8", errors="strict")
+            if request.media_type in {"text/plain", "text/html"}:
+                if request.content is None or request.content_base64 is not None:
+                    raise ValueError(
+                        "text sources require content and must not supply content_base64"
+                    )
+                ingest_content = request.content.encode("utf-8", errors="strict")
+            elif request.media_type in {
+                "application/pdf",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            }:
+                if request.content_base64 is None or request.content is not None:
+                    raise ValueError(
+                        "binary sources require content_base64 and must not supply content"
+                    )
+                ingest_content = base64.b64decode(
+                    request.content_base64, validate=True
+                )
+            else:
+                raise HTTPException(
+                    status_code=415, detail="Unsupported local source media type."
+                )
+            if not ingest_content or len(ingest_content) > _MAX_REQUEST_BYTES:
+                raise ValueError("source content is empty or exceeds the request limit")
             ingested = (
                 ingest_local_pdf(
                     source_id=request.source_id,
@@ -1075,7 +1103,7 @@ def create_app(
             result = retrieve_local_chunks(
                 ingested.chunks, request.query, limit=request.limit
             )
-        except (UnicodeEncodeError, TypeError, ValueError) as error:
+        except (binascii.Error, UnicodeEncodeError, TypeError, ValueError) as error:
             raise HTTPException(
                 status_code=400, detail="Invalid local source search request."
             ) from error

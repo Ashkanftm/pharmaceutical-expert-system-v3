@@ -242,6 +242,13 @@ class ProfessorEvidenceConflictRequest(StrictRequest):
     description: str = Field(min_length=1, max_length=8192)
 
 
+class ProfessorClaimEvidenceReadinessRequest(StrictRequest):
+    claim: ProfessorClaimRequest
+    evidence_records: list[ProfessorEvidenceRequest] = Field(max_length=500)
+    conflicts: list[ProfessorEvidenceConflictRequest] = Field(default_factory=list, max_length=500)
+    source_ids: dict[str, str] = Field(default_factory=dict, max_length=500)
+
+
 class ProfessorEvidenceQualificationRequest(StrictRequest):
     evidence: ProfessorEvidenceRequest
     source_id: str | None = Field(default=None, min_length=1, max_length=256)
@@ -292,7 +299,56 @@ def _prepare_professor_payload(
     capability_id: str, raw_payload: dict[str, Any]
 ) -> dict[str, object]:
     payload: dict[str, object] = dict(raw_payload)
-    if capability_id == "evidence_claim_integrity_review":
+    if capability_id == "claim_evidence_readiness_review":
+        try:
+            request = ProfessorClaimEvidenceReadinessRequest.model_validate(raw_payload)
+            payload = {
+                "claim": Claim(
+                    request.claim.id,
+                    request.claim.statement,
+                    tuple(request.claim.evidence_ids),
+                    tuple(
+                        EvidenceClaimRelationship(
+                            item.evidence_id,
+                            item.claim_id,
+                            item.relationship,
+                            item.source_locator,
+                        )
+                        for item in request.claim.relationships
+                    ),
+                    request.claim.status,
+                ),
+                "evidence_records": tuple(
+                    Evidence(
+                        item.id,
+                        item.kind,
+                        item.summary,
+                        Provenance(
+                            item.provenance.source_title,
+                            item.provenance.source_uri,
+                            item.provenance.retrieved_at,
+                            item.provenance.locator,
+                            item.provenance.source_version,
+                            item.provenance.source_digest,
+                            item.provenance.processing_context,
+                        ),
+                        item.recorded_at or datetime.now(UTC),
+                        item.status,
+                        item.supersedes_evidence_id,
+                    )
+                    for item in request.evidence_records
+                ),
+                "conflicts": tuple(
+                    EvidenceConflict(item.evidence_ids, item.description)
+                    for item in request.conflicts
+                ),
+                "source_ids": request.source_ids,
+            }
+        except (TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid claim-evidence readiness payload."
+            ) from error
+    elif capability_id == "evidence_claim_integrity_review":
         try:
             claim_request = ProfessorClaimRequest.model_validate(payload.get("claim"))
             raw_evidence_records = payload.get("evidence_records", [])

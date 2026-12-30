@@ -68,7 +68,8 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         result = response.json()["result"]
         self.assertEqual(result["status"], "needs_review")
         criteria = {item["criterion_id"]: item for item in result["criteria"]}
-        self.assertEqual(criteria["content_integrity"]["status"], "pass")
+        self.assertEqual(criteria["content_digest_consistency"]["status"], "pass")
+        self.assertEqual(criteria["source_binding"]["status"], "unknown")
         self.assertEqual(criteria["provenance_completeness"]["status"], "pass")
         self.assertEqual(criteria["proposition_relevance"]["status"], "unknown")
         self.assertEqual(criteria["methodology_validity"]["status"], "unknown")

@@ -38,9 +38,7 @@ class AuthorizationRequest:
         if self.authentication_mechanism is not None and not (
             self.authentication_mechanism.strip()
         ):
-            raise ValueError(
-                "authentication_mechanism must be nonblank when supplied"
-            )
+            raise ValueError("authentication_mechanism must be nonblank when supplied")
 
 
 @dataclass(frozen=True, slots=True)

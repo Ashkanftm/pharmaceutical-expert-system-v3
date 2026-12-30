@@ -200,6 +200,7 @@ class ProfessorPlanRequest(StrictRequest):
     objective: str = Field(min_length=1, max_length=4096)
     tasks: list[ProfessorTaskRequest] = Field(min_length=1, max_length=100)
 
+
 class ProfessorExecuteRequest(StrictRequest):
     command_id: str = Field(min_length=1, max_length=128)
     capability_id: str = Field(min_length=1, max_length=128)

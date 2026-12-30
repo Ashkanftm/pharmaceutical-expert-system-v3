@@ -68,7 +68,6 @@ class EvidenceQualificationApiTests(unittest.TestCase):
                     },
                     "source_id": "science:qualification-1",
                     "proposition": "A proposition requiring review.",
-                    "source_content": source_content,
                     "method_id": "synthetic-method-v1",
                     "method_description": "Declared test method.",
                     "limitations": ["Synthetic fixture only."],

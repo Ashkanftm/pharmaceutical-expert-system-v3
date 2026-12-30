@@ -54,7 +54,11 @@ from pharma_expert.integrations import ingest_local_text
 class AllowTestAuthorization:
     """Explicit test-only authorization double; never used by runtime composition."""
 
+    def __init__(self):
+        self.requests = []
+
     def authorize(self, request):
+        self.requests.append(request)
         return AuthorizationDecision(
             f"test-permit:{request.request_id}",
             AuthorizationOutcome.PERMIT,
@@ -682,8 +686,9 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_professor_api_executes_authorized_task_plan(self):
         from pharma_expert.api.app import create_app
 
+        authorization = AllowTestAuthorization()
         response = TestClient(
-            create_app(authorization_port=AllowTestAuthorization())
+            create_app(authorization_port=authorization)
         ).post(
             "/api/v1/professor/execute-plan",
             json={
@@ -719,6 +724,15 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["tasks"][0]["capability_id"],
             "scientific_record_completeness_review",
         )
+        self.assertEqual(len(authorization.requests), 1)
+        self.assertEqual(
+            authorization.requests[0].resource_type, "professor_capability"
+        )
+        self.assertEqual(
+            authorization.requests[0].resource_id,
+            "scientific_record_completeness_review",
+        )
+        self.assertEqual(authorization.requests[0].action, "review")
 
     def test_professor_api_denies_task_plan_without_authorization(self):
         from pharma_expert.api.app import create_app

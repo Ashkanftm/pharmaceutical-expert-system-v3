@@ -56,7 +56,9 @@ class EvidenceQualificationTests(unittest.TestCase):
         self.assertEqual(
             criteria["provenance_completeness"].status, CriterionStatus.PASS
         )
-        self.assertEqual(criteria["content_digest_consistency"].status, CriterionStatus.PASS)
+        self.assertEqual(
+            criteria["content_digest_consistency"].status, CriterionStatus.PASS
+        )
         self.assertEqual(
             criteria["proposition_relevance"].status, CriterionStatus.UNKNOWN
         )
@@ -79,7 +81,9 @@ class EvidenceQualificationTests(unittest.TestCase):
         )
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
         criterion = next(
-            item for item in report.criteria if item.criterion_id == "content_digest_consistency"
+            item
+            for item in report.criteria
+            if item.criterion_id == "content_digest_consistency"
         )
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
 
@@ -89,7 +93,9 @@ class EvidenceQualificationTests(unittest.TestCase):
             "A proposition.",
         )
         criterion = next(
-            item for item in report.criteria if item.criterion_id == "content_digest_consistency"
+            item
+            for item in report.criteria
+            if item.criterion_id == "content_digest_consistency"
         )
         self.assertEqual(criterion.status, CriterionStatus.UNKNOWN)
         self.assertEqual(report.status, QualificationStatus.NEEDS_REVIEW)
@@ -128,7 +134,9 @@ class EvidenceQualificationTests(unittest.TestCase):
             source_content="source",
         )
         criterion = next(
-            item for item in report.criteria if item.criterion_id == "content_digest_consistency"
+            item
+            for item in report.criteria
+            if item.criterion_id == "content_digest_consistency"
         )
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)

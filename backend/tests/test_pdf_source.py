@@ -847,28 +847,22 @@ class PdfSourceTests(unittest.TestCase):
                 declared_source_class="patient",
             )
 
-    def test_page_iterator_enforces_declared_source_class_gate(self):
+    def test_page_iterator_enforces_source_class_and_resource_bounds(self):
         content = make_pdf(("synthetic fixture",))
+        common = {
+            "source_id": "resource:iterator-validation",
+            "version": "v1",
+            "acquired_at": "2026-12-22T00:00:00Z",
+            "content": content,
+        }
         with self.assertRaisesRegex(PermissionError, "patient source processing"):
-            tuple(
-                iter_pdf_pages(
-                    source_id="resource:patient-iterator",
-                    version="v1",
-                    acquired_at="2026-12-22T00:00:00Z",
-                    content=content,
-                    declared_source_class="patient",
-                )
-            )
+            tuple(iter_pdf_pages(**common, declared_source_class="patient"))
         with self.assertRaisesRegex(ValueError, "unsupported"):
-            tuple(
-                iter_pdf_pages(
-                    source_id="resource:unknown-iterator",
-                    version="v1",
-                    acquired_at="2026-12-22T00:00:00Z",
-                    content=content,
-                    declared_source_class="mystery",
-                )
-            )
+            tuple(iter_pdf_pages(**common, declared_source_class="mystery"))
+        with self.assertRaisesRegex(ValueError, "max_bytes"):
+            tuple(iter_pdf_pages(**common, max_bytes=0))
+        with self.assertRaisesRegex(ValueError, "max_pages"):
+            tuple(iter_pdf_pages(**common, max_pages=0))
 
     def test_shared_ingestion_contract_and_registry_reconstruction(self):
         content = make_pdf(("registry page one", "registry page two"))

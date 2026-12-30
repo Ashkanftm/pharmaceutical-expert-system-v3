@@ -70,6 +70,8 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
     evidence = payload.get("evidence")
     proposition = payload.get("proposition")
     source_content = payload.get("source_content")
+    trusted_source_digest = payload.get("trusted_source_digest")
+    trusted_source_status = payload.get("trusted_source_status")
     method_id = payload.get("method_id")
     method_description = payload.get("method_description")
     limitations = payload.get("limitations", ())
@@ -79,6 +81,10 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         raise TypeError("proposition must be text")
     if source_content is not None and not isinstance(source_content, str):
         raise TypeError("source_content must be text")
+    if trusted_source_digest is not None and not isinstance(trusted_source_digest, str):
+        raise TypeError("trusted_source_digest must be text")
+    if trusted_source_status is not None and not isinstance(trusted_source_status, str):
+        raise TypeError("trusted_source_status must be text")
     if method_id is not None and not isinstance(method_id, str):
         raise TypeError("method_id must be text")
     if method_description is not None and not isinstance(method_description, str):
@@ -89,6 +95,8 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         evidence,
         proposition,
         source_content=source_content,
+        trusted_source_digest=trusted_source_digest,
+        trusted_source_status=trusted_source_status,
         method_id=method_id,
         method_description=method_description,
         limitations=limitations,

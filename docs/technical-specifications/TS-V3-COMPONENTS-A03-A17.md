@@ -64,13 +64,15 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-07 — Evidence Qualification Service
 
-**Purpose/responsibility:** Qualify evidence candidates for origin, integrity, context, proposition relevance, methodology, limitations and review requirements. Qualification does not assert universal truth.
+**Purpose/responsibility:** Screen evidence candidates for provenance completeness and source-content integrity while preserving uncertainty about scientific relevance and methodological validity.
 
-**Scope/interface/data:** Candidate binds source/version/hash/locator, proposition context, method and limits. Versioned policy yields criterion results PASS/FAIL/UNKNOWN with evidence refs. Qualified Evidence binds policy/method version, rationale, uncertainty and provenance.
+**Current implementation:** \`application/evidence_qualification.py\` provides a versioned deterministic screening policy (\`evidence-qualification-policy:1.0.0\`) and method (\`deterministic-evidence-screen:1.0.0\`). It checks required source version/digest/locator fields, verifies a supplied UTF-8 source-content SHA-256 against the registered digest, rejects malformed or mismatched digests, and rejects superseded/retracted evidence. It emits criterion-level \`PASS/FAIL/UNKNOWN\` results with rationales and evidence references. Overall results are \`UNQUALIFIED\` on any failure, \`NEEDS_REVIEW\` when unknowns remain, and \`QUALIFIED\` only if every criterion passes. The runtime exposes this as the partial \`evidence_qualification_screening\` capability with operation \`qualify\`.
 
-**Rules/failure:** Missing policy/criterion yields UNQUALIFIED or NEEDS_REVIEW. Relevance does not imply validity. Conflicts persist. Requalification creates a successor; source records are not mutated.
+**Safety/epistemic boundary:** Proposition relevance and methodological validity deliberately remain \`UNKNOWN\`; method metadata presence is not treated as methodological validity. The current policy therefore does not produce a positive qualification result for a candidate. Lexical retrieval is not used as a relevance verdict. No result establishes scientific truth, causality, clinical relevance or treatment suitability.
 
-**Acceptance/verification:** Hash mismatch, incomplete context, unsupported method, contradiction retention, policy versioning, review threshold and requalification tests. **Dependencies:** A-06, A-08, A-15, A-17. **Plan/WP:** Phase 6 WP-A07; Phase 16. **Status:** Not implemented; specification complete, verification pending.
+**Current limitations:** No validated semantic relevance evaluator, source-authority assessment, methodological appraisal, reproducibility assessment, uncertainty model beyond criterion states, qualified-professional workflow, or patient-data capability is implemented. Content-hash verification is possible only when the exact UTF-8 source text is supplied; non-text source bytes require a future byte-preserving adapter. A \`NEEDS_REVIEW\` result is not a qualified evidence item and must not authorize clinical use.
+
+**Verification:** Unit tests cover digest match/mismatch, missing provenance, missing source bytes, invalid digest, retracted evidence and limitation validation. API tests verify capability discovery, policy/method version exposure and preservation of semantic/methodological unknowns. Full CI is the verification authority for the latest branch head. **Dependencies:** A-06, A-08, A-15, A-17. **Plan/WP:** Phase 6 WP-A07; Phase 16. **Status:** PARTIAL IMPLEMENTATION — PENDING CI.
 
 ## TS-V3-A-08 — Claim–Evidence Graph and Assessment Service
 

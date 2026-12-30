@@ -26,6 +26,13 @@ The primary objective is to build, integrate, test, and improve the software. Do
 
 The Decision → Architecture → Specification → WP/Task → Execution → Evidence → Verification chain is a logical relationship, not a requirement to create seven separate documents. Reuse existing authoritative sources and executable evidence. Do not duplicate accepted Catalog traceability or create new registers/reports where current code, tests, schemas, CI, or WP records already provide the necessary information. Missing nonessential documentation must not block a WP. Preserve substantive architecture, security, scientific, privacy, provenance, data-integrity, recovery, clinical-scope, and acceptance controls. Continue independent unblocked work when a separate capability is gated.
 
+## Repository collaboration conventions
+
+- Use a short-lived branch named `work/<wp-or-phase>-<purpose>`, `feat/<purpose>`, or `fix/<purpose>`; keep the purpose specific.
+- Use one-purpose commits with `type: imperative summary` (for example `feat:`, `fix:`, `test:`, `build:`, `docs:`, or `refactor:`). Do not rewrite shared history or force-push.
+- Integrate through a pull request targeting `main`; the PR description should state the actual software outcome, changed scope, and verification evidence. Do not require an independent reviewer as a gate.
+- Use version tags `vMAJOR.MINOR.PATCH`; release-candidate tags use `vMAJOR.MINOR.PATCH-rc.N`. CI and quality checks run on `v*` tags as well as pull requests and the active integration branches.
+
 ## Evidence and implementation discipline
 
 Distinguish documentation, design, implementation, demonstrated capability, and acceptance evidence. Never claim capability from prose or file creation alone. Verify engineering correctness and realization of the Professor identity.

@@ -9,19 +9,19 @@ This policy governs engineering execution for Pharmaceutical Professor System V3
 
 Engineering execution is required and cannot be waived by a generic 95% completion target. Only the user may waive a specific engineering requirement, and the waiver must name the exact requirement and its scope. Never infer a waiver from a target, deadline, status, or silence.
 
-Use this mandatory chain for engineering work:
+Use this execution loop:
 
-**Decision -> Architecture -> Technical Specification -> Work Package/Task -> Execution -> Evidence -> Verification**
+**Understand the task -> Implement -> Test -> Integrate -> Verify -> Record only material outcomes -> Continue**
 
-Maintain these links in project records so that each relevant finalized decision has a current status and an explicit downstream architectural disposition; architecture is translated into implementation-ready technical specifications; specifications map to work packages and executable tasks; and actual work, outcomes, evidence, and verification are recorded. Do not begin unplanned implementation work: first place it in the chain, or record and approve a narrowly scoped change to the plan before execution.
+Use the existing decision, architecture, specification, WP, and source records as inputs; do not recreate them. Add or update a planning record only when the work changes an approved scope/sequence, resolves a material design ambiguity, or needs a durable handoff. A task already authorized by the adopted plan and sufficiently constrained by existing architecture/specifications does not need a new document-chain entry before implementation. Do not bypass an explicit source-defined technical prerequisite or make an architecture/scope change without the applicable authority.
 
-The chain does not require exhaustive reconstruction of historical rationale. Record rationale when it is needed to resolve an active ambiguity, explain a material risk, or make a decision actionable.
+The decision-to-verification relationship remains a way to find the governing source and prove a material outcome, not a mandatory sequence of separately authored documents. Record rationale only when needed to explain a material decision, risk, deviation, or unresolved issue.
 
-## Historical and execution traceability
+## Evidence and traceability
 
-Historical decision traceability and historical documentation completeness are not objectives requiring 100% completion. The 95% target may be used only for noncritical historical traceability and noncritical documentation completeness. It cannot excuse missing engineering specifications, orphaned decisions, unplanned implementation, unrecorded execution, missing verification, or unresolved critical security, data-integrity, recovery, or architecture requirements.
+Historical decision traceability and historical documentation completeness are not objectives requiring 100% completion. The 95% target may be used only for noncritical historical traceability and noncritical documentation completeness. It cannot excuse missing engineering specifications where needed, unverified implementation, or unresolved critical security, data-integrity, recovery, scientific-correctness, or architecture requirements.
 
-Execution traceability is mandatory: current decision status and disposition, implementation-ready specifications, task mapping, work performed, outcomes, evidence, and verification must be recorded for all in-scope engineering requirements. Historical records may be incomplete if that does not leave a current decision ambiguous, a required disposition missing, or an active technical risk unresolved.
+Traceability must be sufficient to identify the governing requirement and inspect evidence for a material engineering outcome. Prefer existing source links, code, tests, schemas, migrations, CI results, runtime behavior, and concise commit/PR context. Do not create a parallel register, per-WP narrative, duplicated matrix, or standalone evidence report when the same fact is already directly discoverable. Record a status rationale and concrete gaps when making a material readiness/acceptance decision; do not turn routine implementation into a reporting exercise.
 
 ## Status and acceptance rules
 

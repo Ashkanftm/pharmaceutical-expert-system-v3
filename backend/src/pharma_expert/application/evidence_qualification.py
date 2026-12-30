@@ -82,6 +82,7 @@ def qualify_evidence_candidate(
     source_content: str | None = None,
     trusted_source_digest: str | None = None,
     trusted_source_status: str | None = None,
+    trusted_source_locators: tuple[str, ...] | None = None,
     method_id: str | None = None,
     method_description: str | None = None,
     limitations: tuple[str, ...] = (),
@@ -104,6 +105,11 @@ def qualify_evidence_candidate(
         raise TypeError("trusted_source_digest must be text when supplied")
     if trusted_source_status is not None and not isinstance(trusted_source_status, str):
         raise TypeError("trusted_source_status must be text when supplied")
+    if trusted_source_locators is not None and (
+        not isinstance(trusted_source_locators, tuple)
+        or any(not isinstance(item, str) or not item.strip() for item in trusted_source_locators)
+    ):
+        raise TypeError("trusted_source_locators must be a tuple of nonblank strings")
     if method_id is not None and (
         not isinstance(method_id, str) or not method_id.strip()
     ):
@@ -215,10 +221,15 @@ def qualify_evidence_candidate(
         source_binding_rationale = (
             "The trusted source registry digest is invalid or differs from the evidence digest."
         )
+    elif trusted_source_locators is None or provenance.locator not in trusted_source_locators:
+        source_binding_status = CriterionStatus.FAIL
+        source_binding_rationale = (
+            "The evidence locator does not resolve to a chunk in the exact registered source version."
+        )
     else:
         source_binding_status = CriterionStatus.PASS
         source_binding_rationale = (
-            "The evidence version and digest match the exact current immutable source registration."
+            "The evidence version, digest and locator match the exact current immutable source registration."
         )
     criteria.append(
         QualificationCriterion(

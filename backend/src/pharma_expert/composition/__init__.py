@@ -302,9 +302,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
             readiness_payload["qualification_reports"] = tuple(qualification_reports)
             return review_claim_evidence_readiness_capability(readiness_payload)
 
-        handlers["claim_evidence_readiness_review"] = (
-            review_registered_claim_readiness
-        )
+        handlers["claim_evidence_readiness_review"] = review_registered_claim_readiness
     return Professor(registry, handlers)
 
 

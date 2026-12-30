@@ -3,7 +3,7 @@
 > **Supersession note (2026-12-21):** This v1.0 contract's blanket patient-data/clinical-use exclusions are superseded in product scope by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; the required technical safeguards remain relevant. This design has not been reconciled for expanded use. Follow the impact register and do not treat its blanket rejection text as current scope.
 
 **Version:** 1.0  
-**Status:** PHASE 2 DESIGN COMPLETE â€” RUNTIME VERIFICATION AND ACCEPTANCE PENDING  
+**Status:** SPECIFICATION BASELINE RECORDED â€” PHASE 2 EXIT NOT ACCEPTED; RUNTIME VERIFICATION AND ACCEPTANCE PENDING  
 **Authority:** Catalog v1.0; owner-accepted D02 rev15.13 and D04; V3 plan rev1.1. This v1.0 contract has not been reconciled for the expanded scope in `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`.
 
 The approved product-scope reference on this line is superseded in part by owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` (2026-12-21). This v1.0 contract has not yet been reconciled for expanded patient-data/CDSS requirements.
@@ -36,7 +36,7 @@ Trust boundaries are browser to loopback API, API to application, application to
 
 Future authorization decisions accept an authenticated principal, operation, resource, purpose, and context and return ALLOW or DENY with policy version and reason code. Application entry points enforce the decision; the UI cannot grant permission. Owner-handled legal, licensing, regulatory, organizational, and governance decisions remain outside runtime authorization.
 
-The historical rule rejecting identifiable patient data or clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. Demonstration and test fixtures remain synthetic and labeled; typed intake security controls require versioned reconciliation before clinical processing is enabled.
+The historical blanket rejection of identifiable patient data or clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. Until the required safeguards and readiness evidence are implemented and verified, patient-data and clinical-recommendation requests must fail closed before persistence. Demonstration and test fixtures remain synthetic and labeled; typed intake security controls require versioned reconciliation before clinical processing is enabled.
 
 Read, write, and execute permissions are evaluated independently for the exact resource and operation. A protected configuration, policy, model/tool allowlist, schema, migration, export target, or security setting requires explicit protected-change authorization. Human decision authority remains with the identified human; a model, imported document, UI state, or successful prior operation cannot grant or inherit it.
 
@@ -66,14 +66,14 @@ Recovery verifies configured schema, canonical payload hashes, version links, an
 | P2-FND-004 | Unknown schema version fails without migration or mutation. |
 | P2-FND-005 | Probe failure keeps readiness false and never selects fallback storage. |
 | P2-FND-006 | Cancellation before commit creates no record; after commit returns the committed result. |
-| P2-FND-007 | Patient-data or clinical-use requests are rejected before persistence. |
+| P2-FND-007 | Until patient-data and clinical-workflow readiness gates pass, patient-data or clinical-recommendation requests fail closed before persistence. |
 | P2-FND-008 | Logs carry correlation and safe category without payload, secret, DSN, or source text. |
 | P2-FND-009 | Supersession preserves predecessor bytes and links the successor. |
 | P2-FND-010 | Changed input hash causes reconstruction failure. |
 
 These cases pass only when executed against identified builds and fixtures with expected and actual results recorded.
 
-The complete obligation-level registry contains 736 applicable atomic realization contracts and 736 linked design verification cases. The ten interface-control cases are `P2-IF-01` through `P2-IF-10`. All cases remain `NOT_RUN` and `NOT_ACCEPTED`; design completeness does not promote their execution state.
+The current machine-readable package contains 727 applicable atomic realization contracts and 727 linked design verification cases; 138 source units are non-atomic or out of scope. The earlier 736/736 narrative count is superseded as a current file-population statement; see the Phase 2 exit matrix for the unresolved lineage discrepancy. The ten interface-control cases are `P2-IF-01` through `P2-IF-10`. All cases remain `NOT_RUN` and `NOT_ACCEPTED`; design completeness does not promote their execution state.
 
 ## Canonical data ownership and parity
 

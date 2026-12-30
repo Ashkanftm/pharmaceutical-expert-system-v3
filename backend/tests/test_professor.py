@@ -136,7 +136,11 @@ class ProfessorExecutionTests(unittest.TestCase):
         with self.assertRaises(CapabilityNotExecutableError):
             professor.execute(
                 ProfessorCommand(
-                    "cmd-2", "clinical", "generate", {}, ProfessorDataClass.GENERAL_SCIENTIFIC
+                    "cmd-2",
+                    "clinical",
+                    "generate",
+                    {},
+                    ProfessorDataClass.GENERAL_SCIENTIFIC,
                 )
             )
 

@@ -687,9 +687,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
 
         authorization = AllowTestAuthorization()
-        response = TestClient(
-            create_app(authorization_port=authorization)
-        ).post(
+        response = TestClient(create_app(authorization_port=authorization)).post(
             "/api/v1/professor/execute-plan",
             json={
                 "request_id": "plan-http-1",

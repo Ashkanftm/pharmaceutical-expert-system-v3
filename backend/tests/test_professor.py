@@ -1,0 +1,174 @@
+import json
+import unittest
+from decimal import Decimal
+
+from fastapi.testclient import TestClient
+
+from pharma_expert.application import (
+    CapabilityNotExecutableError,
+    CapabilityOperationNotSupportedError,
+    Professor,
+    ProfessorCommand,
+    ProfessorDataClass,
+    ProtectedDataOperationDeniedError,
+)
+from pharma_expert.composition import compose_professor
+from pharma_expert.domain.capabilities import (
+    CapabilityDefinition,
+    CapabilityRegistry,
+    CapabilityState,
+)
+from pharma_expert.domain.scientific_records import (
+    RecordKind,
+    RecordNature,
+    ScientificRecord,
+    SourceMetadata,
+)
+from pharma_expert.infrastructure.scientific_record_codec import (
+    encode_scientific_record,
+)
+
+
+def sample_record() -> ScientificRecord:
+    return ScientificRecord(
+        "experiment:professor-test",
+        RecordKind.EXPERIMENT,
+        "1",
+        RecordNature.OBSERVED,
+        SourceMetadata("synthetic", "professor-test", "1", "Synthetic fixture"),
+        values=(("yield", Decimal("98.5")),),
+    )
+
+
+class ProfessorExecutionTests(unittest.TestCase):
+    def test_registry_is_deterministic_and_rejects_duplicate_versions(self):
+        first = CapabilityDefinition(
+            "capability_a", "1.0", "A", "A capability", CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        second = CapabilityDefinition(
+            "capability_b", "1.0", "B", "B capability", CapabilityState.PLANNED,
+            ("run",),
+        )
+        registry = CapabilityRegistry((second, first))
+        self.assertEqual(
+            tuple(item.capability_id for item in registry.list()),
+            ("capability_a", "capability_b"),
+        )
+        with self.assertRaises(ValueError):
+            CapabilityRegistry((first, first))
+
+    def test_executes_only_registered_capability_handler(self):
+        definition = CapabilityDefinition(
+            "echo", "1.0", "Echo", "Test capability",
+            CapabilityState.AVAILABLE, ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"echo": lambda payload: payload["value"]},
+        )
+        result = professor.execute(
+            ProfessorCommand("cmd-1", "echo", "run", {"value": "result"})
+        )
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.result, "result")
+        self.assertEqual(result.capability_version, "1.0")
+
+    def test_gated_capability_cannot_execute_even_with_a_handler(self):
+        definition = CapabilityDefinition(
+            "clinical", "1.0", "Clinical", "Gated capability",
+            CapabilityState.GATED, ("generate",),
+            requires_professional_review=True, clinical_output=True,
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"clinical": lambda payload: payload},
+        )
+        with self.assertRaises(CapabilityNotExecutableError):
+            professor.execute(
+                ProfessorCommand("cmd-2", "clinical", "generate", {})
+            )
+
+    def test_patient_data_is_denied_by_default(self):
+        professor = compose_professor()
+        with self.assertRaises(ProtectedDataOperationDeniedError):
+            professor.execute(
+                ProfessorCommand(
+                    "cmd-3",
+                    "scientific_record_completeness_review",
+                    "review",
+                    {"record": sample_record(), "required_inputs": ("yield",)},
+                    ProfessorDataClass.PATIENT,
+                )
+            )
+
+    def test_unsupported_operation_is_rejected(self):
+        with self.assertRaises(CapabilityOperationNotSupportedError):
+            compose_professor().execute(
+                ProfessorCommand(
+                    "cmd-4",
+                    "scientific_record_completeness_review",
+                    "recommend",
+                    {},
+                )
+            )
+
+    def test_default_professor_runs_real_structural_review(self):
+        result = compose_professor().execute(
+            ProfessorCommand(
+                "cmd-5",
+                "scientific_record_completeness_review",
+                "review",
+                {"record": sample_record(), "required_inputs": ("yield", "assay")},
+            )
+        )
+        self.assertEqual(result.result["record_id"], "experiment:professor-test")
+        self.assertEqual(result.result["missing_inputs"], ["assay"])
+        self.assertFalse(result.result["complete"])
+        self.assertIn("does not establish scientific validity", result.result["limitation"])
+
+    def test_http_capability_discovery_and_execution(self):
+        from pharma_expert.api.app import create_app
+
+        client = TestClient(create_app())
+        listed = client.get("/api/v1/professor/capabilities")
+        self.assertEqual(listed.status_code, 200)
+        capabilities = listed.json()["capabilities"]
+        self.assertEqual(
+            next(
+                item["state"]
+                for item in capabilities
+                if item["capability_id"] == "clinical_recommendation_generation"
+            ),
+            "gated",
+        )
+        encoded = json.loads(encode_scientific_record(sample_record()))
+        response = client.post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "http-command-1",
+                "capability_id": "scientific_record_completeness_review",
+                "operation": "review",
+                "payload": {"record": encoded, "required_inputs": ["yield"]},
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["result"]["record_id"], "experiment:professor-test")
+
+    def test_http_api_rejects_clinical_recommendation_execution(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "http-command-2",
+                "capability_id": "clinical_recommendation_generation",
+                "operation": "generate",
+                "payload": {},
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+
+
+if __name__ == "__main__":
+    unittest.main()

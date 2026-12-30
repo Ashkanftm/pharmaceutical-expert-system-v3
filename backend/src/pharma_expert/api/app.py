@@ -6,24 +6,46 @@ import logging
 import re
 import time
 import uuid
-from typing import Any
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from typing import Any, cast
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError as FastAPIRequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
-from pharma_expert.application import WorkflowError
+from pharma_expert.application import (
+    DuplicateRecordError,
+    RecordNotFoundError,
+    StorageUnavailableError,
+    WorkflowError,
+)
 from pharma_expert.application.scientific_review import review_scientific_record
-from pharma_expert.infrastructure.scientific_record_codec import decode_scientific_record
 from pharma_expert.composition import (
     LocalAssessmentRuntime,
     compose_local_assessment,
     configure_runtime,
     load_settings,
+)
+from pharma_expert.infrastructure.scientific_record_codec import (
+    decode_scientific_record,
+)
+from pharma_expert.integrations import (
+    LocalSourceRegistry,
+    PatientSourceProcessingDisabledError,
+    SourceVersionConflictError,
+    ingest_local_pdf,
+    ingest_local_text,
+    retrieve_local_chunks,
+)
+from pharma_expert.integrations.local_source import IngestedSource
+from pharma_expert.integrations.source_registry import (
+    SourceIngestionEvent,
+    SourcePersistence,
 )
 
 logger = logging.getLogger("pharma_expert.api")
@@ -31,6 +53,85 @@ request_id_context: contextvars.ContextVar[str] = contextvars.ContextVar(
     "request_id", default=""
 )
 _SAFE_REQUEST_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
+_MAX_REQUEST_BYTES = 1_048_576
+
+ASGIMessage = dict[str, Any]
+ASGIReceive = Callable[[], Awaitable[ASGIMessage]]
+ASGISend = Callable[[ASGIMessage], Awaitable[None]]
+
+
+class _UnavailableSourcePersistence:
+    def source_ingestion_state(
+        self, source_id: str, version: str
+    ) -> tuple[str, int] | None:
+        raise StorageUnavailableError("local source storage is unavailable")
+
+    def list_source_versions(
+        self, source_id: str | None = None
+    ) -> tuple[tuple[IngestedSource, str | None], ...]:
+        return ()
+
+    def list_source_events(
+        self, source_id: str | None = None
+    ) -> tuple[SourceIngestionEvent, ...]:
+        return ()
+
+    def persist_source_registration(
+        self,
+        source: IngestedSource,
+        predecessor_version: str | None,
+        event: SourceIngestionEvent,
+    ) -> tuple[bool, str | None]:
+        raise StorageUnavailableError("local source storage is unavailable")
+
+    def append_source_event(self, event: SourceIngestionEvent) -> None:
+        raise StorageUnavailableError("local source storage is unavailable")
+
+    def source_status(self, source_id: str, version: str) -> str:
+        raise StorageUnavailableError("local source storage is unavailable")
+
+    def set_source_status(
+        self, source_id: str, version: str, status: str, reason: str = ""
+    ) -> None:
+        raise StorageUnavailableError("local source storage is unavailable")
+
+
+class RequestBodyLimitMiddleware:
+    def __init__(self, app: Any, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(
+        self, scope: dict[str, Any], receive: ASGIReceive, send: ASGISend
+    ) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = _request_id_from_scope(scope)
+        declared = _content_length_from_scope(scope)
+        if declared is not None and declared > self.max_bytes:
+            await _send_payload_too_large(send, request_id)
+            return
+        consumed = 0
+        exceeded = False
+
+        async def bounded_receive() -> ASGIMessage:
+            nonlocal consumed, exceeded
+            message = await receive()
+            if message["type"] == "http.request":
+                consumed += len(message.get("body", b""))
+                if consumed > self.max_bytes:
+                    exceeded = True
+                    return {"type": "http.disconnect"}
+            return message
+
+        async def guarded_send(message: ASGIMessage) -> None:
+            if not exceeded:
+                await send(message)
+
+        await self.app(scope, bounded_receive, guarded_send)
+        if exceeded:
+            await _send_payload_too_large(send, request_id)
 
 
 class StrictRequest(BaseModel):
@@ -43,11 +144,14 @@ class EvidenceRequest(StrictRequest):
     summary: str
     provenance: dict[str, Any]
     recorded_at: str
+    status: str = "current"
+    supersedes_evidence_id: str | None = None
 
 
 class EvidenceRelationshipRequest(StrictRequest):
     evidence_id: str
     relationship: str
+    source_locator: str | None = None
 
 
 class ClaimRequest(StrictRequest):
@@ -72,7 +176,55 @@ class LocalAssessmentRequest(StrictRequest):
 
 class ScientificReviewRequest(StrictRequest):
     record: dict[str, Any]
-    required_inputs: list[str] = Field(max_length=100)
+    required_inputs: list[str] = Field(max_length=100, strict=True)
+
+
+class LocalSourceSearchRequest(StrictRequest):
+    source_id: str
+    version: str
+    acquired_at: str
+    content: str = Field(max_length=_MAX_REQUEST_BYTES, strict=True)
+    query: str
+    limit: int = Field(default=10, ge=1, le=100, strict=True)
+    media_type: str = Field(default="text/plain", strict=True)
+    declared_source_class: str = Field(
+        default="scientific",
+        strict=True,
+        validation_alias=AliasChoices("declared_source_class", "source_class"),
+    )
+
+
+class LocalSourceRegistrationRequest(StrictRequest):
+    source_id: str
+    version: str
+    acquired_at: str
+    content: str = Field(max_length=_MAX_REQUEST_BYTES, strict=True)
+    media_type: str = Field(default="text/plain", strict=True)
+    declared_source_class: str = Field(
+        default="scientific",
+        strict=True,
+        validation_alias=AliasChoices("declared_source_class", "source_class"),
+    )
+
+    @classmethod
+    def model_validate_json(cls, json_data: Any, **kwargs: Any) -> Any:
+        request = super().model_validate_json(json_data, **kwargs)
+        if request.media_type != "text/plain":
+            raise ValueError(
+                "The HTTP source-registration endpoint accepts text/plain only."
+            )
+        return request
+
+
+class SourceWithdrawalRequest(StrictRequest):
+    reason: str = Field(default="", max_length=2048, strict=True)
+
+
+class RegisteredSourceSearchRequest(StrictRequest):
+    source_id: str
+    version: str
+    query: str
+    limit: int = Field(default=10, ge=1, le=100, strict=True)
 
 
 def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
@@ -81,8 +233,32 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
         configure_runtime(settings)
         runtime = compose_local_assessment(settings.database_path)
     application = FastAPI(title="Pharma Expert API", version="1.0.0")
+    application.add_middleware(RequestBodyLimitMiddleware, max_bytes=_MAX_REQUEST_BYTES)
     application.state.runtime = runtime
     application.state.ready = True
+    unavailable_persistence: _UnavailableSourcePersistence | None = None
+    persistence: SourcePersistence | None = None
+    if runtime.storage_mode == "persistent_local_file":
+        try:
+            repository = runtime.repository_factory()
+            if not all(
+                callable(getattr(repository, method, None))
+                for method in (
+                    "list_source_versions",
+                    "list_source_events",
+                    "persist_source_registration",
+                    "append_source_event",
+                    "source_status",
+                    "set_source_status",
+                )
+            ):
+                raise TypeError("persistent source registry adapter is unavailable")
+            persistence = cast(SourcePersistence, repository)
+        except StorageUnavailableError:
+            unavailable_persistence = _UnavailableSourcePersistence()
+    application.state.source_registry = LocalSourceRegistry(persistence)
+    if unavailable_persistence is not None:
+        application.state.source_registry._persistence = unavailable_persistence
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
@@ -120,37 +296,113 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
         del error
         return JSONResponse(
             status_code=422,
-            content={
-                "error": {
-                    "code": "invalid_request",
-                    "message": "Request validation failed.",
-                    "request_id": getattr(request.state, "request_id", ""),
-                }
-            },
+            content=_error_payload(
+                "invalid_request",
+                "Request validation failed.",
+                getattr(request.state, "request_id", ""),
+                retryable=False,
+            ),
         )
 
     @application.exception_handler(StarletteHTTPException)
     async def http_error(
         request: Request, error: StarletteHTTPException
     ) -> JSONResponse:
-        code = {404: "not_found", 405: "method_not_allowed"}.get(
-            error.status_code, "http_error"
-        )
+        code = {
+            400: "invalid_request",
+            409: "conflict",
+            404: "not_found",
+            405: "method_not_allowed",
+            503: "dependency_unavailable",
+        }.get(error.status_code, "http_error")
+        messages = {
+            409: "A record with the supplied identifier already exists.",
+            404: "Resource not found.",
+            405: "Method not allowed.",
+            503: "A required local dependency is unavailable.",
+        }
         message = (
-            "Resource not found."
-            if error.status_code == 404
-            else "Request could not be completed."
+            str(error.detail)
+            if error.status_code == 400
+            else messages.get(error.status_code, "Request could not be completed.")
         )
         return JSONResponse(
             status_code=error.status_code,
-            content={
-                "error": {
-                    "code": code,
-                    "message": message,
-                    "request_id": getattr(request.state, "request_id", ""),
-                }
-            },
+            content=_error_payload(
+                code,
+                message,
+                getattr(request.state, "request_id", ""),
+                retryable=error.status_code == 503,
+            ),
             headers=error.headers,
+        )
+
+    @application.exception_handler(StorageUnavailableError)
+    async def storage_unavailable(
+        request: Request, error: StorageUnavailableError
+    ) -> JSONResponse:
+        del error
+        request_id = getattr(request.state, "request_id", "")
+        return JSONResponse(
+            status_code=503,
+            content=_error_payload(
+                "dependency_unavailable",
+                "A required local dependency is unavailable.",
+                request_id,
+                retryable=True,
+            ),
+            headers={"X-Request-ID": request_id},
+        )
+
+    @application.exception_handler(DuplicateRecordError)
+    async def duplicate_record(
+        request: Request, error: DuplicateRecordError
+    ) -> JSONResponse:
+        del error
+        request_id = getattr(request.state, "request_id", "")
+        return JSONResponse(
+            status_code=409,
+            content=_error_payload(
+                "conflict",
+                "A record with the supplied identifier already exists.",
+                request_id,
+                retryable=False,
+                next_action="Use a new identifier or retrieve the existing record.",
+            ),
+            headers={"X-Request-ID": request_id},
+        )
+
+    @application.exception_handler(RecordNotFoundError)
+    async def record_not_found(
+        request: Request, error: RecordNotFoundError
+    ) -> JSONResponse:
+        del error
+        request_id = getattr(request.state, "request_id", "")
+        return JSONResponse(
+            status_code=404,
+            content=_error_payload(
+                "not_found",
+                "A referenced record does not exist.",
+                request_id,
+                retryable=False,
+            ),
+            headers={"X-Request-ID": request_id},
+        )
+
+    @application.exception_handler(PatientSourceProcessingDisabledError)
+    async def patient_source_disabled(
+        request: Request, error: PatientSourceProcessingDisabledError
+    ) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "")
+        return JSONResponse(
+            status_code=403,
+            content=_error_payload(
+                "patient_source_disabled",
+                str(error),
+                request_id,
+                retryable=False,
+            ),
+            headers={"X-Request-ID": request_id},
         )
 
     @application.exception_handler(Exception)
@@ -173,13 +425,12 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
         )
         return JSONResponse(
             status_code=500,
-            content={
-                "error": {
-                    "code": "internal_error",
-                    "message": "The request could not be completed.",
-                    "request_id": request_id,
-                }
-            },
+            content=_error_payload(
+                "internal_error",
+                "The request could not be completed.",
+                request_id,
+                retryable=False,
+            ),
             headers={"X-Request-ID": request_id},
         )
 
@@ -197,10 +448,13 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
 
     @application.get("/api/v1/status")
     def status() -> dict[str, str]:
+        storage_mode = cast(
+            LocalAssessmentRuntime, application.state.runtime
+        ).storage_mode
         return {
             "api_version": "v1",
             "database_decision": "postgresql_canonical",
-            "runtime_storage": "sqlite_or_memory",
+            "runtime_storage": storage_mode,
             "postgresql_runtime": "not_configured",
         }
 
@@ -214,7 +468,18 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
                 repository_factory=runtime.repository_factory,
                 storage_mode=runtime.storage_mode,
             )
-        except (RequestValidationError, WorkflowError, ValueError) as error:
+        except RequestValidationError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+        except DuplicateRecordError as error:
+            raise HTTPException(
+                status_code=409,
+                detail="A record with the supplied identifier already exists.",
+            ) from error
+        except RecordNotFoundError as error:
+            raise HTTPException(
+                status_code=404, detail="A referenced record does not exist."
+            ) from error
+        except (WorkflowError, ValueError) as error:
             raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/scientific-records/review")
@@ -224,10 +489,410 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
         try:
             record = decode_scientific_record(json.dumps(request.record))
             return review_scientific_record(record, request.required_inputs)
-        except (KeyError, TypeError, ValueError, AttributeError, ArithmeticError) as error:
-            raise HTTPException(status_code=400, detail="Invalid scientific record.") from error
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            AttributeError,
+            ArithmeticError,
+        ) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid scientific record."
+            ) from error
+
+    @application.post("/api/v1/sources/search")
+    def search_local_source(request: LocalSourceSearchRequest) -> dict[str, Any]:
+        """Search one explicitly supplied local text source for relevant chunks.
+
+        Submitted bytes are processed for this request only; search does not
+        register durable source data or qualify matches as evidence.
+        """
+        try:
+            ingest_content = request.content.encode("utf-8", errors="strict")
+            ingested = (
+                ingest_local_pdf(
+                    source_id=request.source_id,
+                    version=request.version,
+                    acquired_at=request.acquired_at,
+                    content=ingest_content,
+                    declared_source_class=request.declared_source_class,
+                    max_bytes=_MAX_REQUEST_BYTES,
+                )
+                if request.media_type == "application/pdf"
+                else ingest_local_text(
+                    source_id=request.source_id,
+                    version=request.version,
+                    acquired_at=request.acquired_at,
+                    content=ingest_content,
+                    media_type=request.media_type,
+                    declared_source_class=request.declared_source_class,
+                )
+            )
+            result = retrieve_local_chunks(
+                ingested.chunks, request.query, limit=request.limit
+            )
+        except (UnicodeEncodeError, TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid local source search request."
+            ) from error
+        except PatientSourceProcessingDisabledError as error:
+            raise HTTPException(
+                status_code=403,
+                detail="Patient source processing is disabled pending verified technical controls.",
+            ) from error
+        return {
+            "source": {
+                "source_id": ingested.artifact.source_id,
+                "version": ingested.artifact.version,
+                "sha256": ingested.artifact.sha256,
+                "byte_size": ingested.artifact.byte_size,
+                "declared_source_class": ingested.artifact.declared_source_class,
+                "source_class": ingested.artifact.declared_source_class,
+                "source_class_verified": ingested.artifact.source_class_verified,
+                "parser_version": ingested.artifact.parser_version,
+                "chunk_count": len(ingested.chunks),
+            },
+            "retrieval": {
+                "method_version": result.method_version,
+                "query": result.query,
+                "retrieved_at": datetime.now(UTC)
+                .isoformat(timespec="microseconds")
+                .replace("+00:00", "Z"),
+                "hits": [
+                    {
+                        "chunk_id": hit.chunk_id,
+                        "source_id": hit.source_id,
+                        "source_version": hit.source_version,
+                        "source_sha256": hit.source_sha256,
+                        "parser_version": hit.parser_version,
+                        "locator": hit.locator,
+                        "byte_start": hit.byte_start,
+                        "byte_end": hit.byte_end,
+                        "text": hit.text,
+                        "matched_terms": list(hit.matched_terms),
+                        "score": hit.score,
+                    }
+                    for hit in result.hits
+                ],
+                "limitation": result.limitation,
+            },
+            "storage": "request_only",
+            "evidence_status": "not_qualified",
+        }
+
+    @application.post("/api/v1/sources")
+    def register_local_source(
+        request: LocalSourceRegistrationRequest,
+    ) -> dict[str, Any]:
+        """Register and retain one explicitly supplied source version in memory."""
+        if request.media_type != "text/plain":
+            raise HTTPException(
+                status_code=415,
+                detail="This HTTP endpoint accepts UTF-8 text/plain only. Use the local acquisition adapter for binary document formats.",
+            )
+        try:
+            ingest_content = request.content.encode("utf-8", errors="strict")
+            ingested = (
+                ingest_local_pdf(
+                    source_id=request.source_id,
+                    version=request.version,
+                    acquired_at=request.acquired_at,
+                    content=ingest_content,
+                    declared_source_class=request.declared_source_class,
+                    max_bytes=_MAX_REQUEST_BYTES,
+                )
+                if request.media_type == "application/pdf"
+                else ingest_local_text(
+                    source_id=request.source_id,
+                    version=request.version,
+                    acquired_at=request.acquired_at,
+                    content=ingest_content,
+                    media_type=request.media_type,
+                    declared_source_class=request.declared_source_class,
+                )
+            )
+            registration = application.state.source_registry.register(ingested)
+        except SourceVersionConflictError as error:
+            raise HTTPException(
+                status_code=409,
+                detail="Source ID and version are already registered with different content.",
+            ) from error
+        except PatientSourceProcessingDisabledError as error:
+            raise HTTPException(
+                status_code=403,
+                detail="Patient source processing is disabled pending verified technical controls.",
+            ) from error
+        except StorageUnavailableError as error:
+            raise HTTPException(
+                status_code=503,
+                detail="Local source storage is unavailable.",
+            ) from error
+        except (UnicodeEncodeError, TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid local source registration."
+            ) from error
+        return {
+            "source": {
+                "source_id": registration.source.artifact.source_id,
+                "version": registration.source.artifact.version,
+                "sha256": registration.source.artifact.sha256,
+                "byte_size": registration.source.artifact.byte_size,
+                "media_type": registration.source.artifact.media_type,
+                "declared_source_class": registration.source.artifact.declared_source_class,
+                "source_class": registration.source.artifact.declared_source_class,
+                "source_class_verified": registration.source.artifact.source_class_verified,
+                "acquired_at": registration.source.artifact.acquired_at,
+                "parser_version": registration.source.artifact.parser_version,
+                "chunk_count": len(registration.source.chunks),
+                "predecessor_version": registration.predecessor_version,
+                "status": registration.status,
+            },
+            "created": registration.created,
+            "ingestion_event": {
+                "event_id": registration.ingestion_event.event_id,
+                "occurred_at": registration.ingestion_event.occurred_at,
+                "outcome": registration.ingestion_event.outcome,
+            },
+            "retention": "persistent_local_file"
+            if runtime.storage_mode == "persistent_local_file"
+            else "process_memory",
+            "evidence_status": "not_qualified",
+            "ingestion_diagnostics": list(registration.source.diagnostics),
+        }
+
+    @application.post("/api/v1/sources/registered/search")
+    def search_registered_source(
+        request: RegisteredSourceSearchRequest,
+    ) -> dict[str, Any]:
+        """Retrieve from an explicitly registered immutable source version."""
+        source = application.state.source_registry.get(
+            request.source_id, request.version
+        )
+        if source is None:
+            raise HTTPException(
+                status_code=404, detail="Registered source version not found."
+            )
+        registration = application.state.source_registry.registration(
+            request.source_id, request.version
+        )
+        latest = application.state.source_registry.latest(request.source_id)
+        source_status = registration.status if registration else "current"
+        try:
+            result = retrieve_local_chunks(
+                source.chunks, request.query, limit=request.limit
+            )
+        except (TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid local source search request."
+            ) from error
+        return {
+            "source": {
+                "source_id": source.artifact.source_id,
+                "version": source.artifact.version,
+                "sha256": source.artifact.sha256,
+                "byte_size": source.artifact.byte_size,
+                "declared_source_class": source.artifact.declared_source_class,
+                "source_class": source.artifact.declared_source_class,
+                "source_class_verified": source.artifact.source_class_verified,
+                "parser_version": source.artifact.parser_version,
+                "chunk_count": len(source.chunks),
+                "status": registration.status if registration else "current",
+                "retrieval_warning": (
+                    "Withdrawn source version is retained for historical review;"
+                    " verify current applicability before use."
+                    if source_status == "withdrawn"
+                    else None
+                ),
+                "historical_retrieval": request.version
+                != (latest.artifact.version if latest is not None else None),
+                "ingestion_diagnostics": list(source.diagnostics),
+            },
+            "retrieval": {
+                "method_version": result.method_version,
+                "query": result.query,
+                "retrieved_at": datetime.now(UTC)
+                .isoformat(timespec="microseconds")
+                .replace("+00:00", "Z"),
+                "hits": [
+                    {
+                        "chunk_id": hit.chunk_id,
+                        "source_id": hit.source_id,
+                        "source_version": hit.source_version,
+                        "source_sha256": hit.source_sha256,
+                        "parser_version": hit.parser_version,
+                        "locator": hit.locator,
+                        "byte_start": hit.byte_start,
+                        "byte_end": hit.byte_end,
+                        "text": hit.text,
+                        "matched_terms": list(hit.matched_terms),
+                        "score": hit.score,
+                    }
+                    for hit in result.hits
+                ],
+                "limitation": result.limitation,
+            },
+            "retention": "persistent_local_file"
+            if runtime.storage_mode == "persistent_local_file"
+            else "process_memory",
+            "evidence_status": "not_qualified",
+        }
+
+    @application.get("/api/v1/sources/{source_id}/versions")
+    def list_local_source_versions(source_id: str) -> dict[str, Any]:
+        """List retained source-version metadata without exposing raw source bytes."""
+        versions = application.state.source_registry.list_versions(source_id)
+        return {
+            "source_id": source_id,
+            "versions": [
+                {
+                    "version": registration.source.artifact.version,
+                    "sha256": registration.source.artifact.sha256,
+                    "byte_size": registration.source.artifact.byte_size,
+                    "media_type": registration.source.artifact.media_type,
+                    "declared_source_class": registration.source.artifact.declared_source_class,
+                    "source_class": registration.source.artifact.declared_source_class,
+                    "source_class_verified": registration.source.artifact.source_class_verified,
+                    "acquired_at": registration.source.artifact.acquired_at,
+                    "parser_version": registration.source.artifact.parser_version,
+                    "chunk_count": len(registration.source.chunks),
+                    "predecessor_version": registration.predecessor_version,
+                    "status": registration.status,
+                    "ingestion_diagnostics": list(registration.source.diagnostics),
+                }
+                for registration in versions
+            ],
+            "retention": "persistent_local_file"
+            if runtime.storage_mode == "persistent_local_file"
+            else "process_memory",
+            "evidence_status": "not_qualified",
+        }
+
+    @application.post("/api/v1/sources/{source_id}/versions/{version}/withdraw")
+    def withdraw_local_source_version(
+        source_id: str, version: str, request: SourceWithdrawalRequest
+    ) -> dict[str, Any]:
+        """Mark a source version withdrawn while retaining its immutable history."""
+        try:
+            registration = application.state.source_registry.withdraw(
+                source_id, version, reason=request.reason
+            )
+        except KeyError as error:
+            raise HTTPException(
+                status_code=404, detail="Registered source version not found."
+            ) from error
+        except StorageUnavailableError as error:
+            raise HTTPException(
+                status_code=503, detail="Local source storage is unavailable."
+            ) from error
+        return {
+            "source_id": source_id,
+            "version": version,
+            "sha256": registration.source.artifact.sha256,
+            "status": registration.status,
+            "evidence_status": "not_qualified",
+            "retention": "persistent_local_file"
+            if runtime.storage_mode == "persistent_local_file"
+            else "process_memory",
+        }
+
+    @application.get("/api/v1/sources/{source_id}/ingestion-events")
+    def list_local_source_ingestion_events(source_id: str) -> dict[str, Any]:
+        """Expose append-only registration attempts, including idempotent repeats."""
+        events = application.state.source_registry.list_ingestion_events(source_id)
+        return {
+            "source_id": source_id,
+            "events": [
+                {
+                    "event_id": event.event_id,
+                    "occurred_at": event.occurred_at,
+                    "source_version": event.source_version,
+                    "source_sha256": event.source_sha256,
+                    "outcome": event.outcome,
+                }
+                for event in events
+            ],
+            "retention": "persistent_local_file"
+            if runtime.storage_mode == "persistent_local_file"
+            else "process_memory",
+        }
 
     return application
+
+
+def _error_payload(
+    code: str,
+    message: str,
+    request_id: str,
+    *,
+    retryable: bool,
+    next_action: str = "Review the request and try again when appropriate.",
+) -> dict[str, Any]:
+    if next_action == "Review the request and try again when appropriate.":
+        next_action = {
+            "payload_too_large": "Reduce the request body to at most 1 MiB.",
+            "dependency_unavailable": "Check the configured local dependency and retry when it is available.",
+            "internal_error": "Keep the request ID and inspect the local service logs before retrying.",
+        }.get(code, next_action)
+    return {
+        "error": {
+            "code": code,
+            "message": message,
+            "request_id": request_id,
+            "retryable": retryable,
+            "next_action": next_action,
+        }
+    }
+
+
+def _request_id_from_scope(scope: dict[str, Any]) -> str:
+    for name, value in scope.get("headers", []):
+        if name.lower() == b"x-request-id":
+            candidate = cast(str, value.decode("ascii", errors="ignore"))
+            if _SAFE_REQUEST_ID.fullmatch(candidate):
+                return candidate
+    return uuid.uuid4().hex
+
+
+def _content_length_from_scope(scope: dict[str, Any]) -> int | None:
+    values = [
+        value
+        for name, value in scope.get("headers", [])
+        if name.lower() == b"content-length"
+    ]
+    if len(values) > 1:
+        return _MAX_REQUEST_BYTES + 1
+    if not values:
+        return None
+    try:
+        text_value = values[0].decode("ascii")
+        if not text_value.isdecimal():
+            return _MAX_REQUEST_BYTES + 1
+        return int(text_value)
+    except (UnicodeDecodeError, ValueError):
+        return _MAX_REQUEST_BYTES + 1
+
+
+async def _send_payload_too_large(send: ASGISend, request_id: str) -> None:
+    payload = json.dumps(
+        _error_payload(
+            "payload_too_large",
+            "Request body exceeds the 1 MiB limit.",
+            request_id,
+            retryable=False,
+        )
+    ).encode()
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 413,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(payload)).encode()),
+                (b"x-request-id", request_id.encode()),
+            ],
+        }
+    )
+    await send({"type": "http.response.body", "body": payload})
 
 
 def __getattr__(name: str) -> Any:

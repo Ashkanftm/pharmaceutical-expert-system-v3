@@ -11,7 +11,12 @@ from urllib.parse import urlsplit
 
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
-from pharma_expert.application import AssessmentRepository, StorageUnavailableError
+from pharma_expert.application import (
+    AssessmentRepository,
+    DuplicateRecordError,
+    RecordNotFoundError,
+    StorageUnavailableError,
+)
 from pharma_expert.composition import (
     ConfigurationError,
     LocalAssessmentRuntime,
@@ -102,6 +107,24 @@ class LocalAssessmentHandler(BaseHTTPRequestHandler):
                 repository_factory=self.server.repository_factory,
                 storage_mode=self.server.storage_mode,
             )
+        except DuplicateRecordError:
+            self._send(
+                409,
+                {
+                    "error": "conflict",
+                    "message": "A record with the supplied identifier already exists.",
+                },
+            )
+            return
+        except RecordNotFoundError:
+            self._send(
+                404,
+                {
+                    "error": "not_found",
+                    "message": "A referenced record does not exist.",
+                },
+            )
+            return
         except (ValueError, UnicodeDecodeError, RequestValidationError) as error:
             self._send(400, {"error": "invalid_request", "message": str(error)})
             return
@@ -134,7 +157,10 @@ class LocalAssessmentHandler(BaseHTTPRequestHandler):
                 {
                     "status": "ready",
                     "storage": self.server.storage_mode,
-                    "notice": "Educational, non-clinical use only.",
+                    "notice": (
+                        "This assessment endpoint is a local educational demonstration; "
+                        "it does not process patient records or provide clinical decisions."
+                    ),
                     "storage_notice": (
                         "Records persist in the locally configured database file; stop the service before deleting that file."
                         if persistent
@@ -190,7 +216,10 @@ def main() -> None:
     parser.add_argument("--port", type=int)
     parser.add_argument(
         "--database",
-        help="opt in to local persistent SQLite storage; use synthetic data only",
+        help=(
+            "opt in to local persistent SQLite storage for explicitly supplied "
+            "scientific sources; patient records are not enabled"
+        ),
     )
     args = parser.parse_args()
     try:

@@ -1,0 +1,175 @@
+# V3 Component Technical Specifications: A-03 to A-17
+
+**Version:** 1.0  
+**Status:** COMPLETE — VERIFICATION PENDING  
+
+> **Supersession note (2026-12-21):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant.
+
+**Authority:** D03 Catalog v1.0; D02 rev15.13 and D04 accepted by owner confirmation dated 2026-11-07; execution plan rev1.1.  
+**Shared standard:** [TS-V3-SPECIFICATION-STANDARD.md](TS-V3-SPECIFICATION-STANDARD.md)
+
+## Shared implementation contract
+
+> **Current disposition (2026-12-21):** The blanket scope restrictions below are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. This v1.0 specification remains unreconciled for expanded clinical workflows; follow the controlled impact register before enabling patient-data or recommendation behavior.
+
+All entries below are logical modules of the approved single local application. They do not create service/process boundaries. Interfaces are typed and versioned; request/response carries stable IDs, correlation ID, explicit status, provenance references, limitations, and stable errors. Validate before side effects, use atomic mutations, preserve immutable history by successor versions, bound retries to idempotent transient operations, and fail closed for protected technical actions. Software workflows for owner-held legal/licensing/authority/governance matters remain excluded. No numeric SLA is invented.
+
+Every component package has ordered tasks T01 contract/schema, T02 behavior/failure/security, T03 integration and evidence. Verification records must bind exact spec/build hash, environment, test IDs, fixture hashes, expected/actual results, skipped/failed items, and limitations. “Verification pending” means no runtime claim is made here.
+
+## TS-V3-A-03 — Domain Capability Registry
+
+**Purpose/responsibility:** Version capability definitions by domain and lifecycle stage, including operations, typed inputs/outputs, dependencies, risk, limitations, required evidence and reviewers.
+
+**Scope/interface/data:** Input is an immutable CapabilityDefinition: stable ID/version, domain/stage, allowed operations, input/output schema refs, limitations, prerequisites, risk, evidence refs, reviewer criteria and maturity. Output is an immutable registry snapshot and eligibility result with reasons. Composition supplies the registry port; the initial registry is version-controlled data, not a runtime authoring UI.
+
+**Rules/state/errors:** Reject duplicate ID/version, invalid schemas, missing prerequisites, illegal maturity transitions and stale verification evidence. Capability eligibility is ELIGIBLE/INELIGIBLE/UNKNOWN. `VERIFIED` requires evidence bound to exact version/context. Historical versions remain queryable. Invalid transitions have no side effects.
+
+**Security/operations:** Registry mutation requires protected technical write authorization via A-12. Do not store external legal/authority determinations. Bound snapshot size; no numeric SLA.
+
+**Acceptance/verification:** Schema and transition tests; duplicate/stale/missing prerequisite cases; evidence-bound maturity test; deterministic snapshot hash. **Dependencies:** A-11, A-13, A-15, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** Not runtime implemented; specification complete, verification pending.
+
+## TS-V3-A-04 — Task Planner and Decomposer
+
+**Purpose/responsibility:** Produce a bounded acyclic task DAG with objective, scope, dependencies, inputs/outputs, acceptance checks, stop conditions and optional estimates. Planning does not execute.
+
+**Scope/interface/data:** Task node contains stable ID, objective, scope, prerequisites, input/output refs, acceptance, evidence, verification, stop condition and state. Edge contains predecessor and typed dependency. Input includes request, capability snapshot and constraints; output includes ordered DAG and READY/BLOCKED reasons.
+
+**Rules/state/errors:** Reject missing required fields and cycles. Unmet prerequisites block dependent nodes while safe independent nodes may remain READY. Estimates are advisory. Unsupported capability blocks the node. No plan node grants action permission.
+
+**Security/operations:** Execution requires separate A-12 authorization. Bound graph size/depth. **Acceptance/verification:** Cycle, topological order, missing dependency, deterministic output, blocked propagation, and independent branch tests. **Dependencies:** A-03, A-11, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** Not runtime implemented; specification complete, verification pending.
+
+## TS-V3-A-05 — Model/Tool Router and Execution Scheduler
+
+**Purpose/responsibility:** Select the least-cost eligible configured route satisfying task-specific quality/risk/cost thresholds and schedule authorized bounded operations. Fixed configurable routing precedes any measured dynamic routing.
+
+**Scope/interface/data:** RoutePolicy contains tool/version, eligibility constraints, thresholds, timeout, maximum attempts, concurrency, retryable codes, idempotence and cancellation contract. Output includes route rationale and attempt history. A-05 is an application port; no provider/tool adapter is enabled by this specification.
+
+**Rules/failure:** Eligibility precedes ranking. Retry only declared transient idempotent operations and within bound. Cancellation prevents new side effects; uncertain partial effects are reported. Timeout, unavailable tool, policy rejection, partial result and retry exhaustion have distinct statuses.
+
+**Security:** Least privilege through A-12; credentials are secret-store references; never log values; external calls disabled by default. **Acceptance/verification:** Fake adapter tests for timeout/retry/cancel/concurrency/idempotency/partial effects, deterministic routing and secret redaction. **Dependencies:** A-03, A-04, A-12, A-14, A-15. **Plan/WP:** Phase 8 WP-A05; Phase 15 WP-A15; Phase 19. **Status:** No adapters configured; specification complete, verification pending.
+
+## TS-V3-A-06 — Source, Document and Retrieval Services
+
+**Purpose/responsibility:** Ingest explicitly supplied scientific and pharmaceutical source artifacts, preserve exact bytes/hash/version where available from the acquisition adapter, parse stable chunks, and expose replaceable acquisition and retrieval adapters. Patient records are a separately classified data class and are not enabled until their controls are implemented and verified.
+
+**Scope/interface/data:** SourceArtifact carries hash, byte size, media type, source ID/version, acquisition time and caller-declared source class. A declared scientific value is metadata only; it is not a verified classification of document content and does not establish that patient information is absent. This implementation performs no reliable patient-content detection. Explicitly supplied real scientific/pharmaceutical source material is eligible for ingestion independently of patient-data readiness; demonstrated file adapters are restricted to a selected local artifact beneath an explicit root. Real patient records remain rejected until authentication, authorization, patient-data security, privacy, storage, audit, retention, isolation, professional-review, provenance and recovery controls are implemented and verified. Synthetic data is used for demonstrations, development, automated tests and benchmarks; it is not a blanket restriction on scientific source material. Patient-specific information must not be promoted into general scientific memory. Chunk ID derives deterministically from source hash, parser version and ordinal/locator. Retrieval result carries method/config version and relevance score. The ingestion integrity contract preserves exact acquired bytes at the raw-artifact boundary; parser-derived chunks and text do not replace the raw artifact.
+
+**Rules/failure:** Hash before parse; parser is deterministic/versioned. PDF text extraction uses pypdf with bounded input bytes, page count and chunk count. Empty, partial, malformed, encrypted and unsupported PDF states remain visible. PDF chunks carry page or page/line locators and offsets into the normalized extracted-text stream. HTML excludes script/style/template content; DOCX checks package entry count and aggregate uncompressed size before parsing paragraphs and table rows. The local-file adapter resolves within an explicitly supplied root and rejects traversal, escaping links, empty/oversized and changed reads. Retrieval relevance is not evidence qualification. Unsupported/malformed/hostile documents and partial indexing return explicit errors/status. HTTP/API acquisition, OCR and richer PDF layout recovery are not implemented. The software does not adjudicate rights or permitted use and does not provide legal approval workflows. Patient-data processing is gated separately as stated above.
+
+**Security/operations:** Bound bytes, parse depth/time/resource; treat document text as untrusted; never execute embedded content. Exact dependency and parser-version provenance are part of reproducibility: dependency security updates must preserve historical parser identity on existing records and must not rewrite persisted chunks without an explicit compatibility migration. Preserve declared source-class metadata and acquisition provenance; do not treat declarations as verified content classification or promote patient-specific information into general scientific knowledge. **Acceptance/verification:** Synthetic tests demonstrate exact artifact digests, deterministic PDF page/line chunks, visible empty/partial states, malformed/encrypted/resource failures, SQLite reconstruction, DOCX/HTML structural locators, selected local-file path bounds, lifecycle, and unqualified retrieval. This is partial implementation evidence only: full corpus registration/reconstruction, richer complex-layout fidelity, OCR, HTTP/API acquisition, long-running resource behavior, and the original Phase 5 exit gate remain incomplete or unverified. **Dependencies:** A-07, A-11, A-12, A-14, A-15. **Plan/WP:** Phase 5 WP-A06 / TS-V3-A-06; Phase 6 WP-A07; Phase 15.
+
+## TS-V3-A-07 — Evidence Qualification Service
+
+**Purpose/responsibility:** Qualify evidence candidates for origin, integrity, context, proposition relevance, methodology, limitations and review requirements. Qualification does not assert universal truth.
+
+**Scope/interface/data:** Candidate binds source/version/hash/locator, proposition context, method and limits. Versioned policy yields criterion results PASS/FAIL/UNKNOWN with evidence refs. Qualified Evidence binds policy/method version, rationale, uncertainty and provenance.
+
+**Rules/failure:** Missing policy/criterion yields UNQUALIFIED or NEEDS_REVIEW. Relevance does not imply validity. Conflicts persist. Requalification creates a successor; source records are not mutated.
+
+**Acceptance/verification:** Hash mismatch, incomplete context, unsupported method, contradiction retention, policy versioning, review threshold and requalification tests. **Dependencies:** A-06, A-08, A-15, A-17. **Plan/WP:** Phase 6 WP-A07; Phase 16. **Status:** Not implemented; specification complete, verification pending.
+
+## TS-V3-A-08 — Claim–Evidence Graph and Assessment Service
+
+**Purpose/responsibility:** Maintain distinct claims, typed evidence relationships, versioned assessments and explicit conflicts; prevent claim self-authentication.
+
+**Scope/interface/data:** ClaimEvidenceLink carries relation type and locator. Assessment carries version, scope, evidence refs, method, outcome, rationale and uncertainty. Conflict carries compared source refs, type and disposition.
+
+**Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite.
+
+**Acceptance/verification:** Referential integrity, link-to-claim constraints, conflict round-trip, version history and atomic rollback. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** Domain types partially exist; full service contract specified, verification pending.
+
+## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
+
+**Purpose/responsibility:** Build evidence-grounded arguments and educational answer drafts with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns.
+
+**Scope/interface/data:** ArgumentGraph has typed claim nodes and supports/qualifies/contradicts/infer edges. Output binds evidence refs, method/model version, assumptions, uncertainty, context, limitations and digest. No model/provider is selected here.
+
+**Rules/failure:** Insufficient/conflicting support yields limited output or NO_CONCLUSION. Never increase certainty through wording. Recommendations are advisory and require a distinct qualified-professional review/final-decision workflow; do not claim validation without evidence. Provider/model failure and truncation are explicit. (Contract reconciliation remains required before implementation.)
+
+**Acceptance/verification:** Synthetic adversarial fixtures, citation coverage, contradiction/uncertainty retention, no-conclusion, scope-boundary and reproducibility checks. **Dependencies:** A-06, A-07, A-08, A-14, A-15, A-17. **Plan/WP:** Phase 9 WP-A09; Phase 16/17. **Status:** Reasoning engine absent; output contract specified; implementation dependency remains.
+
+## TS-V3-A-10 — Experiment, Observation and Failure Service
+
+**Purpose/responsibility:** Record hypotheses, protocols/versions, conditions, observations, deviations, failures, analyses and reviewed learning with lineage. This is recordkeeping, not authority to conduct real-world experiments.
+
+**Scope/interface/data:** Typed Experiment, ProtocolVersion, Condition, Observation, Deviation, Failure, Analysis and Review records carry units, missingness, time, source/method and links.
+
+**Rules/state:** Prediction and observation remain distinct. Corrections append versions. Causal conclusions require evidence/uncertainty. Missing/censored values remain explicit.
+
+**Acceptance/verification:** Round trip/lineage, units, missingness, correction, deviation/failure and recovery scenarios. **Dependencies:** A-03, A-07, A-08, A-11, A-12, A-15. **Plan/WP:** Phase 10 WP-A10; Phase 16. **Status:** No runtime service; specification complete, verification pending.
+
+## TS-V3-A-11 — Artifact and Project Memory Service
+
+**Purpose/responsibility:** Manage canonical artifacts, work items, plans, technical decisions, handoffs, evidence links, versions and reproducible exports.
+
+**Scope/interface/data:** Artifact has stable ID/version/hash/type/owner/current pointer/historical locator. Tasks, decisions and evidence use typed refs. Export manifest lists included artifact versions and hashes.
+
+**Rules/failure:** Append changes; explicit supersedes; never rewrite historical locators. Broken/stale refs surface. Artifact creation, delivery, authoritative registration, approval and acceptance are separate events. Export/read partial failures are explicit.
+
+**Acceptance/verification:** Ref integrity, history, hash/export round trip, dependency impact and corruption detection. **Dependencies:** A-13, A-15, A-17. **Plan/WP:** Phase 10 WP-A11; Phase 20 WP-A20. **Status:** Project records currently files; unified runtime service absent; specification complete, verification pending.
+
+## TS-V3-A-12 — Policy, Identity and Authorization Service
+
+**Purpose/responsibility:** Enforce technical resource-scoped read/write/execute/protected-change grants before actions. It does not decide legal/licensing/professional authority or external governance.
+
+**Scope/interface/data:** Principal, credential reference, resource, action, grant, policy version and AuthorizationDecision (`PERMIT`, `REQUIRE_APPROVAL`, `DENY`, `NOT_AUTHORIZED`) with reason/expiry. Never persist raw secret.
+
+**Rules/failure:** Default deny protected operations. Separate read/write/execute/protected-change. Unknown principal, expired grant, unavailable policy or ambiguous scope denies safely. Revocation precedes subsequent action. Loopback is not identity.
+
+**Enforcement contract:** Every entry point constructs an AuthorizationRequest containing principal ID, authenticated mechanism, operation, resource type/ID, requested capability, request/correlation ID, and policy version. A-12 returns ALLOW or DENY with stable reason code, decision ID, policy version, evaluated scope and expiry. Only an explicit ALLOW for the exact operation and resource permits execution. Missing A-12 implementation, unavailable policy, unknown scope, stale grant or mismatched resource returns DENY. The application records the decision ID in the resulting technical event; ordinary logs contain decision metadata without protected payloads. Current runtime exposes no authenticated principal and therefore must not expose protected operations.
+
+**V3 scope disposition for Catalog L02-S06-C02/C03/C04/C06:** A-12 enforces technical identity, resource-scoped read/write/execute/protected-change permissions, exact operation authorization, technical prerequisites, and user confirmation for supported local actions. It does not decide ownership in law, professional/institutional/legal/ethical/regulatory approval, organizational policy, permitted external purpose, disclosure, transfer, or retention. Those owner-handled matters do not become system fields, workflows, approval gates, or automated decisions. Until an authorized technical principal and policy store exist, protected and external-transfer operations are disabled; loopback is not identity. This is a bounded technical realization under the current local educational boundary, not a claim that external approval obligations are discharged.
+
+Trust boundaries are UI/browser to loopback API, API to application, application to adapters, and adapters to local database or explicitly configured provider. Loopback location supplies transport restriction only. Scientific input and imported files are untrusted. Secrets enter only through composition references. The blanket patient-identifiable-input/clinical-recommendation rejection rule in this contract is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; the runtime remains gated pending technical reconciliation.
+
+**Acceptance/verification:** Authorization matrix across read/write/execute/protected-change, resource-scope mismatch, escalation, revocation, policy outage fail-closed, prohibited operation, and secret-redaction cases. **Dependencies:** A-01, A-05, A-11, A-13, A-15, A-17. **Plan/WP:** Phase 14 WP-A12; Phase 19. **Status:** Contract specified; no authentication or authorization behavior currently implemented; runtime verification pending.
+
+## TS-V3-A-13 — Decision and Change-Control Service
+
+**Purpose/responsibility:** Record technical decision status, exact scope, source precedence, supersession, change proposals and impact links. No external governance workflow.
+
+**Scope/interface/data:** Decision binds ID, scope, alternatives, authority evidence, status, effective date, superseded ref and impact refs. Change binds before/after, affected refs, acceptance criteria and verification plan.
+
+**Rules/failure:** Only attributable authority evidence permits APPROVED. Missing/conflicting authority remains unresolved; no baseline changes before disposition. Preserve history and report broken impacts.
+
+**Acceptance/verification:** Authority/scope transitions, supersession, impact completeness and conflict retention tests. **Dependencies:** A-11, A-12, A-15, A-17. **Plan/WP:** Phase 10 WP-A13; Phase 20 WP-A20. **Status:** Controlled documents currently provide records; runtime service absent.
+
+## TS-V3-A-14 — Evaluation, Observability and Quality Service
+
+**Purpose/responsibility:** Measure task quality, latency, errors, provenance completeness and boundary behavior; metrics do not establish truth, calibration or acceptance alone.
+
+**Scope/interface/data:** EvaluationRun binds case/dataset hash, environment, metric definition/version, numerator/denominator, observed result, threshold source, limitations and report hash. Synthetic data only. Keep retrieval relevance, evidence quality, model confidence and scientific evaluation separate.
+
+**Rules/failure:** Criteria precede run. Missing denominator/incomplete run invalidates metric. Threshold changes require versioned rationale. Separate evaluation from operational telemetry.
+
+**Acceptance/verification:** Repeated synthetic fixtures, metric arithmetic, negative controls, boundary checks, report hash and reproduction. **Dependencies:** A-07..A-10, A-15, A-17. **Plan/WP:** Phase 16 WP-A14; Phases 17/18. **Status:** Evaluation service absent; specification complete, verification pending.
+
+## TS-V3-A-15 — Audit, Provenance and Reproducibility Service
+
+**Purpose/responsibility:** Append tamper-evident technical lineage for material source, computation, assessment and task events. Not legal audit or approval.
+
+**Scope/interface/data:** Event contains ID, monotonic sequence, UTC time, technical actor ID, prior hash, canonical payload hash, source/input/output refs, method/config version and authorization decision ref.
+
+**Rules/failure:** Canonical serialization; append-only; corrections are successor events. Hash/sequence gaps cause integrity failure and block dependent claims. Operational JSON logs do not satisfy this contract.
+
+**Acceptance/verification:** Tamper detection, continuity, concurrent append, reconstruction, failure injection, export verification and redaction. **Dependencies:** A-06..A-14, A-17. **Plan/WP:** Phase 16 WP-A15; Phase 19 WP-A19. **Status:** WP-4.3 has bounded provenance fields only; durable event service absent.
+
+## TS-V3-A-16 — Pharmaceutical Lifecycle Capability Pack
+
+**Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts within educational boundaries.
+
+**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed educational operations, source/evidence refs, limitations and prerequisites. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
+
+**Rules/boundary:** The former prohibition on clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; any future pack must preserve advisory output/professional review and must not assert clinical or regulated validation without evidence. Pack content is versioned and traced using existing accepted depth; new semantic atomization is not part of this task. Contract reconciliation remains required before implementation.
+
+**Acceptance/verification:** Schema and specialist review per pack, cross-stage consistency, synthetic scenarios, missing prerequisite and output-boundary tests. **Dependencies:** A-03, A-06..A-09, A-12, A-14, A-15. **Plan/WP:** Phase 11 WP-A16; Phase 18. **Status:** No pack exists; format specified, content/verification future.
+
+## TS-V3-A-17 — Verification and Validation Harness
+
+**Purpose/responsibility:** Run unit, contract, integration, migration, security, scientific-semantic, end-to-end and regression checks with evidence linked to specifications/tasks.
+
+**Scope/interface/data:** TestCase binds test ID, spec/task refs, setup, synthetic fixture hash, action, expected/actual, environment, build hash, status, evidence URI and reviewer.
+
+**Rules/failure:** PASS/FAIL/SKIPPED/BLOCKED distinct. Missing mandatory evidence cannot pass. A rerun creates a new record. Environment failure/timeouts/flaky outcomes remain partial/blocked.
+
+**Acceptance/verification:** Known pass/fail fixtures, manifest validation, reproducible rerun, hash checks and orphan coverage. **Dependencies:** A-11, A-13, A-15. **Plan/WP:** Phase 3 WP-A17 and all phases; consolidated evidence in Phases 16–22. **Status:** Existing tests/tooling are partial; integrated evidence harness not complete.

@@ -126,11 +126,21 @@ class Evidence:
     def __post_init__(self) -> None:
         _require_text(self.id, "evidence id")
         _require_text(self.summary, "evidence summary")
+        if not isinstance(self.kind, EvidenceKind):
+            raise ValueError("kind must be an EvidenceKind value")
+        if not isinstance(self.status, EvidenceStatus):
+            raise ValueError("status must be an EvidenceStatus value")
         _require_aware(self.recorded_at, "recorded_at")
         if self.supersedes_evidence_id is not None:
             _require_text(self.supersedes_evidence_id, "supersedes_evidence_id")
             if self.supersedes_evidence_id == self.id:
                 raise ValueError("evidence cannot supersede itself")
+            if self.status is not EvidenceStatus.CORRECTED:
+                raise ValueError(
+                    "evidence with a supersedes link must have corrected status"
+                )
+        elif self.status is EvidenceStatus.CORRECTED:
+            raise ValueError("corrected evidence must identify the record it replaces")
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +153,8 @@ class EvidenceClaimRelationship:
     def __post_init__(self) -> None:
         _require_text(self.evidence_id, "evidence id")
         _require_text(self.claim_id, "claim id")
+        if not isinstance(self.relationship, EvidenceRelationshipType):
+            raise ValueError("relationship must be an EvidenceRelationshipType value")
         if self.source_locator is not None:
             _require_text(self.source_locator, "relationship source locator")
 
@@ -158,13 +170,19 @@ class Claim:
     def __post_init__(self) -> None:
         _require_text(self.id, "claim id")
         _require_text(self.statement, "claim statement")
+        if not isinstance(self.status, ClaimStatus):
+            raise ValueError("status must be a ClaimStatus value")
         _require_unique(self.evidence_ids, "evidence_ids")
         for evidence_id in self.evidence_ids:
             _require_text(evidence_id, "evidence id")
         relationship_ids = tuple(item.evidence_id for item in self.relationships)
         _require_unique(relationship_ids, "relationship evidence ids")
+        if any(item.claim_id != self.id for item in self.relationships):
+            raise ValueError("relationship claim id must match claim id")
         if set(relationship_ids) != set(self.evidence_ids):
-            raise ValueError("each linked evidence must have exactly one typed relationship")
+            raise ValueError(
+                "each linked evidence must have exactly one typed relationship"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,8 +213,18 @@ class Assessment:
     def __post_init__(self) -> None:
         _require_text(self.id, "assessment id")
         _require_text(self.claim_id, "claim id")
+        if not isinstance(self.status, AssessmentStatus):
+            raise ValueError("status must be an AssessmentStatus value")
+        if self.outcome is not None and not isinstance(self.outcome, AssessmentOutcome):
+            raise ValueError("outcome must be an AssessmentOutcome value")
+        if self.uncertainty is not None and not isinstance(
+            self.uncertainty, UncertaintyLevel
+        ):
+            raise ValueError("uncertainty must be an UncertaintyLevel value")
         _require_aware(self.updated_at, "updated_at")
         _require_unique(self.assessed_evidence_ids, "assessed_evidence_ids")
+        for evidence_id in self.assessed_evidence_ids:
+            _require_text(evidence_id, "assessed evidence id")
         if self.status in {AssessmentStatus.COMPLETED, AssessmentStatus.INCONCLUSIVE}:
             if (
                 self.outcome is None
@@ -220,6 +248,10 @@ class Assessment:
                 "assessment findings may only be set on a final assessment"
             )
         referenced = set(self.assessed_evidence_ids)
+        if not isinstance(self.conflicts, tuple) or any(
+            not isinstance(conflict, EvidenceConflict) for conflict in self.conflicts
+        ):
+            raise ValueError("conflicts must contain EvidenceConflict records")
         for conflict in self.conflicts:
             if not set(conflict.evidence_ids).issubset(referenced):
                 raise ValueError("conflicts must reference assessed evidence")
@@ -234,4 +266,8 @@ class TaskState:
 
     def __post_init__(self) -> None:
         _require_text(self.id, "task id")
+        if not isinstance(self.status, TaskStatus):
+            raise ValueError("status must be a TaskStatus value")
+        if self.detail is not None:
+            _require_text(self.detail, "task detail")
         _require_aware(self.updated_at, "updated_at")

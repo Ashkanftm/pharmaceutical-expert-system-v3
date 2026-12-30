@@ -1,5 +1,7 @@
 # Pharmaceutical Expert System V3 â€” execution plan
 
+> **HISTORICAL PLAN SNAPSHOT — NOT THE CURRENT SEQUENCING AUTHORITY.** On 2026-11-06 the owner adopted the [V3 Authoritative Main Execution Plan rev1.1](controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx) as the single top-level sequence for all phases, work packages, tasks, implementation, evidence, verification, and release. See its [adoption and precedence record](controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md). Retain this file only as historical context; do not use its sequence where it differs.
+
 > **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](../AGENTS.md) before planning or modifying this project.
 
 **Purpose:** Operational sequence for the V3 execution team. This is an engineering plan, not a source-authority decision, formal gate approval, clinical validation, or production authorization.

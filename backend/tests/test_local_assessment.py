@@ -141,10 +141,12 @@ class LocalAssessmentTests(unittest.TestCase):
                 invalid = payload()
                 invalid["evidence"][0]["id"] = "e-invalid"
                 invalid["claim"]["id"] = "c-invalid"
-                invalid["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
+                invalid["claim"]["relationships"] = [
+                    {"evidence_id": "missing", "relationship": "supports"}
+                ]
                 code, error = post(port, invalid)
-                self.assertEqual(code, 400)
-                self.assertEqual(error["error"], "invalid_request")
+                self.assertEqual(code, 404)
+                self.assertEqual(error["error"], "not_found")
             finally:
                 process.terminate()
                 process.wait(timeout=5)
@@ -180,15 +182,19 @@ class LocalAssessmentTests(unittest.TestCase):
         self.assertEqual(result["assessment"]["status"], "inconclusive")
         self.assertEqual(result["assessment"]["uncertainty"], "high")
         self.assertEqual(result["evidence"][0]["provenance"]["source_title"], "Example")
-        self.assertIn("non-clinical", result["notice"])
+        self.assertIn("does not process patient records", result["notice"])
         self.assertEqual(result["substantiation"], "not_validated")
         self.assertEqual(result["storage"], "temporary_request_only")
         self.assertEqual(result["example_status"], "synthetic_non_clinical")
 
     def test_missing_evidence_or_provenance_rejected(self):
         request = payload()
-        request["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
-        with self.assertRaises(RequestValidationError):
+        request["claim"]["relationships"] = [
+            {"evidence_id": "missing", "relationship": "supports"}
+        ]
+        from pharma_expert.application import RecordNotFoundError
+
+        with self.assertRaises(RecordNotFoundError):
             temporary_request(request)
         request = payload()
         del request["evidence"][0]["provenance"]
@@ -262,7 +268,9 @@ class LocalAssessmentTests(unittest.TestCase):
             invalid["claim"]["relationships"] = [
                 {"evidence_id": "does-not-exist", "relationship": "supports"}
             ]
-            with self.assertRaises(RequestValidationError):
+            from pharma_expert.application import RecordNotFoundError
+
+            with self.assertRaises(RecordNotFoundError):
                 assess_local_request(
                     invalid,
                     repository_factory=factory,
@@ -376,7 +384,7 @@ class LocalAssessmentTests(unittest.TestCase):
                 self.assertEqual(response.status, 200)
                 self.assertEqual(status["storage"], "persistent_local_file")
                 self.assertIn("persist", status["storage_notice"])
-                self.assertIn("non-clinical", status["notice"])
+                self.assertIn("does not process patient records", status["notice"])
                 connection.close()
             finally:
                 server.shutdown()
@@ -427,7 +435,7 @@ class LocalAssessmentTests(unittest.TestCase):
             status = json.loads(response.read())
             self.assertEqual(status["storage"], "temporary_request_only")
             self.assertIn("temporary", status["storage_notice"])
-            self.assertIn("non-clinical", status["notice"])
+            self.assertIn("does not process patient records", status["notice"])
             connection.close()
         finally:
             server.shutdown()

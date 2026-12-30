@@ -1,7 +1,13 @@
 import { StrictMode, useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { buildAssessmentPayload } from './assessmentPayload.mjs';
-import { getStorageStatus, submitAssessment } from './assessmentRequest.mjs';
+import {
+  getStorageStatus,
+  registerLocalSource,
+  searchLocalSource,
+  searchRegisteredSource,
+  submitAssessment,
+} from './assessmentRequest.mjs';
 import { formatRetrievedAt } from './provenanceDisplay.mjs';
 import './styles.css';
 
@@ -13,6 +19,7 @@ type Result = {
       evidence_id: string;
       claim_id: string;
       relationship: string;
+      source_locator?: string;
     }[];
     status: string;
   };
@@ -29,6 +36,7 @@ type Result = {
       processing_context?: string;
     };
     status: string;
+    supersedes_evidence_id?: string | null;
   }[];
   assessment: {
     status: string;
@@ -43,6 +51,37 @@ type Result = {
   example_status: string;
 };
 
+type SourceSearchResult = {
+  source: {
+    source_id: string;
+    version: string;
+    sha256: string;
+    acquired_at?: string;
+    byte_size: number;
+    parser_version: string;
+    chunk_count: number;
+  };
+  retrieval: {
+    method_version: string;
+    query: string;
+    retrieved_at: string;
+    hits: {
+      chunk_id: string;
+      source_id: string;
+      source_version: string;
+      source_sha256: string;
+      parser_version: string;
+      locator: string;
+      text: string;
+      matched_terms: string[];
+    }[];
+    limitation: string;
+  };
+  storage?: 'request_only';
+  retention?: 'process_memory' | 'persistent_local_file';
+  evidence_status: 'not_qualified';
+};
+
 export function App() {
   const [statement, setStatement] = useState('');
   const [summary, setSummary] = useState('');
@@ -50,10 +89,16 @@ export function App() {
   const [uri, setUri] = useState('');
   const [retrievedAt, setRetrievedAt] = useState('');
   const [locator, setLocator] = useState('');
+  const [sourceVersion, setSourceVersion] = useState('');
+  const [sourceDigest, setSourceDigest] = useState('');
+  const [processingContext, setProcessingContext] = useState('');
   const [secondSummary, setSecondSummary] = useState('');
   const [secondTitle, setSecondTitle] = useState('');
   const [secondUri, setSecondUri] = useState('');
   const [secondRetrievedAt, setSecondRetrievedAt] = useState('');
+  const [secondSourceVersion, setSecondSourceVersion] = useState('');
+  const [secondSourceDigest, setSecondSourceDigest] = useState('');
+  const [secondProcessingContext, setSecondProcessingContext] = useState('');
   const [secondRelationship, setSecondRelationship] = useState('contradicts');
   const [rationale, setRationale] = useState('');
   const [uncertainty, setUncertainty] = useState('not_estimated');
@@ -64,6 +109,17 @@ export function App() {
   const [storageNotice, setStorageNotice] = useState(
     'Checking local storage mode…',
   );
+  const [sourceText, setSourceText] = useState('');
+  const [sourceId, setSourceId] = useState('local:demo');
+  const [sourceTextVersion, setSourceTextVersion] = useState('1');
+  const [sourceAcquiredAt, setSourceAcquiredAt] = useState('');
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [sourceSearch, setSourceSearch] = useState<SourceSearchResult | null>(
+    null,
+  );
+  const [sourceSearchError, setSourceSearchError] = useState('');
+  const [sourceSearchBusy, setSourceSearchBusy] = useState(false);
+  const [registeredSourceNotice, setRegisteredSourceNotice] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -105,10 +161,16 @@ export function App() {
         uri,
         retrievedAt,
         locator,
+        sourceVersion,
+        sourceDigest,
+        processingContext,
         secondSummary,
         secondTitle,
         secondUri,
         secondRetrievedAt,
+        secondSourceVersion,
+        secondSourceDigest,
+        secondProcessingContext,
         secondRelationship,
         rationale,
         uncertainty,
@@ -127,19 +189,243 @@ export function App() {
     }
   }
 
+  async function searchSource(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSourceSearchBusy(true);
+    setSourceSearchError('');
+    setSourceSearch(null);
+    try {
+      setSourceSearch(
+        (await searchLocalSource({
+          source_id: sourceId,
+          version: sourceTextVersion,
+          acquired_at: new Date(sourceAcquiredAt).toISOString(),
+          content: sourceText,
+          query: sourceQuery,
+        })) as SourceSearchResult,
+      );
+    } catch (cause) {
+      setSourceSearchError(
+        cause instanceof Error
+          ? cause.message
+          : 'The source search could not be completed.',
+      );
+    } finally {
+      setSourceSearchBusy(false);
+    }
+  }
+
+  async function registerAndSearchSource() {
+    setSourceSearchBusy(true);
+    setSourceSearchError('');
+    setSourceSearch(null);
+    setRegisteredSourceNotice('');
+    try {
+      const acquiredAt = new Date(sourceAcquiredAt).toISOString();
+      const registration = await registerLocalSource<{
+        source: {
+          source_id: string;
+          version: string;
+          sha256: string;
+          predecessor_version: string | null;
+        };
+        created: boolean;
+        retention: 'process_memory' | 'persistent_local_file';
+        evidence_status: 'not_qualified';
+      }>({
+        source_id: sourceId,
+        version: sourceTextVersion,
+        acquired_at: acquiredAt,
+        content: sourceText,
+      });
+      setRegisteredSourceNotice(
+        (registration.created ? 'Registered' : 'Already registered') +
+          ' ' +
+          registration.source.source_id +
+          ' version ' +
+          registration.source.version +
+          ' in ' +
+          (registration.retention === 'persistent_local_file'
+            ? 'persistent local storage'
+            : 'process memory') +
+          '. SHA-256: ' +
+          registration.source.sha256 +
+          (registration.source.predecessor_version
+            ? '; predecessor: ' + registration.source.predecessor_version
+            : ''),
+      );
+      const result = await searchRegisteredSource<{
+        source: SourceSearchResult['source'];
+        retrieval: SourceSearchResult['retrieval'];
+        retention: 'process_memory' | 'persistent_local_file';
+        evidence_status: 'not_qualified';
+      }>({
+        source_id: sourceId,
+        version: sourceTextVersion,
+        query: sourceQuery,
+      });
+      setSourceSearch({
+        ...result,
+        source: {
+          ...result.source,
+          acquired_at: acquiredAt,
+        },
+      } as SourceSearchResult);
+    } catch (cause) {
+      setSourceSearchError(
+        cause instanceof Error
+          ? cause.message
+          : 'Source registration and search could not be completed.',
+      );
+    } finally {
+      setSourceSearchBusy(false);
+    }
+  }
+
+  function useRetrievedPassage(
+    hit: SourceSearchResult['retrieval']['hits'][number],
+  ) {
+    setSummary(hit.text);
+    setTitle(sourceSearch?.source.source_id ?? sourceId);
+    setUri('urn:local-source:' + encodeURIComponent(hit.source_id));
+    setRetrievedAt(toLocalDateTimeInput(sourceSearch?.retrieval.retrieved_at));
+    setLocator(hit.locator);
+    setSourceVersion(hit.source_version);
+    setSourceDigest(hit.source_sha256);
+    setProcessingContext(
+      'Parser ' +
+        hit.parser_version +
+        '; retrieval ' +
+        (sourceSearch?.retrieval.method_version ?? 'unknown'),
+    );
+  }
+
   return (
     <main className="shell">
       <header>
         <p className="eyebrow">Local assessment workspace</p>
         <h1>Evidence-linked assessment</h1>
         <p className="notice">
-          Educational and non-clinical use only. Recorded claims and evidence
-          are not validated scientific or clinical conclusions.
+          Current assessment and retrieval workflows are not clinically
+          validated. Professional review is required for clinical use; patient
+          record processing and clinical recommendations remain unavailable
+          until their technical safeguards are implemented and verified.
         </p>
         <p className="temporary" role="status">
           {storageNotice}
         </p>
       </header>
+      <section className="result" aria-label="Local source search">
+        <h2>Search an explicitly supplied local text source</h2>
+        <p>
+          UTF-8 plain text only. Search can run without retention or on a
+          registered source version retained in process memory (not across
+          service restarts). Matching text is not qualified evidence. Use
+          synthetic material for demonstrations and testing. This local source
+          path does not accept patient records.
+        </p>
+        <form onSubmit={searchSource}>
+          <label>
+            Source identifier
+            <input
+              value={sourceId}
+              onChange={(event) => setSourceId(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Source version
+            <input
+              value={sourceTextVersion}
+              onChange={(event) => setSourceTextVersion(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Acquired at
+            <input
+              type="datetime-local"
+              value={sourceAcquiredAt}
+              onChange={(event) => setSourceAcquiredAt(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Plain text source content
+            <textarea
+              value={sourceText}
+              onChange={(event) => setSourceText(event.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Search terms
+            <input
+              value={sourceQuery}
+              onChange={(event) => setSourceQuery(event.target.value)}
+              required
+            />
+          </label>
+          <button type="submit" disabled={sourceSearchBusy}>
+            {sourceSearchBusy ? 'Searching…' : 'Search local text'}
+          </button>
+          <button
+            type="button"
+            disabled={sourceSearchBusy}
+            onClick={() => void registerAndSearchSource()}
+          >
+            {sourceSearchBusy
+              ? 'Registering and searching…'
+              : 'Register version and search'}
+          </button>
+        </form>
+        {registeredSourceNotice && (
+          <p role="status">{registeredSourceNotice}</p>
+        )}
+        {sourceSearchError && (
+          <p className="error" role="alert">
+            {sourceSearchError}
+          </p>
+        )}
+        {sourceSearch && (
+          <div aria-live="polite">
+            <p>
+              Source {sourceSearch.source.source_id}, version{' '}
+              {sourceSearch.source.version}, SHA-256{' '}
+              {sourceSearch.source.sha256}; {sourceSearch.source.byte_size}{' '}
+              bytes, parser {sourceSearch.source.parser_version},{' '}
+              {sourceSearch.source.chunk_count} chunks. Results are{' '}
+              {sourceSearch.retention === 'process_memory'
+                ? 'from a registered process-memory version'
+                : sourceSearch.retention === 'persistent_local_file'
+                  ? 'from a persisted local version'
+                  : 'request-only'}
+              {' and not qualified.'}
+            </p>
+            <p>{sourceSearch.retrieval.limitation}</p>
+            <ul>
+              {sourceSearch.retrieval.hits.map((hit) => (
+                <li key={hit.chunk_id}>
+                  <p>
+                    <strong>{hit.locator}</strong> · matched:{' '}
+                    {hit.matched_terms.join(', ')}
+                  </p>
+                  <p>{hit.text}</p>
+                  <button
+                    type="button"
+                    onClick={() => useRetrievedPassage(hit)}
+                  >
+                    Copy to assessment as an unqualified candidate
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {sourceSearch.retrieval.hits.length === 0 && (
+              <p>No matching text was found.</p>
+            )}
+          </div>
+        )}
+      </section>
       <form onSubmit={submit}>
         <h2>Claim and source</h2>
         <label>
@@ -189,6 +475,27 @@ export function App() {
           Source locator (optional)
           <input value={locator} onChange={(e) => setLocator(e.target.value)} />
         </label>
+        <label>
+          Source version (optional)
+          <input
+            value={sourceVersion}
+            onChange={(e) => setSourceVersion(e.target.value)}
+          />
+        </label>
+        <label>
+          Source content digest (optional)
+          <input
+            value={sourceDigest}
+            onChange={(e) => setSourceDigest(e.target.value)}
+          />
+        </label>
+        <label>
+          Processing context (optional)
+          <input
+            value={processingContext}
+            onChange={(e) => setProcessingContext(e.target.value)}
+          />
+        </label>
         <h3>Second synthetic source (optional)</h3>
         <label>
           Second evidence summary
@@ -221,6 +528,27 @@ export function App() {
           />
         </label>
         <label>
+          Second source version (optional)
+          <input
+            value={secondSourceVersion}
+            onChange={(e) => setSecondSourceVersion(e.target.value)}
+          />
+        </label>
+        <label>
+          Second source content digest (optional)
+          <input
+            value={secondSourceDigest}
+            onChange={(e) => setSecondSourceDigest(e.target.value)}
+          />
+        </label>
+        <label>
+          Second processing context (optional)
+          <input
+            value={secondProcessingContext}
+            onChange={(e) => setSecondProcessingContext(e.target.value)}
+          />
+        </label>
+        <label>
           Relationship
           <select
             value={secondRelationship}
@@ -232,9 +560,8 @@ export function App() {
           </select>
         </label>
         <p>
-          Source version, digest, and processing context are absent unless
-          supplied by an integrated source processing path; this form does not
-          fabricate them.
+          Enter source version, digest, and processing details only when they
+          are known. Blank values remain absent from the provenance record.
         </p>
         <h2>Recorded assessment</h2>
         <label>
@@ -316,9 +643,24 @@ export function App() {
                       (link) => link.evidence_id === item.id,
                     )?.relationship ?? 'missing'}
                   </p>
+                  {result.claim.relationships.find(
+                    (link) => link.evidence_id === item.id,
+                  )?.source_locator && (
+                    <p>
+                      <strong>Claim locator:</strong>{' '}
+                      {
+                        result.claim.relationships.find(
+                          (link) => link.evidence_id === item.id,
+                        )?.source_locator
+                      }
+                    </p>
+                  )}
                   <p>
                     <strong>Evidence status:</strong> {item.status}
                   </p>
+                  {item.supersedes_evidence_id && (
+                    <p>Supersedes evidence: {item.supersedes_evidence_id}</p>
+                  )}
                   <p>
                     {item.provenance.source_title} · Retrieved{' '}
                     {formatRetrievedAt(item.provenance.retrieved_at)}
@@ -345,6 +687,14 @@ export function App() {
       )}
     </main>
   );
+}
+
+function toLocalDateTimeInput(value: string | undefined): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
 }
 
 createRoot(document.getElementById('root')!).render(

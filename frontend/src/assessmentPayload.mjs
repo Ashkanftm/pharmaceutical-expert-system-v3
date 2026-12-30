@@ -6,6 +6,9 @@ export function buildAssessmentPayload(
     uri,
     retrievedAt,
     locator,
+    sourceVersion = '',
+    sourceDigest = '',
+    processingContext = '',
     rationale,
     uncertainty,
     outcome,
@@ -13,6 +16,9 @@ export function buildAssessmentPayload(
     secondTitle = '',
     secondUri = '',
     secondRetrievedAt = '',
+    secondSourceVersion = '',
+    secondSourceDigest = '',
+    secondProcessingContext = '',
     secondRelationship = 'contradicts',
   },
   now = new Date(),
@@ -33,11 +39,24 @@ export function buildAssessmentPayload(
         source_uri: uri,
         retrieved_at: retrievedDate.toISOString(),
         ...(locator.trim() ? { locator } : {}),
+        ...(sourceVersion.trim()
+          ? { source_version: sourceVersion.trim() }
+          : {}),
+        ...(sourceDigest.trim() ? { source_digest: sourceDigest.trim() } : {}),
+        ...(processingContext.trim()
+          ? { processing_context: processingContext.trim() }
+          : {}),
       },
       recorded_at: now.toISOString(),
     },
   ];
-  const relationships = [{ evidence_id: evidenceId, relationship: 'supports' }];
+  const relationships = [
+    {
+      evidence_id: evidenceId,
+      relationship: 'supports',
+      ...(locator.trim() ? { source_locator: locator.trim() } : {}),
+    },
+  ];
   const assessedEvidenceIds = [evidenceId];
   const conflicts = [];
   if (
@@ -65,6 +84,15 @@ export function buildAssessmentPayload(
         source_title: secondTitle,
         source_uri: secondUri,
         retrieved_at: secondDate.toISOString(),
+        ...(secondSourceVersion.trim()
+          ? { source_version: secondSourceVersion.trim() }
+          : {}),
+        ...(secondSourceDigest.trim()
+          ? { source_digest: secondSourceDigest.trim() }
+          : {}),
+        ...(secondProcessingContext.trim()
+          ? { processing_context: secondProcessingContext.trim() }
+          : {}),
       },
       recorded_at: now.toISOString(),
     });

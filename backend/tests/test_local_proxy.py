@@ -110,7 +110,9 @@ class LocalProxyTests(unittest.TestCase):
             "claim": {
                 "id": "proxy-c",
                 "statement": "Synthetic test claim",
-                "relationships": [{"evidence_id": "proxy-e", "relationship": "supports"}],
+                "relationships": [
+                    {"evidence_id": "proxy-e", "relationship": "supports"}
+                ],
             },
             "assessment": {
                 "outcome": "insufficient_evidence",
@@ -128,8 +130,10 @@ class LocalProxyTests(unittest.TestCase):
         with urlopen(request, timeout=5) as response:
             result = json.load(response)
             self.assertEqual(response.status, 200)
-            self.assertIn("non-clinical", result["notice"])
-        payload["claim"]["relationships"] = [{"evidence_id": "missing", "relationship": "supports"}]
+            self.assertIn("does not process patient records", result["notice"])
+        payload["claim"]["relationships"] = [
+            {"evidence_id": "missing", "relationship": "supports"}
+        ]
         request = Request(
             self.base + "/api/assessments",
             data=json.dumps(payload).encode(),
@@ -139,8 +143,8 @@ class LocalProxyTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as failure:
             urlopen(request, timeout=5)
         with failure.exception:
-            self.assertEqual(failure.exception.code, 400)
-            self.assertEqual(json.load(failure.exception)["error"], "invalid_request")
+            self.assertEqual(failure.exception.code, 404)
+            self.assertEqual(json.load(failure.exception)["error"], "not_found")
 
 
 if __name__ == "__main__":

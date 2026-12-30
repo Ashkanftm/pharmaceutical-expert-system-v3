@@ -1,0 +1,41 @@
+# Phase 2 remaining-work plan (2026-11-28)
+
+## Authority and status
+
+V2 Project Catalog v1.0 is the sole requirements baseline (carrier SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`). D02 rev15.13 controls architecture and technical direction. D04 retains its recorded status, including the unresolved approval-state discrepancy. The owner-adopted Main Execution Plan rev1.1 controls sequence only; its Phase 2 exit gate requires each of seven D02 design criteria to be evidenced closed, or each residual explicitly blocked with dependent implementation excluded. The V3 boundary in root `AGENTS.md` remains controlling. The active D02 component, reverse/forward and AT registers are evidence inputs; they are not changed by this plan.
+
+Current Phase 2 evidence after Wave 7: 865 reverse units, 133 individually reviewed (122 applicable, 11 trace-only), 735 candidate atoms/cases, 595 component assignments, 418 AT references (243 weak), ten interface candidates. C01 ends at O57; O52-O57 were already persisted and O58-O71 are not D02 IDs. C02 O01-O20 is reviewed; next source C02-O21. Step 39 remains NOT_EVALUATED. This is not semantic completion, runtime verification, acceptance, or Phase 2 closure.
+
+## Work sequence and bounded waves
+
+Each source wave is capped at 20 consecutive, still-unreviewed D02 reverse units, with exact Catalog v1.0 clause and paragraph context, same-ID forward presence/absence, component/AT register evidence, disposition rationale, and linked source-specific Step 29/34 design records. At clause boundaries, finish the clause if it fits within the cap; otherwise record the boundary and continue next wave. No heuristic disposition counts as reviewed. Every case stays `NOT_RUN` / `NOT_ACCEPTED`.
+
+| Wave | Population and method | Required linked evidence / exit test |
+|---|---|---|
+| W6 (this task) | O52–O57, finish C01 and verify end of clause against Catalog paragraphs 76–77. | Six row decisions, exact reverse and forward checks, component/AT gap preserved; six source-specific Step 29 contracts and Step 34 cases. |
+| W7 onward: source coverage | Next uncovered reverse ID after each regeneration; max 20 per wave. Continue in Catalog/reverse-register order until all 865 source units have an independent clause-context disposition, including headings/context, exceptions, constraints and explicit non-applicability. | P2-28 exact set equals 865 reverse IDs; reviewed decision coverage has no gaps; exact clause context and source rationale retained; applicability-to-atom/case mapping reconciles. Criterion 1 only closes after independent semantic audit, not count completion. |
+| Allocation waves | After applicable source semantics stabilize, review every one of 595 P2-30 rows in batches ≤20; include all 33 potential-primary and 60 primary-supporting relationships, all 207 D04 REVIEW rows, and remaining rows. | Each row maps to A-01–A-17 responsibility and exact spec; direct source evidence, retained/changed role rationale; unresolved/unsupported assignments become blockers. Criterion 3 covers all rows. No ownership change absent authority. |
+| AT waves | Review all 418 P2-35 rows, prioritizing 243 weak references, batches ≤20. Treat AT as topic references, never requirements; retain only clause-specific direct architectural support or remove unsupported link. | Every reference has evidenced disposition; unresolved design dependency is a blocker. Plan criterion 2 and closure ledger record effect on realization. |
+| Realization/contract waves | For each applicable atom, elaborate concrete operational mechanism and relevant normal, boundary, failure, timeout, cancellation, partial-result, recovery and rollback behavior, in batches ≤20. Review existing 10 interfaces and create any required contracts only within D02, approved specs and authority. | Atom links to source-specific mechanism/spec and interface contract; no generic mechanism-family labels as final behavior. Criteria 2 and 4. |
+| Model/security waves | Reconcile entities, identifiers, schemas, ownership, relationships, lifecycle, persistence, retention and migration; threat/trust, audit, provenance, observability and recovery models. Bound by coherent schema or contract set, maximum 20 changes per review packet. | Criteria 5 and 6 evidenced in exact specs/models, with V3 boundary, authorization, human authority and protected changes explicit. Any unresolved decision blocks dependent implementation. |
+| Verification-design waves | Every applicable atom/case, batches ≤20, source-specific typed synthetic fixture, observable oracle, positive/negative/boundary/failure cases, evidence artifact and acceptance authority. | Exact source→atom→case bijection for reviewed applicable units; non-applicable reviewed rows have no atom/case; all cases remain NOT_RUN / NOT_ACCEPTED. Criterion 7 closes as design only; test execution is later work. |
+| Reconciliation and closure | Regenerate; validate source/atom/case and source-register identities, all 595 allocations, 418 AT outcomes, 10 interfaces, seven-criterion ledger, blockers and implementation exclusions. | Each criterion explicitly CLOSED with cited evidence or BLOCKED with residual, dependency and excluded downstream implementation. No silent defaults. |
+| Step 39 | After all Phase 2 authorship is frozen and checks are complete, commission a genuinely separate qualified architecture reviewer/task with read-only access to the complete source/evidence package. | Reviewer independently examines all seven criteria, applicable Catalog/D02/D04 traceability, blockers and evidence; issues attributable review report and readiness receipt or findings. Author may not self-certify. Step 39 remains NOT_EVALUATED until receipt is recorded. |
+
+## Seven-criterion completion matrix
+
+| D02 criterion (adopted plan Phase 2) | Complete population / evidence | Current state |
+|---|---|---|
+| 1. Atomic obligation coverage including conditions, exceptions and restrictions | All 865 reverse units; exact Catalog v1.0 context, disposition, derived IDs and reviewed semantic rationale in P2-28, reconciled to P2-29/P2-34. | OPEN; 107 reviewed before W6. |
+| 2. Concrete realization mechanism for every applicable obligation | Every accepted applicable atom linked to operational behavior/specification, with weak AT links resolved or blocked. | OPEN; candidate atoms are mixed generated/design evidence. |
+| 3. Adjudicate all 595 component assignments, resolve 33 and 60 highlighted cases | Row-specific P2-30 decision and A-01–A-17 responsibility/spec evidence for all 595. | OPEN; no population-wide semantic closure. |
+| 4. Normal, boundary, failure, timeout, cancellation, partial-result, recovery and rollback behavior | Each relevant atom, interface and failure contract; P2-36 interface register reconciled. | OPEN; ten candidate interfaces remain partial. |
+| 5. Entities, IDs, schemas, ownership, relationships, state, persistence, retention, migration | Approved architecture specs and data/state models, traceable to requirements and implementation boundaries. | OPEN; candidate design artifacts do not establish closure. |
+| 6. Authorization, scope, human authority, security, safety and protected-change boundaries | Contract-level threat/trust/access and human authority definitions; V3 product boundary preserved. | OPEN; design gaps and decisions remain. |
+| 7. Measurable design verification cases, results, evidence, acceptance authority | One source-specific measurable case per applicable atomic duty, linked to evidence and future authority; NOT_RUN/NOT_ACCEPTED. | OPEN; candidate cases exist; whole-population completeness and independent adequacy review pending. |
+
+## Gates and exclusions
+
+Do not begin dependent implementation while any required architecture, technical, semantic, security, approval or design gate remains unresolved. Explicitly exclude implementation for each blocked criterion/residual in the closure ledger. Preserve the Catalog, D02, D04, adopted plan, A-01–A-17 responsibility identities, and current product boundary. Do not infer D04 approval, clinical validity, runtime capability, acceptance, or Phase 3 readiness.
+
+This is an execution plan for remaining work, not evidence that its work has been performed or that any criterion has closed.

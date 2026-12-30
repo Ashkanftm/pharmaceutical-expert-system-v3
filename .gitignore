@@ -19,6 +19,9 @@ backend/*.egg-info/
 .wp23-python-tools/
 .npm-cache-wp23/
 .pip-cache-wp23/
+
+# Local source corpus files are supplied outside Git.
+/local_data/
 /package.json
 /package-lock.json
 

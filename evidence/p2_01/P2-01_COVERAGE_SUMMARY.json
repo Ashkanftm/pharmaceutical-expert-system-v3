@@ -1,0 +1,18 @@
+﻿{
+    "Source_Units_Assessed":  865,
+    "Unique_Source_Unit_IDs":  865,
+    "Canonical_Clauses":  174,
+    "Applicable_Behavior_Clauses":  117,
+    "Applicable_Technical_Enabler_Clauses":  10,
+    "Contextual_Non_Software_Clauses":  41,
+    "Unresolved_Scope_Clauses":  6,
+    "Explicit_Reverse_Exclusion_Units":  53,
+    "Clause_Units_With_Current_Assignment":  294,
+    "Clause_Units_With_Obligation_Level_Spec_Link":  0,
+    "Clause_Units_With_Obligation_Level_Implementation_Target":  0,
+    "Clause_Units_With_Stable_Verification_Case":  0,
+    "Clause_Units_With_WeakATUsed":  0,
+    "Forward_Ledger_Units":  294,
+    "Forward_Units_Linked_By_Exact_ID":  294,
+    "Exception_Records":  554
+}

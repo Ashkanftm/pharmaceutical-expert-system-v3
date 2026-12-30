@@ -1,0 +1,37 @@
+﻿# Phase 2 Steps 28–39 resume checkpoint — 2026-11-24
+
+## Purpose and authority
+
+Bounded recovery/inspection only. No semantic batch work was started. The controlling requirements baseline is V2 Project Catalog v1.0 (SHA-256 87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b); D02 rev15.13 controls architecture/technical direction; D04 rev15.13 retains its controlling-record status, with ODR-2026-11-07 superseding stale pending metadata; adopted Main Execution Plan rev1.1 controls sequence; root AGENTS.md defines the V3 boundary. The adopted plan carrier SHA-256 is ea008873ae2c142068852a6a3b3bc1a0de15d90286836b840f3c3e5e8929d93e. The 2026-11-24 delegation authorizes routine technical/design work within these limits, but not controlling-source, plan, A-01..A-17 ownership, security-control, or boundary changes. Phase 2 is Steps 28–39 and remains open. No Phase 3 start/readiness is established.
+
+## Git state captured (no ref changes)
+
+- Branch main; HEAD 980bedd4599a7387cf5fb070fa06073191717a1f; upstream origin/main; ahead 1, behind 0. Remote fetch/push URL: https://github.com/Ashkanftm/pharmaceutical-expert-system-v3.git (no fetch performed).
+- git status --porcelain=v2 --branch and git status: tracked modifications in AGENTS.md, README.md, backend/src/pharma_expert/api/app.py, backend/src/pharma_expert/domain/scientific_records.py, backend/tests/test_assessment_api.py, backend/uv.lock, docs/ARCHITECTURE_INDEX.md, docs/DECISIONS.md, docs/EXECUTION_PLAN.md, docs/PROJECT_MEMORY.md, docs/V3_WORKING_BASELINE.md, docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/ACTIVE_MAIN_EXECUTION_PLAN.json, frontend/src/assessmentRequest.mjs, frontend/tests/assessmentRequest.test.mjs, reports/latest_task_report.md; tracked deletions of older plan carrier/Markdown/verification JSON under docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/. Untracked: readiness snapshot CSV; docs/OWNER_DECISIONS/; three technical specification assessment/register documents and dimension matrix; docs/WORK_PACKAGE_READINESS_2026-11-07.md; historical unadopted plan files; owner adoption record, README and active rev1.1 carrier; source plan copy; docs/technical-specifications/; evidence/p2_01/; eports/main_execution_plan_adoption_2026-11-06.md; 	ools/build_phase2_closure.py; 	ools/validate_phase2_closure.py. Full status captured in session output; no mutation of these items was made by this checkpoint.
+- git diff --stat: 18 tracked paths, 394 insertions(+), 5,183 deletions(-); includes the older plan deletions and a large reduction in reports/latest_task_report.md. Index diff stat empty.
+
+## Candidate artifact inspection
+
+Requested candidate PHASE2_STEPS28_39_CLOSURE_LEDGER_2026-11-24.md is MISSING. Existing recovery note, readiness assessment, summary JSON, six candidate CSVs, builder, validator, cross-cutting foundation spec, and delegation record exist. CSV files parse fully: Step 28 865 rows; Step 29 736 (not summary-reported 738); Step 30 595; Step 34 736 (not summary-reported 738); Step 35 418; Step 36 10. Summary JSON reports 738 obligations/cases, while actual candidate CSVs have 736, a material internal count inconsistency. Summary source populations: reverse 865, forward 294, reverse-only 571; assignments 595; AT refs 418, weak 243. Summary hashes for all six CSVs match actual bytes. Samples and full headers were parsed; no CSV truncation observed. Validator passed: STRUCTURAL_AND_SOURCE_MECHANISM_PASS; 865 units, 736 obligation cases, 595 assignments, 243 weak AT refs, ten interfaces. The validator asserts structure, references, and builder-derived rules; it is not semantic review and reports step39_readiness: NOT_EVALUATED.
+
+Scripts inspected, builder not run. Builder explicitly describes keyword/rule derivation and states that alone cannot establish Steps 28, 30, 34, or 39. Candidate source disposition labels are therefore not independent semantic adjudications. Step 29 specificity and Step 30 row evidence still require review (including 33 potential-primary and 60 primary/supporting rows); no A-01..A-17 ownership transfer is supported. Step 34 consists of design cases, not executed tests. Step 35 preserves 243 weak references as non-normative, but row-specific relevance remains open; AT topics are not requirements. Step 36 provides ten candidate interface contracts. Step 37 cross-cutting design is documented, not runtime evidence. Step 38 is within delegation only. Step 39 has no distinct reviewer/receipt; self-review is insufficient.
+
+## Step-level status and blockers
+
+28 PARTIAL: population reconciliation, semantic labels rule-derived; only two independent judgments are reported in earlier evidence. 29 PARTIAL: candidate contracts exist; 736/738 mismatch and obligation-specific anchors/specificity need resolution. 30 PARTIAL: 595 structural rows; 33 potential-primary and 60 primary/supporting require row-specific evidence; preserve ownership. 31–33 shared design contracts are documented, implementation/runtime conformance unverified. 34 PARTIAL: 736 candidate cases; none executed, and designed assertions do not prove operational adequacy. 35 PARTIAL: 418 references, 243 weak; contextual topics are not requirements. 36 design candidate for 10 interfaces, not runtime verification. 37 documented shared model, not demonstrated capability. 38 within 2026-11-24 delegation only; does not revise authority. 39 FAIL/NO RECEIPT pending distinct independent reviewer and prerequisites.
+
+Phase exit remains unmet: seven D02 closure criteria must be demonstrated or residuals explicitly blocked with dependent implementation excluded, and Step 39 needs an independent review/receipt. This checkpoint does not establish semantic review, test execution, acceptance, owner approval, Phase 2 closure, or Phase 3 readiness. No application tests were run.
+
+## Exact file evidence
+
+Hashes for the six CSVs match the summary values: P2-28 91437024a56be7c2ae3d682e483f8a883af4e6a84ec50c41604b82de26c325e9; P2-29 cb226a3574536741ff323663353e4f7c7fe6559e8b9ba7561a47b8f5ef6ce93c; P2-30 e3f89e536b5605d7e5df661f3b137acd537ee6a2c717d603d467182cbd3d2ac0; P2-34 cb02ec59b00eb02900de6db044756540aae027b56fc15e57a6a1c4865731ff9f; P2-35 fcf3c01719e2d93f9ebcbf66df868be5851a27c35a0961bf87ca68f444169eee; P2-36 349615aa86d3897db52a6dae6588896e1779ad095f3a2bcdd9ad20087016c716. Summary JSON itself is 2,405 bytes; recovery note 4,655 bytes; readiness assessment 3,748 bytes. Detailed size/hash/mtime for each requested artifact was captured during inspection; no existing evidence was altered.
+
+## Next smallest bounded task
+
+Reconcile the 736-versus-738 candidate generation discrepancy read-only against builder logic and source registers, recording whether the two absent atomic IDs are intentionally excluded or accidentally omitted; do not conduct semantic batch adjudication. Then scope an independent Step 39 reviewer/receipt after prerequisites are met.
+
+## Verification performed
+
+- Read root AGENTS.md, PROJECT_ENGINEERING_POLICY.md, ai-report policy, owner adoption record, delegation record, recovery/readiness/completion notes, builder/validator, candidate summary/CSVs, and technical spec.
+- Ran read-only python tools/validate_phase2_closure.py: PASS for its structural/source-mechanism assertions only. No builder, generator, application test, or semantic review was run.
+- Inspection wrote only this new checkpoint.

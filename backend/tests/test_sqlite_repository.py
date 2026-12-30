@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from datetime import UTC, datetime
@@ -7,8 +8,10 @@ from unittest.mock import Mock, patch
 
 from pharma_expert.application import AssessmentWorkflow, DuplicateRecordError
 from pharma_expert.domain import (
+    Assessment,
     AssessmentOutcome,
     AssessmentStatus,
+    Claim,
     ClaimStatus,
     Evidence,
     EvidenceClaimRelationship,
@@ -57,7 +60,10 @@ class SQLiteRepositoryTests(unittest.TestCase):
         repository = SQLiteAssessmentRepository(self.database)
         connection = Mock()
         connection.execute.side_effect = RuntimeError("setup failed")
-        with patch("pharma_expert.infrastructure.sqlite_repository.sqlite3.connect", return_value=connection):
+        with patch(
+            "pharma_expert.infrastructure.sqlite_repository.sqlite3.connect",
+            return_value=connection,
+        ):
             with self.assertRaisesRegex(RuntimeError, "setup failed"):
                 repository._connect()
         connection.close.assert_called_once_with()
@@ -65,18 +71,29 @@ class SQLiteRepositoryTests(unittest.TestCase):
     def test_derived_record_round_trip_retains_reconstruction_metadata(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = ScientificRecord(
-            "derived:one", RecordKind.DERIVED, "1", RecordNature.CALCULATION,
+            "derived:one",
+            RecordKind.DERIVED,
+            "1",
+            RecordNature.CALCULATION,
             SourceMetadata("synthetic", "fixture", "1", "Fixture"),
             provenance=(ProvenanceLink("experiment:one", "input", "a" * 64),),
-            method_version="mean:1", parameters=(("scale", "1"),),
-            assumptions=("synthetic",), source_kind="calculation",
-            acquired_at="2026-01-01T00:00:00+00:00", technical_locator="fixture:one",
-            calculation_method="mean", calculation_version="1",
-            transformation_id="mean", transformation_version="1",
+            method_version="mean:1",
+            parameters=(("scale", "1"),),
+            assumptions=("synthetic",),
+            source_kind="calculation",
+            acquired_at="2026-01-01T00:00:00+00:00",
+            technical_locator="fixture:one",
+            calculation_method="mean",
+            calculation_version="1",
+            transformation_id="mean",
+            transformation_version="1",
             expected_output_sha256="b" * 64,
         )
         repository.add_scientific_record(item)
-        self.assertEqual(SQLiteAssessmentRepository(self.database).get_scientific_record(item.id), item)
+        self.assertEqual(
+            SQLiteAssessmentRepository(self.database).get_scientific_record(item.id),
+            item,
+        )
 
     def test_records_survive_repository_reopen_and_preserve_domain_values(self):
         repository = SQLiteAssessmentRepository(self.database)
@@ -87,11 +104,19 @@ class SQLiteRepositoryTests(unittest.TestCase):
         workflow.register_evidence(item)
         workflow.register_evidence(evidence("e-2"))
         claim = workflow.submit_claim(
-            "claim-1", "Synthetic bounded claim",
+            "claim-1",
+            "Synthetic bounded claim",
             (
-                EvidenceClaimRelationship("e-1", "claim-1", EvidenceRelationshipType.SUPPORTS),
-                EvidenceClaimRelationship("e-2", "claim-1", EvidenceRelationshipType.CONTRADICTS),
-            )
+                EvidenceClaimRelationship(
+                    "e-1",
+                    "claim-1",
+                    EvidenceRelationshipType.SUPPORTS,
+                    "table 2, row 4",
+                ),
+                EvidenceClaimRelationship(
+                    "e-2", "claim-1", EvidenceRelationshipType.CONTRADICTS
+                ),
+            ),
         )
         conflict = EvidenceConflict(("e-1", "e-2"), "Synthetic sources differ")
         assessment = workflow.assess_claim(
@@ -106,6 +131,11 @@ class SQLiteRepositoryTests(unittest.TestCase):
         reopened = SQLiteAssessmentRepository(self.database)
         self.assertEqual(reopened.get_evidence("e-1"), item)
         self.assertEqual(reopened.get_claim("claim-1"), claim)
+        self.assertEqual(
+            reopened.get_claim("claim-1").relationships[0].source_locator,
+            "table 2, row 4",
+        )
+        self.assertEqual(reopened.get_claims_for_evidence("e-1"), (claim,))
         self.assertEqual(reopened.get_claim("claim-1").status, ClaimStatus.UNDER_REVIEW)
         self.assertEqual(reopened.get_assessment("assessment-1"), assessment)
         self.assertEqual(
@@ -115,33 +145,82 @@ class SQLiteRepositoryTests(unittest.TestCase):
     def test_scientific_record_round_trip_preserves_typed_values_and_provenance(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = ScientificRecord(
-            "experiment:one", RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            "experiment:one",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
             SourceMetadata("synthetic", "fixture-1", "1", "Fixture"),
-            (("concentration", Quantity(Decimal("1.25"), "mg", "mass")),
-             ("limit", MissingValue(MissingReason.BELOW_DETECTION_LIMIT, Decimal("0.1"), "mg"))),
+            (
+                ("concentration", Quantity(Decimal("1.25"), "mg", "mass")),
+                (
+                    "limit",
+                    MissingValue(
+                        MissingReason.BELOW_DETECTION_LIMIT, Decimal("0.1"), "mg"
+                    ),
+                ),
+            ),
             (ProvenanceLink("resource:fixture", "derived_from"),),
             quality_flags=(QualityFlag("range_check", "info", "synthetic check"),),
             expected_output_sha256="a" * 64,
         )
         repository.add_scientific_record(item)
-        self.assertEqual(SQLiteAssessmentRepository(self.database).get_scientific_record(item.id), item)
+        self.assertEqual(
+            SQLiteAssessmentRepository(self.database).get_scientific_record(item.id),
+            item,
+        )
         import sqlite3
         from contextlib import closing
 
         from pharma_expert.infrastructure.scientific_record_codec import (
-            encode_scientific_record,
+            decode_scientific_record,
         )
 
         with closing(sqlite3.connect(self.database)) as connection:
             payload = connection.execute(
                 "SELECT record_json FROM scientific_records WHERE id=?", (item.id,)
             ).fetchone()[0]
-        self.assertEqual(payload, encode_scientific_record(item))
+        persisted = json.loads(payload)
+        self.assertEqual(persisted["schema_version"], 2)
+        self.assertEqual(persisted["payload"]["id"], item.id)
+        self.assertEqual(decode_scientific_record(payload), item)
+
+    def test_scientific_record_list_is_stable_and_validates_indexed_data(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        records = [
+            ScientificRecord(
+                f"experiment:{identifier}",
+                RecordKind.EXPERIMENT,
+                "1",
+                RecordNature.MEASURED,
+                SourceMetadata("synthetic", identifier, "1", "Fixture"),
+            )
+            for identifier in ("z", "a")
+        ]
+        for item in records:
+            repository.add_scientific_record(item)
+        self.assertEqual(
+            tuple(item.id for item in repository.list_scientific_records()),
+            ("experiment:a", "experiment:z"),
+        )
+        connection = repository._connect()
+        try:
+            connection.execute(
+                "UPDATE scientific_records SET version=? WHERE id=?",
+                ("2", "experiment:a"),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+        with self.assertRaisesRegex(ValueError, "identity is inconsistent"):
+            repository.list_scientific_records()
 
     def test_scientific_record_invalid_write_does_not_create_row(self):
         repository = SQLiteAssessmentRepository(self.database)
         invalid = ScientificRecord(
-            "experiment:invalid", RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            "experiment:invalid",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
             SourceMetadata("synthetic", "fixture-1", "1", "Fixture"),
         )
         with self.assertRaises(Exception):
@@ -150,10 +229,55 @@ class SQLiteRepositoryTests(unittest.TestCase):
                 raise ValueError("reject write")
         self.assertIsNone(repository.get_scientific_record(invalid.id))
 
+    def test_scientific_record_read_rejects_indexed_identity_mismatch(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = ScientificRecord(
+            "experiment:indexed-identity",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
+            SourceMetadata("synthetic", "fixture", "1", "Fixture"),
+        )
+        repository.add_scientific_record(item)
+        from contextlib import closing
+
+        with closing(repository._connect()) as connection, connection:
+            connection.execute(
+                "UPDATE scientific_records SET version=? WHERE id=?",
+                ("2", item.id),
+            )
+        with self.assertRaisesRegex(ValueError, "identity is inconsistent"):
+            repository.get_scientific_record(item.id)
+
+    def test_scientific_record_reads_legacy_flat_v0_row(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = ScientificRecord(
+            "experiment:legacy",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
+            SourceMetadata("synthetic", "legacy", "1", "Legacy"),
+        )
+        import sqlite3
+        from contextlib import closing
+
+        from pharma_expert.infrastructure.scientific_record_codec import encode_value
+
+        legacy = json.dumps(encode_value(item), sort_keys=True)
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            connection.execute(
+                "INSERT INTO scientific_records(id, version, record_json, expected_output_sha256) VALUES (?, ?, ?, ?)",
+                (item.id, item.version, legacy, item.expected_output_sha256),
+            )
+        self.assertEqual(repository.get_scientific_record(item.id), item)
+
     def test_scientific_record_duplicate_and_transaction_rollback(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = ScientificRecord(
-            "experiment:rollback", RecordKind.EXPERIMENT, "1", RecordNature.OBSERVED,
+            "experiment:rollback",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.OBSERVED,
             SourceMetadata("synthetic", "fixture", "1", "Fixture"),
         )
         with self.assertRaises(RuntimeError):
@@ -165,7 +289,9 @@ class SQLiteRepositoryTests(unittest.TestCase):
         with self.assertRaises(Exception):
             repository.add_scientific_record(item)
 
-    def test_empty_database_migrates_idempotently_and_preserves_existing_assessment_schema(self):
+    def test_empty_database_migrates_idempotently_and_preserves_existing_assessment_schema(
+        self,
+    ):
         first = SQLiteAssessmentRepository(self.database)
         first.add_evidence(evidence("e-existing"))
         second = SQLiteAssessmentRepository(self.database)
@@ -174,8 +300,12 @@ class SQLiteRepositoryTests(unittest.TestCase):
         self.assertIsNone(second.get_scientific_record("experiment:none"))
         import sqlite3
         from contextlib import closing
+
         with closing(sqlite3.connect(self.database)) as connection, connection:
-            self.assertEqual(connection.execute("SELECT version FROM schema_version").fetchone()[0], 2)
+            self.assertEqual(
+                connection.execute("SELECT version FROM schema_version").fetchone()[0],
+                3,
+            )
 
     def test_duplicate_ids_are_rejected(self):
         repository = SQLiteAssessmentRepository(self.database)
@@ -187,12 +317,204 @@ class SQLiteRepositoryTests(unittest.TestCase):
     def test_optional_provenance_and_evidence_lifecycle_round_trip(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = Evidence(
-            "e-new", EvidenceKind.DOCUMENT, "Synthetic corrected source",
-            Provenance("Source", "https://example.test/new", NOW, source_version="2", source_digest="sha256:fixture", processing_context="manual synthetic transcription"),
-            NOW, EvidenceStatus.CORRECTED, "e-old",
+            "e-new",
+            EvidenceKind.DOCUMENT,
+            "Synthetic corrected source",
+            Provenance(
+                "Source",
+                "https://example.test/new",
+                NOW,
+                source_version="2",
+                source_digest="sha256:fixture",
+                processing_context="manual synthetic transcription",
+            ),
+            NOW,
+            EvidenceStatus.CORRECTED,
+            "e-old",
         )
         repository.add_evidence(item)
-        self.assertEqual(SQLiteAssessmentRepository(self.database).get_evidence("e-new"), item)
+        self.assertEqual(
+            SQLiteAssessmentRepository(self.database).get_evidence("e-new"), item
+        )
+
+    def test_evidence_retraction_preserves_record_and_reopens_with_status(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        original = evidence("e-to-retract")
+        repository.add_evidence(original)
+        claim = Claim(
+            "claim-before-retraction",
+            "A claim linked before retraction.",
+            (original.id,),
+            (
+                EvidenceClaimRelationship(
+                    original.id,
+                    "claim-before-retraction",
+                    EvidenceRelationshipType.SUPPORTS,
+                    "section 1",
+                ),
+            ),
+        )
+        repository.add_claim(claim)
+        assessment = Assessment(
+            "assessment-before-retraction",
+            claim.id,
+            AssessmentStatus.COMPLETED,
+            AssessmentOutcome.SUPPORTED,
+            UncertaintyLevel.LOW,
+            "Recorded before retraction.",
+            (original.id,),
+            updated_at=NOW,
+        )
+        repository.add_assessment(assessment)
+        retracted = repository.retract_evidence(original.id)
+        self.assertEqual(retracted.status, EvidenceStatus.RETRACTED)
+        reopened = SQLiteAssessmentRepository(self.database)
+        self.assertEqual(reopened.get_evidence(original.id), retracted)
+        self.assertEqual(reopened.get_claims_for_evidence(original.id), (claim,))
+        self.assertEqual(
+            reopened.get_claim(claim.id).relationships[0].source_locator, "section 1"
+        )
+        self.assertEqual(reopened.get_assessment(assessment.id), assessment)
+        with self.assertRaisesRegex(ValueError, "only non-superseded evidence"):
+            repository.retract_evidence(original.id)
+
+    def test_corrected_evidence_atomically_supersedes_parent_and_survives_reopen(
+        self,
+    ):
+        repository = SQLiteAssessmentRepository(self.database)
+        original = evidence("e-original")
+        repository.add_evidence(original)
+        original_claim = Claim(
+            "claim-original",
+            "Claim retained from the original evidence revision.",
+            (original.id,),
+            (
+                EvidenceClaimRelationship(
+                    original.id,
+                    "claim-original",
+                    EvidenceRelationshipType.SUPPORTS,
+                    "section 1",
+                ),
+            ),
+        )
+        repository.add_claim(original_claim)
+        original_assessment = Assessment(
+            "assessment-original",
+            original_claim.id,
+            AssessmentStatus.COMPLETED,
+            AssessmentOutcome.SUPPORTED,
+            UncertaintyLevel.LOW,
+            "Stored against the original revision.",
+            (original.id,),
+            updated_at=NOW,
+        )
+        repository.add_assessment(original_assessment)
+        corrected = Evidence(
+            "e-correction",
+            EvidenceKind.DOCUMENT,
+            "Corrected synthetic evidence.",
+            Provenance(
+                "Synthetic source",
+                "https://example.test/e-original",
+                NOW,
+                "section 1",
+                source_version="v2",
+            ),
+            NOW,
+            EvidenceStatus.CORRECTED,
+            original.id,
+        )
+        repository.supersede_evidence(corrected)
+        reopened = SQLiteAssessmentRepository(self.database)
+        self.assertEqual(
+            reopened.get_evidence(original.id).status, EvidenceStatus.SUPERSEDED
+        )
+        self.assertEqual(reopened.get_evidence(corrected.id), corrected)
+        self.assertEqual(
+            reopened.get_claims_for_evidence(original.id), (original_claim,)
+        )
+        self.assertEqual(
+            reopened.get_assessment(original_assessment.id), original_assessment
+        )
+        self.assertEqual(
+            [item.id for item in reopened.list_evidence()],
+            ["e-correction", "e-original"],
+        )
+
+    def test_failed_supersession_rolls_back_parent_status_change(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        original = evidence("e-rollback-parent")
+        repository.add_evidence(original)
+        invalid = Evidence(
+            "e-rollback-child",
+            EvidenceKind.DOCUMENT,
+            "Corrected record",
+            Provenance("Source", "urn:test:rollback-child", NOW),
+            NOW,
+            EvidenceStatus.CORRECTED,
+            original.id,
+        )
+        with patch.object(
+            repository,
+            "_supersede_evidence_on",
+            side_effect=RuntimeError("synthetic insertion failure"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "synthetic insertion failure"):
+                repository.supersede_evidence(invalid)
+        reopened = SQLiteAssessmentRepository(self.database)
+        self.assertEqual(reopened.get_evidence(original.id), original)
+        self.assertIsNone(reopened.get_evidence(invalid.id))
+
+    def test_assessment_insert_rechecks_evidence_status_inside_transaction(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = evidence("e-race")
+        repository.add_evidence(item)
+        claim = Claim(
+            "claim-race",
+            "A claim assessed during a lifecycle race.",
+            (item.id,),
+            (
+                EvidenceClaimRelationship(
+                    item.id, "claim-race", EvidenceRelationshipType.SUPPORTS
+                ),
+            ),
+        )
+        repository.add_claim(claim)
+        assessment = Assessment(
+            "assessment-race",
+            claim.id,
+            AssessmentStatus.COMPLETED,
+            AssessmentOutcome.SUPPORTED,
+            UncertaintyLevel.LOW,
+            "Must be rejected after the concurrent retraction.",
+            (item.id,),
+            updated_at=NOW,
+        )
+        repository.retract_evidence(item.id)
+        with self.assertRaisesRegex(ValueError, "retracted evidence"):
+            repository.add_assessment(assessment)
+        self.assertIsNone(repository.get_assessment(assessment.id))
+
+    def test_claim_insert_rechecks_evidence_status_inside_transaction(self):
+        repository = SQLiteAssessmentRepository(self.database)
+        item = evidence("e-claim-race")
+        repository.add_evidence(item)
+        claim = Claim(
+            "claim-after-retraction-race",
+            "A late claim must see current evidence status.",
+            (item.id,),
+            (
+                EvidenceClaimRelationship(
+                    item.id,
+                    claim_id="claim-after-retraction-race",
+                    relationship=EvidenceRelationshipType.SUPPORTS,
+                ),
+            ),
+        )
+        repository.retract_evidence(item.id)
+        with self.assertRaisesRegex(ValueError, "retracted.*evidence"):
+            repository.add_current_claim(claim)
+        self.assertIsNone(repository.get_claim(claim.id))
 
     def test_missing_parent_directory_is_rejected_without_creating_it(self):
         missing = Path(self.temp.name) / "not-created" / "records.sqlite3"

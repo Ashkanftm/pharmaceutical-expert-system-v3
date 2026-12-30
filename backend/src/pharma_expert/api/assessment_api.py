@@ -9,10 +9,11 @@ from pharma_expert.application import AssessmentWorkflow
 from pharma_expert.domain import (
     AssessmentOutcome,
     Evidence,
-    EvidenceConflict,
     EvidenceClaimRelationship,
+    EvidenceConflict,
     EvidenceKind,
     EvidenceRelationshipType,
+    EvidenceStatus,
     Provenance,
     UncertaintyLevel,
 )
@@ -25,6 +26,9 @@ class RequestValidationError(ValueError):
 class AssessmentApi:
     def __init__(self, workflow: AssessmentWorkflow) -> None:
         self._workflow = workflow
+
+    def list_evidence(self) -> list[dict[str, Any]]:
+        return [_json_object(item) for item in self._workflow.list_evidence()]
 
     def create_evidence(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -40,9 +44,17 @@ class AssessmentApi:
                     locator=self._optional_text(provenance, "locator"),
                     source_version=self._optional_text(provenance, "source_version"),
                     source_digest=self._optional_text(provenance, "source_digest"),
-                    processing_context=self._optional_text(provenance, "processing_context"),
+                    processing_context=self._optional_text(
+                        provenance, "processing_context"
+                    ),
                 ),
                 recorded_at=self._timestamp(payload, "recorded_at"),
+                status=EvidenceStatus(
+                    payload.get("status", EvidenceStatus.CURRENT.value)
+                ),
+                supersedes_evidence_id=self._optional_text(
+                    payload, "supersedes_evidence_id"
+                ),
             )
             return _json_object(self._workflow.register_evidence(item))
         except (KeyError, TypeError, ValueError) as error:
@@ -53,14 +65,17 @@ class AssessmentApi:
             claim_id = self._text(payload, "id")
             relationships = tuple(
                 EvidenceClaimRelationship(
-                    self._text(item, "evidence_id"), claim_id,
+                    self._text(item, "evidence_id"),
+                    claim_id,
                     EvidenceRelationshipType(self._text(item, "relationship")),
                     self._optional_text(item, "source_locator"),
                 )
                 for item in self._mapping_list(payload, "relationships", default=[])
             )
             if not relationships:
-                raise ValueError("relationships must contain at least one evidence link")
+                raise ValueError(
+                    "relationships must contain at least one evidence link"
+                )
             claim = self._workflow.submit_claim(
                 claim_id,
                 self._text(payload, "statement"),
@@ -80,7 +95,7 @@ class AssessmentApi:
                 )
                 for item in self._mapping_list(payload, "conflicts", default=[])
             )
-            assessment = self._workflow.assess_claim(
+            assessment = self._workflow.submit_assessment(
                 claim_id,
                 outcome=AssessmentOutcome(self._text(payload, "outcome")),
                 uncertainty=UncertaintyLevel(self._text(payload, "uncertainty")),

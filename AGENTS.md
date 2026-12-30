@@ -14,12 +14,30 @@ Before work, identify **V2 Project Catalog v1.0** as the sole controlling V3 req
 
 For every work package, map all relevant Catalog clauses to design, implementation, verification, and evidence. Classify clauses as identity/principle, knowledge, reasoning/behaviour, capability, architecture/process, boundary, or evaluation. Preserve full Catalog coverage and traceability; do not cherry-pick easy clauses or flatten every clause into conversational requirements.
 
+## Main execution sequence authority
+
+The owner-adopted **V3 Authoritative Main Execution Plan rev1.1 Comprehensive** is the single top-level authority for V3 sequencing and coordination across phases, tasks, work packages, implementation, evidence, verification, and release. Start from [the active plan](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx) and [its owner adoption and authority record](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md). Do not schedule from historical plans where they differ.
+
+Precedence is subject-specific: V2 Project Catalog v1.0 / D03 controls requirements; D02 rev15.13 controls architecture and technical direction; D04 remains at the status its controlling record establishes, including the documented approval-state discrepancy; the adopted plan controls sequence only; this file controls the V3 product boundary. The plan cannot override source requirements, architecture, D04 status, or project boundaries, or invent technical decisions. Unresolved technical, design, semantic, and approval gates block dependent implementation. No complete independent row-by-row semantic audit against all Catalog/D02/D04 obligations is established by plan adoption. Adoption asserts no implementation, runtime verification, scientific validation, regulatory compliance, acceptance, or project completion.
+
+## Evidence and implementation discipline
+
 Distinguish documentation, design, implementation, demonstrated capability, and acceptance evidence. Never claim capability from prose or file creation alone. Verify engineering correctness and realization of the Professor identity.
 
 Inspect existing V3 work before rebuilding. Reuse, adapt, or replace existing work only with evidence and rationale; avoid duplicate work.
 
 ## V3 boundary
 
-Do not silently override the current V3 boundary: local, non-clinical educational/presentation use; synthetic demo data; no identifiable patient data; no clinical recommendations or validation claims. External owner-handled legal, licensing, authority, and governance matters must not be implemented as system workflows, fields, checks, gates, triggers, or automated decisions. Technical integrity and security, and scientific provenance, quality, and reproducibility controls, remain in scope.
+The owner-approved `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` expands V3 to patient-specific clinical decision support and real patient records, with qualified-professional review. Its controlled record and impact register are `docs/OWNER_DECISIONS/ODR-2026-12-21-CLINICAL-CDSS-SCOPE-EXPANSION.md` and `docs/OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001_IMPACT_REGISTER.md`. The prior non-clinical/synthetic-only/no-patient-data/no-recommendation restrictions are superseded within that scope. Synthetic data remains mandatory for demonstrations, development fixtures, automated tests, benchmarks, and other non-production evaluations. Patient data must remain distinct from synthetic data and general scientific knowledge.
+
+The owner decision does not itself reconcile technical contracts or establish implemented, verified, scientifically validated, regulatory-compliant, or accepted capability. Until relevant security, privacy, storage, authorization, audit, retention, provenance, professional-review, and recovery contracts and evidence are reconciled, do not enable real patient-data processing or clinical recommendations. Technical integrity and security remain in scope. External legal, licensing, authority, and governance determinations must not become system workflows, fields, checks, gates, triggers, or automated decisions.
 
 If Catalog requirements appear to conflict with existing V3 decisions or scope, surface the exact conflict and propose a traceable resolution. Do not silently weaken either.
+
+## 92-domain registry succession (owner direction, 2026-12-02)
+
+The owner-directed 92-domain registry is the current V3 supporting domain registry/inventory baseline; the historic 80-domain registry is superseded throughout the project. Apply this succession direction to active governance and future work. The exact authoritative 92-entry artifact has not yet been identified or verified: do not infer entries or claim migration complete. V2 Project Catalog v1.0 remains the controlling requirements baseline, and D02 rev15.13 remains architecture/technical direction; this direction supersedes only the supporting domain registry/inventory baseline and does not change Catalog or D02 source text or meaning. Preserve exact source quotations and historical/frozen evidence. See `docs/DECISIONS.md` entry `OWNER-DECISION-2026-12-02-DOMAIN-REGISTRY-SUCCESSION` and `docs/DOMAIN_REGISTRY_SUCCESSION_IMPACT_REGISTER_2026-12-02.md`.
+## Owner-directed primary evidence assessment policy (2026-12-30)
+
+`OWNER-DECISION-2026-12-30-PRIMARY-EVIDENCE-ASSESSMENT` in `docs/DECISIONS.md` removes independent reviewer assignment, independent sign-off, reviewer availability waits, and independent-review artifacts as mandatory project gates. Active V3 work uses primary evidence assessment with direct source/evidence inspection, documented rationale, gaps, status, traceability, and integrity checks. Substantive technical architecture review, verification, validation, tests, security/data-integrity checks, and acceptance evidence remain in force where required. Immutable adopted sources and frozen records remain unchanged; superseded independent-review wording in them is historical/source wording and is not an active operational gate.
+

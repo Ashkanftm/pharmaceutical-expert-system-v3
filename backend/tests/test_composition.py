@@ -36,7 +36,13 @@ class CompositionTests(unittest.TestCase):
                         "recorded_at": "2026-10-27T08:00:00Z",
                     }
                 ],
-                "claim": {"id": "c-1", "statement": "Claim", "relationships": [{"evidence_id": "e-1", "relationship": "supports"}]},
+                "claim": {
+                    "id": "c-1",
+                    "statement": "Claim",
+                    "relationships": [
+                        {"evidence_id": "e-1", "relationship": "supports"}
+                    ],
+                },
                 "assessment": {
                     "outcome": "supported",
                     "uncertainty": "low",

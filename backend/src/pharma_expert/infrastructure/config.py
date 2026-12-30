@@ -23,6 +23,8 @@ class Settings:
         if host != "127.0.0.1":
             raise ConfigurationError("PHARMA_HOST must be 127.0.0.1")
         raw_port = env.get("PHARMA_PORT", "8000")
+        if not raw_port.isascii() or not raw_port.isdecimal():
+            raise ConfigurationError("PHARMA_PORT must be an integer from 0 to 65535")
         try:
             port = int(raw_port)
         except ValueError as error:
@@ -38,4 +40,22 @@ class Settings:
             )
         database = env.get("PHARMA_DATABASE") or None
         postgres_dsn = env.get("PHARMA_POSTGRES_DSN") or None
-        return cls(host=host, port=port, database_path=database, postgres_dsn=postgres_dsn, log_level=level)
+        if database is not None and not database.strip():
+            raise ConfigurationError("PHARMA_DATABASE must not be blank")
+        if postgres_dsn is not None and not postgres_dsn.strip():
+            raise ConfigurationError("PHARMA_POSTGRES_DSN must not be blank")
+        if database is not None:
+            database = database.strip()
+            if any(character in database for character in (chr(0), chr(13), chr(10))):
+                raise ConfigurationError(
+                    "PHARMA_DATABASE contains an invalid path character"
+                )
+        if postgres_dsn is not None:
+            postgres_dsn = postgres_dsn.strip()
+        return cls(
+            host=host,
+            port=port,
+            database_path=database,
+            postgres_dsn=postgres_dsn,
+            log_level=level,
+        )

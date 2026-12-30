@@ -1,0 +1,79 @@
+{
+  "generated_on": "2026-12-09",
+  "catalog_sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
+  "source_counts": {
+    "reverse": 865,
+    "forward": 294,
+    "reverse_only": 571,
+    "component_assignments": 595,
+    "at_references": 418,
+    "weak_at_references": 243
+  },
+  "generated_counts": {
+    "source_dispositions": 865,
+    "atomic_obligations": 727,
+    "verification_cases": 727,
+    "component_adjudications": 595,
+    "at_dispositions": 418,
+    "interfaces": 10,
+    "non_atomic_or_out_of_scope_source_units": 138,
+    "source_units_without_atom_by_final_disposition": {
+      "TRACE_ONLY": 79,
+      "NOT_APPLICABLE": 59
+    }
+  },
+  "source_dispositions": {
+    "HEADING": 3,
+    "IDENTITY_PRINCIPLE": 6,
+    "OBLIGATION": 632,
+    "RESTRICTION_EXCEPTION": 89,
+    "CONTEXT_RATIONALE": 78,
+    "EXPLICIT_EXCLUSION": 57
+  },
+  "scope": {
+    "TRACE_ONLY": 79,
+    "APPLICABLE": 727,
+    "NOT_APPLICABLE": 59
+  },
+  "reviewed_scope": {
+    "TRACE_ONLY": 57,
+    "APPLICABLE": 292,
+    "NOT_APPLICABLE": 4
+  },
+  "component_roles": {
+    "SUPPORTING": 279,
+    "PRIMARY": 109,
+    "RETAIN_D04_RESPONSIBILITY": 207
+  },
+  "component_relationships": {
+    "PRIMARY_RECOMMENDED_SUPPORTING": 60,
+    "SUPPORTING_RECOMMENDED_PRIMARY": 75,
+    "SUPPORTING_RECOMMENDED_SUPPORTING": 219,
+    "SUPPORTING_OUTSIDE_RECOMMENDED_SET": 174,
+    "PRIMARY_POTENTIAL_PRIMARY_REVIEW": 33,
+    "PRIMARY_RECOMMENDED_PRIMARY": 34
+  },
+  "at_dispositions": {
+    "CONTEXTUAL_NON_NORMATIVE_REMOVED_FROM_REQUIREMENT_COVERAGE": 243,
+    "DIRECT_CONTEXT_LINK_RETAINED_NON_NORMATIVE": 155,
+    "CROSS_CUTTING_CONTEXT_RETAINED_NON_NORMATIVE": 20
+  },
+  "claims": {
+    "design_work": "CANDIDATE_STRUCTURAL_PACKAGE_SEMANTIC_REVIEW_REQUIRED",
+    "runtime_tests": "NOT_ESTABLISHED_BY_GENERATED_DESIGN_EVIDENCE",
+    "acceptance": "NOT_ACCEPTED"
+  },
+  "artifact_sha256": {
+    "P2-28_REVIEWED_DECISION_OVERLAY.csv": "881e4bf00980cb8a54aac7a1dcf6cdbf280ddde1072f5c23d2fa217d68d5f291",
+    "P2-28_SOURCE_UNIT_DISPOSITIONS.csv": "a5f780da916a832c8a3d21e6fe325ad02f89d0f00fab5247a29adc8f617104af",
+    "P2-29_OBLIGATION_REALIZATION_CONTRACTS.csv": "15b52d1ea8fbffd1806fd16ea8958849f40b8269335651fd97e20be229c6ee3f",
+    "P2-29_REVIEWED_ROW_OVERLAY.csv": "bd410ed70a824152b72b456c2b0e4fe1357be919a5c61a6db8b642475aaf6aba",
+    "P2-30_COMPONENT_ASSIGNMENT_ADJUDICATIONS.csv": "f75642158e7ecf70c4ea6cc037b483f76bd42500a4a1bc77feeab990db5db36a",
+    "P2-30_REVIEWED_ROW_OVERLAY.csv": "45246e183d056e7ef1d66f20948028b90d50b7edbdef508453e1202bf124d1b5",
+    "P2-34_DESIGN_VERIFICATION_CASES.csv": "62e6ed879b10731bd22a28cb8103095e15833c2078840a3ff421063d67549bf8",
+    "P2-34_REVIEWED_ROW_OVERLAY.csv": "c6bd1b62990f16e2f2280f4c49a73069c0de2e47b7ae0f6eece36230859c6b32",
+    "P2-35_AT_REFERENCE_DISPOSITIONS.csv": "fcf3c01719e2d93f9ebcbf66df868be5851a27c35a0961bf87ca68f444169eee",
+    "P2-35_REVIEWED_ROW_OVERLAY.csv": "37d141e1aa2183f21c56989cac15b78240fa318fd6bbec4f97f451f2c1c6b722",
+    "P2-36_INTERFACE_CONTROL_CONTRACTS.csv": "349615aa86d3897db52a6dae6588896e1779ad095f3a2bcdd9ad20087016c716"
+  }
+}

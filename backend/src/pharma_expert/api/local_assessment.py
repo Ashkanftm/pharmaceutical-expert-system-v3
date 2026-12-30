@@ -1,4 +1,4 @@
-"""One-request, non-clinical assessment using temporary in-memory records."""
+"""One-request local educational demonstration using temporary in-memory records."""
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -10,10 +10,15 @@ from pharma_expert.api.assessment_api import AssessmentApi, RequestValidationErr
 from pharma_expert.application import (
     AssessmentRepository,
     AssessmentWorkflow,
+    DuplicateRecordError,
+    RecordNotFoundError,
     WorkflowError,
 )
 
-NOTICE = "Educational, non-clinical record. Evidence links do not establish scientific or clinical validity."
+NOTICE = (
+    "This local educational demonstration does not process patient records or make "
+    "clinical decisions. Evidence links do not establish scientific or clinical validity."
+)
 
 
 RepositoryFactory = Callable[[], AssessmentRepository]
@@ -82,7 +87,13 @@ def _record_assessment(
         evidence = [api.create_evidence(item) for item in evidence_payloads]
         claim = api.create_claim(payload["claim"])
         assessment = api.create_assessment(claim["id"], payload["assessment"])
-    except (KeyError, TypeError, ValueError, WorkflowError) as error:
+    except DuplicateRecordError:
+        raise
+    except RecordNotFoundError:
+        raise
+    except WorkflowError as error:
+        raise RequestValidationError(str(error)) from error
+    except (KeyError, TypeError, ValueError) as error:
         raise RequestValidationError(str(error)) from error
     return {
         "claim": claim,

@@ -1,13 +1,37 @@
-{
-  "status": "ACTIVE_MAIN_EXECUTION_PLAN",
-  "artifact": "AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3.md",
-  "authority": "PROJECT_LEADER_DIRECTIVE_2026-11-06",
-  "controlled_sources_root": "docs/controlled_sources",
-  "requirements_baseline": "PROJECT_CATALOG_v1.0_MAIN_CONTROLLING_BASELINE.docx",
-  "requirements_baseline_sha256": "87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b",
-  "architecture_baseline": "Document_02_rev15.13_OWNER_APPROVED_MAIN_CONTROLLING_Package",
-  "semantic_redesign": "Document_04_rev15.13_SEMANTIC_REDESIGN",
-  "verification_record": "AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3_VERIFICATION.json",
-  "source_execution_plan_sha256": "925959f58ced148c0b1046bf1eba147e2ece087eba164a6b9ac381a78950a580",
-  "scope": "Active execution planning and traceability; does not itself establish implementation, validation, acceptance, clinical validity, regulatory compliance, or a change to V3 boundaries."
+﻿{
+    "status":  "OWNER_ADOPTED_MAIN_MAJOR_CONTROLLING_EXECUTION_PLAN",
+    "artifact":  "V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx",
+    "adoption_record":  "docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md",
+    "authority_evidence":  "Owner explicit instruction in the conversation dated 2026-11-06; no separate signature is asserted. Superseding owner confirmation dated 2026-11-07 accepts D02 rev15.13 and D04 rev15.13 and accepts existing semantic traceability depth as sufficient; record in docs/DECISIONS.md.",
+    "approval_date":  "2026-11-06",
+    "source_path":  "docs/controlled_sources/V3_Authoritative_Main_Execution_Plan_rev1.1_COMPREHENSIVE.docx",
+    "adopted_path":  "docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx",
+    "size_bytes":  62245,
+    "sha256":  "ea008873ae2c142068852a6a3b3bc1a0de15d90286836b840f3c3e5e8929d93e",
+    "scope":  "Single top-level V3 sequencing, phase/task/work-package coordination, execution governance, evidence/verification planning, and release sequencing authority.",
+    "authority_hierarchy":  {
+                                "requirements":  "V2 Project Catalog v1.0 / D03 remains sole controlling V3 requirements baseline.",
+                                "architecture_technical_direction":  "D02 rev15.13 OWNER APPROVED / ACCEPTED by explicit owner confirmation dated 2026-11-07; source artifact unchanged.",
+                                "D04":  "D04 rev15.13 OWNER APPROVED / ACCEPTED by explicit owner confirmation dated 2026-11-07; source artifact and historical verification JSON unchanged.",
+                                "execution_sequence":  "This plan controls sequencing/coordination only; no technical-content or source-requirement override.",
+                                "product_boundary":  "Root AGENTS.md V3 boundary remains controlling."
+                            },
+    "open_gates":  [
+                       "Complete technical specifications for initial V3 release scope. Do not interpret this as closure of implementation, runtime verification, or release gates."
+                   ],
+    "limitations":  "Adoption does not assert implementation, runtime verification, demonstrated capability, scientific validation, regulatory compliance, acceptance, or project completion.",
+    "historical_artifacts":  [
+                                 "docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/HISTORICAL_UNADOPTED_AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3.md, HISTORICAL_UNADOPTED_AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3.docx, HISTORICAL_UNADOPTED_AUTHORITATIVE_MAIN_EXECUTION_PLAN_V3_VERIFICATION.json (all preserved)",
+                                 "docs/EXECUTION_PLAN.md (historical snapshot; sequence superseded for current scheduling by adopted rev1.1)"
+                             ],
+    "current_workstream":  "Technical specification completeness; software implementation remains unstarted.",
+    "status_history":  [
+                           {
+                               "date":  "2026-11-07",
+                               "change":  "D02 rev15.13 and D04 accepted/approved; existing semantic traceability depth accepted as sufficient.",
+                               "source":  "Explicit owner instruction in conversation",
+                               "source_artifacts_modified":  false,
+                               "supersedes":  "Prior open gate text claiming D04 approval pending and semantic traceability gate open."
+                           }
+                       ]
 }

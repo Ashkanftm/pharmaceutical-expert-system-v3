@@ -15,7 +15,9 @@ from pharma_expert.domain import (
     ScientificRecord,
     SourceMetadata,
 )
-from pharma_expert.infrastructure.scientific_record_codec import encode_scientific_record
+from pharma_expert.infrastructure.scientific_record_codec import (
+    encode_scientific_record,
+)
 
 
 class ScientificReviewTests(unittest.TestCase):
@@ -35,12 +37,44 @@ class ScientificReviewTests(unittest.TestCase):
         payload = json.loads(encode_scientific_record(record))
         response = TestClient(create_app(compose_local_assessment(None))).post(
             "/api/v1/scientific-records/review",
-            json={"record": payload, "required_inputs": ["mass", "purity", "temperature"]},
+            json={
+                "record": payload,
+                "required_inputs": ["mass", "purity", "temperature"],
+            },
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["missing_inputs"], ["purity", "temperature"])
         self.assertEqual(response.json()["source"]["version"], "1")
         self.assertEqual(response.json()["quality_flags"][0]["code"], "uncertain")
+
+    def test_api_marks_censored_required_measurement_as_incomplete(self):
+        record = ScientificRecord(
+            "experiment:censored",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
+            SourceMetadata("synthetic", "censored-fixture", "1", "Fixture"),
+            values=(
+                (
+                    "concentration",
+                    MissingValue(
+                        MissingReason.BELOW_QUANTIFICATION_LIMIT,
+                        Decimal("0.1"),
+                        "mg/L",
+                    ),
+                ),
+            ),
+        )
+        response = TestClient(create_app(compose_local_assessment(None))).post(
+            "/api/v1/scientific-records/review",
+            json={
+                "record": json.loads(encode_scientific_record(record)),
+                "required_inputs": ["concentration"],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["complete"])
+        self.assertEqual(response.json()["missing_inputs"], ["concentration"])
 
     def test_api_rejects_duplicate_required_inputs(self):
         record = ScientificRecord(
@@ -52,21 +86,55 @@ class ScientificReviewTests(unittest.TestCase):
         )
         response = TestClient(create_app(compose_local_assessment(None))).post(
             "/api/v1/scientific-records/review",
-            json={"record": json.loads(encode_scientific_record(record)), "required_inputs": ["mass", "mass"]},
+            json={
+                "record": json.loads(encode_scientific_record(record)),
+                "required_inputs": ["mass", "mass"],
+            },
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_api_rejects_non_string_required_input_without_internal_error(self):
+        record = ScientificRecord(
+            "experiment:bad-required",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
+            SourceMetadata("synthetic", "bad-required", "1", "Fixture"),
+        )
+        response = TestClient(create_app(compose_local_assessment(None))).post(
+            "/api/v1/scientific-records/review",
+            json={
+                "record": json.loads(encode_scientific_record(record)),
+                "required_inputs": [None],
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["error"]["code"], "invalid_request")
+
     def test_invalid_record_fails_safely(self):
         client = TestClient(create_app(compose_local_assessment(None)))
-        response = client.post("/api/v1/scientific-records/review", json={"record": {}, "required_inputs": ["mass"]})
+        response = client.post(
+            "/api/v1/scientific-records/review",
+            json={"record": {}, "required_inputs": ["mass"]},
+        )
         self.assertEqual(response.status_code, 400)
         self.assertNotIn("traceback", response.text.lower())
 
     def test_unknown_field_and_invalid_provenance_are_rejected(self):
         record = ScientificRecord(
-            "experiment:one", RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            "experiment:one",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
             SourceMetadata("synthetic", "one", "1", "Example"),
         )
         payload = json.loads(encode_scientific_record(record))
         client = TestClient(create_app(compose_local_assessment(None)))
         payload["acquired_at"] = "not-a-time"
-        self.assertEqual(client.post("/api/v1/scientific-records/review", json={"record": payload, "required_inputs": []}).status_code, 400)
+        self.assertEqual(
+            client.post(
+                "/api/v1/scientific-records/review",
+                json={"record": payload, "required_inputs": []},
+            ).status_code,
+            400,
+        )

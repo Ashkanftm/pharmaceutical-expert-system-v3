@@ -19,7 +19,9 @@ from pharma_expert.domain import (
 DSN = os.environ.get("PHARMA_TEST_POSTGRES_DSN")
 
 
-@unittest.skipUnless(DSN, "PHARMA_TEST_POSTGRES_DSN not set; PostgreSQL integration unavailable")
+@unittest.skipUnless(
+    DSN, "PHARMA_TEST_POSTGRES_DSN not set; PostgreSQL integration unavailable"
+)
 class PostgreSQLScientificRecordTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -32,6 +34,7 @@ class PostgreSQLScientificRecordTests(unittest.TestCase):
     def setUp(self):
         self.schema = "pharma_expert"
         from pharma_expert.infrastructure import postgres_repository
+
         self.original_schema = postgres_repository._SCHEMA
         postgres_repository._SCHEMA = f"pharma_expert_{uuid.uuid4().hex[:12]}"
         self.schema = postgres_repository._SCHEMA
@@ -39,6 +42,7 @@ class PostgreSQLScientificRecordTests(unittest.TestCase):
 
     def tearDown(self):
         from pharma_expert.infrastructure import postgres_repository
+
         with self.repository._connect() as connection, connection.cursor() as cursor:
             cursor.execute(f"DROP SCHEMA {self.schema} CASCADE")
         postgres_repository._SCHEMA = self.original_schema
@@ -46,10 +50,15 @@ class PostgreSQLScientificRecordTests(unittest.TestCase):
     @staticmethod
     def record(identifier="experiment:one"):
         return ScientificRecord(
-            identifier, RecordKind.EXPERIMENT, "1", RecordNature.MEASURED,
+            identifier,
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
             SourceMetadata("synthetic", "fixture", "1", "Synthetic fixture"),
-            values=(("amount", Quantity(Decimal("1.25"), "mg", "mass")),
-                    ("missing", MissingValue(MissingReason.NOT_MEASURED))),
+            values=(
+                ("amount", Quantity(Decimal("1.25"), "mg", "mass")),
+                ("missing", MissingValue(MissingReason.NOT_MEASURED)),
+            ),
         )
 
     def test_empty_migration_and_idempotent_reinitialization(self):
@@ -63,6 +72,17 @@ class PostgreSQLScientificRecordTests(unittest.TestCase):
         with self.assertRaises(DuplicateRecordError):
             self.repository.add_scientific_record(item)
         self.assertEqual(self.repository_type(DSN).get_scientific_record(item.id), item)
+
+    def test_indexed_identity_mismatch_is_rejected(self):
+        item = self.record()
+        self.repository.add_scientific_record(item)
+        with self.repository._connect() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                f"UPDATE {self.schema}.scientific_records SET version = %s WHERE id = %s",
+                ("2", item.id),
+            )
+        with self.assertRaisesRegex(ValueError, "identity is inconsistent"):
+            self.repository.get_scientific_record(item.id)
 
     def test_invalid_write_is_rejected_without_mutation(self):
         item = self.record()
@@ -85,7 +105,9 @@ class PostgreSQLScientificRecordTests(unittest.TestCase):
     def test_schema_constraints_reject_invalid_rows(self):
         with self.repository._connect() as connection, connection.cursor() as cursor:
             with self.assertRaises(Exception):
-                cursor.execute("INSERT INTO pharma_expert.scientific_records(id, version, record_json) VALUES ('bad', '1', '[]'::jsonb)")
+                cursor.execute(
+                    f"INSERT INTO {self.schema}.scientific_records(id, version, record_json) VALUES ('bad', '1', '[]'::jsonb)"
+                )
 
 
 if __name__ == "__main__":

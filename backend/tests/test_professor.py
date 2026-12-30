@@ -66,6 +66,17 @@ class ProfessorExecutionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CapabilityRegistry((first, first))
 
+        newer = CapabilityDefinition(
+            "capability_a",
+            "2.0",
+            "A v2",
+            "A newer capability",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        with self.assertRaises(ValueError):
+            CapabilityRegistry((first, newer))
+
     def test_executes_only_registered_capability_handler(self):
         definition = CapabilityDefinition(
             "echo",
@@ -79,9 +90,10 @@ class ProfessorExecutionTests(unittest.TestCase):
             CapabilityRegistry((definition,)),
             {"echo": lambda payload: payload["value"]},
         )
-        result = professor.execute(
-            ProfessorCommand("cmd-1", "echo", "run", {"value": "result"})
-        )
+        payload = {"value": "result"}
+        command = ProfessorCommand("cmd-1", "echo", "run", payload)
+        payload["value"] = "changed"
+        result = professor.execute(command)
         self.assertEqual(result.status, "completed")
         self.assertEqual(result.result, "result")
         self.assertEqual(result.capability_version, "1.0")

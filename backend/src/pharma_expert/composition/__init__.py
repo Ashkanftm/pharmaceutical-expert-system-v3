@@ -13,6 +13,7 @@ from pharma_expert.application.professor_capabilities import (
     review_claim_evidence_integrity_capability,
     review_record_capability,
 )
+from pharma_expert.domain.models import Evidence
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,

@@ -13,12 +13,12 @@ from pharma_expert.application.professor_capabilities import (
     review_claim_evidence_integrity_capability,
     review_record_capability,
 )
-from pharma_expert.domain.models import Evidence
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
     CapabilityState,
 )
+from pharma_expert.domain.models import Evidence
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 from pharma_expert.infrastructure.logging import configure_logging
 from pharma_expert.infrastructure.postgres_repository import (

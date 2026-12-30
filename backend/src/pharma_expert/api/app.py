@@ -507,8 +507,8 @@ def create_app(
         }
         detail_value: object = error.detail
         detail: dict[str, Any] = detail_value if isinstance(detail_value, dict) else {}
-        if error.status_code == 403:
-            code = str(detail.get("code", "forbidden")).lower()
+        if error.status_code == 403 and detail.get("code"):
+            code = str(detail["code"]).lower()
         message = (
             str(error.detail)
             if error.status_code == 400

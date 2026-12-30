@@ -1,63 +1,43 @@
-# Architecture index
+# Architecture Index
 
-## Current product-scope disposition (2026-12-21)
+The product architecture and current implementation are described in [Professor Architecture](PROFESSOR_ARCHITECTURE.md). This index is intentionally short; it does not duplicate component specifications or execution evidence.
 
-Owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` expands intended V3 scope to advisory patient-specific clinical decision support with professional review. The existing architecture and runtime have not yet been reconciled to that scope; no patient-data readiness or clinical capability is established. The focused impact register identifies affected existing component/WP identities and required gates. The 22-phase plan and existing identities remain unchanged.
+## Controlling sources
 
-## Current approval and specification status (2026-11-07)
-
-By explicit owner instruction dated 2026-11-07, D02 rev15.13 and D04 are OWNER APPROVED / ACCEPTED, and existing semantic traceability depth is accepted as sufficient. Technical specification completeness is the active workstream. The canonical inventory is [TECHNICAL_SPECIFICATION_REGISTER.csv](TECHNICAL_SPECIFICATION_REGISTER.csv); specifications are under [technical-specifications](technical-specifications/), with package mapping in [WORK_PACKAGE_READINESS_2026-11-07.md](WORK_PACKAGE_READINESS_2026-11-07.md) and readiness in [TECHNICAL_SPECIFICATION_ASSESSMENT_2026-11-07.md](TECHNICAL_SPECIFICATION_ASSESSMENT_2026-11-07.md). Source artifacts retain historical text. No implementation was performed.
-
-## Accepted WP-3.1 baseline (2026-10-31)
-
-**Status: FORMALLY ACCEPTED by the owner, 2026-10-31.** The approved WP-3.1 module-boundary and composition architecture in this index is the accepted architectural baseline. Acceptance covers module boundaries, composition ownership, API entry-point responsibilities, dependency direction, adapter contracts, boundary tests, and the verification evidence recorded in `reports/wp-3.1-module-boundaries-execution-report.md`. It applies only to WP-3.1 and does not accept unrelated work packages or claim unimplemented capabilities. The prior readiness recommendation is retained as historical evidence and superseded by the owner acceptance and final closure record.
-
-This baseline decision does not itself authorize unrelated scope expansion or change access, execution, protected-component, or future-approval controls. No replacement governance text or substantive scope additions/removals were specified.
-
-The separate subsequent owner delegation is recorded in `docs/DECISIONS.md` under **V3 owner project authority delegation (2026-10-31)**; it does not change the accepted WP-3.1 architecture.
-
-## Current WP-3.1 implementation (2026-10-31)
-
-`composition/` owns runtime construction, runtime configuration, and concrete dependency selection. `api/app.py` creates the default FastAPI app by requesting a runtime from composition; `api/local_server.py` requests a runtime when creating the local HTTP server and retains CLI, process-start, and server lifecycle responsibilities. API modules handle transport and request conversion without selecting concrete adapters. `application/` defines the workflow and repository contract; `infrastructure/` supplies configuration, logging, and SQLite implementations. `domain/` has no project-layer imports.
-
-The test suite checks declared imports with AST parsing, repository protocol conformance, composition calls from both API entry paths, and a real FastAPI request through an app created with the default composition path. The AST checks cannot discover arbitrary runtime behavior such as computed dynamic imports. See `reports/wp-3.1-module-boundaries-execution-report.md` for the current evidence and limitations.
+- **Requirements and Professor identity:** owner-approved Project Catalog v1.0 content reissue.
+- **Architecture and technical direction:** owner-approved D02 rev15.13 and D04 rev15.13.
+- **Execution order:** owner-adopted V3 Main Execution Plan rev1.1.
+- **Scope expansion:** `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` (advisory clinical decision support and real patient records are approved future scope, not current technical readiness).
+- **Engineering method:** [Software Execution First](../PROJECT_ENGINEERING_POLICY.md).
 
 ## Runtime shape
 
-V3 is one modular Python application in `backend/src/pharma_expert/`, with a separate frontend in `frontend/src/`. Package boundaries are code organization boundaries, not service boundaries. They do not imply processes, network calls, queues, or distributed infrastructure. Empty packages mark intentionally unimplemented responsibilities.
+One modular Python application under `backend/src/pharma_expert/`, with a React/TypeScript frontend under `frontend/`. Packages are logical boundaries, not deployed services.
 
-## Thirteen logical boundaries
+| Boundary | Runtime location | Current state |
+|---|---|---|
+| Request and transport | `api/` | Implemented; strict FastAPI request validation and local compatibility server |
+| Capability definitions | `domain/capabilities.py` | Implemented; immutable versioned definitions |
+| Professor execution kernel | `application/professor.py` | Initial implementation; explicit capability and operation dispatch, fail-closed gates |
+| Capability handlers | `application/professor_capabilities.py` | One executable structural scientific-record review |
+| Evidence and assessment | `domain/models.py`, `application/assessment_workflow.py` | Typed records and user-supplied evidence-linked assessments; not autonomous reasoning |
+| Scientific records | `domain/scientific_records.py` | Typed values, missingness, units, provenance and reconstruction contracts |
+| Source ingestion and retrieval | `integrations/` | Local text/HTML/DOCX/PDF ingestion and lexical candidate retrieval |
+| Persistence | `infrastructure/` | SQLite local adapter; PostgreSQL scientific-record adapter tested separately; not composed as the application-wide runtime |
+| Composition | `composition/` | Runtime and Professor construction |
+| Identity and authorization | `identity/` | Not implemented; protected operations remain gated |
+| Planning, synthesis, computation and reporting | `application/`, `scientific/`, `reporting/` | Partial or not implemented; see Professor Architecture |
 
-| # | Boundary and package/path | Responsibilities and public interfaces | Allowed dependencies / forbidden dependencies | Status | Future split criteria |
-|---|---|---|---|---|---|
-| 1 | Application configuration â€” `infrastructure/config.py` | `Settings`, `ConfigurationError`; validated runtime settings | Composition may consume it. Domain and workflow must not depend on configuration. | Implemented | Split if configuration grows into independently owned profiles or schemas. |
-| 2 | API and request handling â€” `api/` | `AssessmentApi`, FastAPI `app`, local request and server handlers; transport validation/conversion. `api/local_server.py` remains the local process entry point and owns HTTP server lifecycle/CLI behavior. | API may call workflow/application and domain constructors, and delegate runtime setup to composition. Concrete adapter selection and runtime configuration belong to composition. Domain must not import API. | Implemented; FastAPI and local HTTP entry points coexist | Split transport adapters if independently maintained; keep one application. |
-| 3 | Identity and authorization â€” `identity/` | Reserved package; no identity or authorization interface is defined | Future API/composition integration only. Must not make domain depend on transport or credentials. | Unimplemented intentionally; no auth behavior | Split only for an approved identity use case and explicit security design. |
-| 4 | Domain models â€” `domain/` (`models.py`, `evidence/`, `claims/`, `assessments/`) | Stable records and domain invariants; current public exports remain in `domain` | Standard library only; no API, configuration, persistence, integrations, AI orchestration, or application imports. | Implemented records in `models.py`; subpackages provide explicit map without duplicate models | Split models when independently cohesive domain rules justify it. |
-| 5 | Scientific computation â€” `scientific/` | Reserved package for future explicit computation contracts | May depend on domain value types; no API, configuration, persistence, integration, or AI orchestration dependencies. | Unimplemented intentionally; no algorithms | Split when a specified, validated computation has a stable contract. |
-| 6 | Scientific evidence and knowledge retrieval â€” `knowledge/` | Reserved package for retrieval contracts and evidence inputs | May depend on domain types; sources/adapters must remain outside domain and behind explicit contracts. | Unimplemented intentionally; no source or retrieval behavior | Split when approved sources, rights, provenance, and operational needs are specified. |
-| 7 | AI orchestration â€” `application/ai_port.py` | `AssessmentOrchestrator` protocol only | Application port may use generic request types; provider adapters belong in infrastructure/integrations. No provider calls are present. | Contract only; unimplemented | Split if orchestration has multiple stable use cases or independently maintained policies. |
-| 8 | Workflow execution â€” `application/assessment_workflow.py` | `AssessmentWorkflow`, `AssessmentRepository` protocol, in-memory adapter and workflow errors | Depends on domain and abstract ports; no transport or concrete persistence dependency. | Implemented | Split use cases by cohesive domain capability if growth requires it. |
-| 9 | Persistence â€” `infrastructure/` | SQLite adapter; `SQLiteAssessmentRepository`, storage errors; PostgreSQL is selected canonically in WP-2.2 but no runtime adapter is configured here | Adapters implement application ports and use domain records. Workflow/domain must not import concrete adapters. | SQLite implemented; PostgreSQL runtime unimplemented | Split adapter package if additional stores warrant independent maintenance. |
-| 10 | Audit and operational logging â€” `infrastructure/logging.py` | `JsonFormatter`, `configure_logging` for operational logs | Infrastructure/composition may emit operational events. No durable audit contract or database trail exists. | Operational JSON logging implemented; durable audit intentionally unimplemented | Define separately only after event, actor, retention, and correction semantics are approved. |
-| 11 | Reporting â€” `reporting/` | Reserved package for future reporting contract | May consume application/domain outputs; no API, persistence, or provider dependency in domain. | Unimplemented intentionally | Split when a specified report format, audience, and lifecycle exist. |
-| 12 | External integrations â€” `integrations/` | Reserved package for future external adapter contracts | Adapters may implement application ports; domain/workflow must not call external systems directly. | Unimplemented intentionally; no external calls | Split when an approved external system has a stable contract and operational requirements. |
-| 13 | Testing and fixtures â€” `backend/tests/` | unittest suites and synthetic fixtures, including `test_architecture_boundaries.py` | Tests may import runtime packages; runtime package must never import tests/fixtures. | Implemented outside runtime package | Separate fixture helpers only if reuse and maintenance justify it. |
+## Current capability truth
 
-`composition/` loads validated `Settings`, configures operational logging, and selects the in-memory or SQLite repository used by local assessment requests. The local server entry point creates and runs the loopback HTTP server; it remains responsible for server lifecycle and CLI/process behavior. `api/app.py` exposes the FastAPI application. No new process or service is introduced.
+The runtime exposes `GET /api/v1/professor/capabilities` and `POST /api/v1/professor/execute`.
 
-Dependency direction: API entry points â†’ application ports/use cases â†’ domain; composition â†’ application contracts/domain and selected infrastructure implementations; infrastructure adapters â†’ application ports and domain; reporting/scientific/knowledge capabilities may consume domain types through explicit contracts; integrations implement application ports. Domain is independent. Workflow is independent of transport and concrete storage. Only composition may select/configure concrete implementations. Tests are outside `src/`.
+- Executable: scientific-record structural completeness review.
+- Gated: patient-record processing and clinical recommendation generation.
+- Not implemented: free-text autonomous reasoning, LLM/provider orchestration, task-DAG planning, clinical validation and qualified-professional review workflow.
 
-Audit distinction: the current JSON logger is operational logging. It is not durable, append-only audit evidence and provides no database audit subsystem.
+No source document, specification, registry entry or successful test should be interpreted as proof of an unimplemented capability. Clinical scope approval is not patient-data readiness.
 
-## Phase 2 architecture candidate package and recovery result (2026-11-24)
+## Source of implementation truth
 
-The canonical derived package is indexed by [the Steps 28–39 closure ledger](../evidence/p2_01/PHASE2_STEPS28_39_CLOSURE_LEDGER_2026-11-24.md), [the cross-cutting foundation](technical-specifications/TS-V3-CROSS-CUTTING-FOUNDATION.md), and [the engineering decision record](technical-specifications/TS-V3-PHASE2-ENGINEERING-DECISIONS.md). It preserves Catalog v1.0, D02 rev15.13, D04 rev15.13, the plan, and A-01…A-17 identities. Generated evidence covers 865 reverse source units, 294 forward units, 595 component assignments, 418 AT references including all 243 weak links, 738 applicable atomic design duties/cases, and ten interface-control contracts.
-
-This is reusable candidate architecture and traceability evidence. Its 738 cases now have unique obligation-linked triggers, inputs, expected results, and pass criteria. Recovery self-review still found rule-based source classification, four allocation outcome classes with partly generic rationale, and broad verification oracles that may restate a duty without an operational measure. It therefore does not yet establish Step 39 readiness. Its verification cases are `NOT_RUN`; runtime implementation, PostgreSQL parity, scientific validation, Phase 3 readiness, and owner acceptance are not established. Unsupported orchestration, export, protected operations, and durable audit remain disabled until their typed ports and runtime controls exist.
-V.3 working design and scope: `docs/V3_WORKING_BASELINE.md`. First package criteria: `docs/V3_FIRST_IMPLEMENTATION_PACKAGE.md`. Optional persistence engineering interpretation: `docs/WP_V3_02_LOCAL_PERSISTENCE.md`. Requirement-to-component and selected invariant links: `evidence/subplan_a/v3_working_baseline/`. The 17-component D04 architecture is a historical design input, not a claim that all components are implemented.
-
-
-## Phase 5 parser dependency security remediation (2026-12-25)
-
-The existing pypdf integration is pinned at 7.4.2 following the advisory for 6.21.4. New ingestion runs expose their parser version in source provenance. Previously persisted content is not rewritten and does not inherit the new parser identity. The change remains within the existing A-06 ingestion adapter and SQLite source registry; it does not alter persistence schema or claim extraction equivalence. See the matching decision in ` + "`docs/DECISIONS.md`" + "` and ` + "`reports/latest_task_report.md`" + "` for evidence.
+Prefer current code, executable tests and CI results for implementation status. Use the owner-adopted Main Plan for sequence and the existing WP/technical specification for intended work. Historical readiness snapshots and prior implementation packages are not current runtime status. Do not duplicate them into new registers.

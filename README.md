@@ -31,6 +31,8 @@ On a POSIX shell, run the equivalent command:
 PYTHONPATH=backend/src python -m unittest discover -s backend/tests -v
 ```
 
+The optional live PostgreSQL adapter tests run when `PHARMA_TEST_POSTGRES_DSN` is set; CI supplies a PostgreSQL 17 service. Without that DSN, those integration tests are skipped. This validates the adapter only and does not claim that PostgreSQL is configured for the application runtime.
+
 Build a wheel with `python -m pip wheel --no-deps ./backend --wheel-dir dist`. The canonical FastAPI/Uvicorn service is started from the repository root with `python -m pharma_expert.api`; install the pinned project dependencies first (`uv sync --project backend --locked`). It binds to `127.0.0.1`. The existing standard-library compatibility server remains available as `python -m pharma_expert.api.local_server --port 8000` with its existing routes.
 
 ### Runnable FastAPI service (WP-3.2)

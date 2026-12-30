@@ -26,7 +26,9 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         source_content = "A synthetic source statement."
         digest = hashlib.sha256(source_content.encode("utf-8")).hexdigest()
         client = TestClient(create_app(authorization_port=AllowTestAuthorization()))
-        capabilities = client.get("/api/v1/professor/capabilities").json()["capabilities"]
+        capabilities = client.get("/api/v1/professor/capabilities").json()[
+            "capabilities"
+        ]
         definition = next(
             item
             for item in capabilities

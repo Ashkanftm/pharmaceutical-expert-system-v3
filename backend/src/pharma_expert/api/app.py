@@ -838,13 +838,20 @@ def create_app(
             )
             professor = application.state.professor
             plan = professor.plan(plan_request)
-            task_payloads = {
-                task.task_id: _prepare_professor_payload(
-                    task.capability_id,
-                    request.task_payloads[task.task_id],
+            ready_tasks = {
+                item.task.task_id: item.task
+                for item in plan.ordered_tasks
+                if item.readiness.value == "ready"
+            }
+            if set(request.task_payloads) != set(ready_tasks):
+                raise ValueError(
+                    "task_payloads must contain exactly the ready task IDs"
                 )
-                for task in request.tasks
-                if task.task_id in request.task_payloads
+            task_payloads = {
+                task_id: _prepare_professor_payload(
+                    task.capability_id, request.task_payloads[task_id]
+                )
+                for task_id, task in ready_tasks.items()
             }
             report = professor.execute_plan(plan, task_payloads, data_class)
             return {

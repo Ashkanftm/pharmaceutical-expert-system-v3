@@ -37,4 +37,4 @@ Work package mapping
 WP-A02 Phase 13: T01 typed result view, T02 error/accessibility/security states, T03 export and backend integration. No implementation performed.
 
 Status
-COMPLETE — VERIFICATION PENDING
+BASELINE SPECIFICATION RECORDED — CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING

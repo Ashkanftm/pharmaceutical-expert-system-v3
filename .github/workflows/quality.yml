@@ -34,6 +34,8 @@ jobs:
       - name: Install locked frontend dependencies
         working-directory: frontend
         run: npm ci --include=dev
+      - name: Verify repository ignore rules
+        run: python tools/check_gitignore.py
       - name: Run repository validation
         run: uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py
       - name: Verify validator failure propagation

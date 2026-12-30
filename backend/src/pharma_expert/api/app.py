@@ -242,6 +242,15 @@ class ProfessorEvidenceConflictRequest(StrictRequest):
     description: str = Field(min_length=1, max_length=8192)
 
 
+class ProfessorEvidenceQualificationRequest(StrictRequest):
+    evidence: ProfessorEvidenceRequest
+    proposition: str = Field(min_length=1, max_length=8192)
+    source_content: str | None = Field(default=None, max_length=500000)
+    method_id: str | None = Field(default=None, max_length=256)
+    method_description: str | None = Field(default=None, max_length=4096)
+    limitations: list[str] = Field(default_factory=list, max_length=50)
+
+
 class ProfessorTaskRequest(StrictRequest):
     task_id: str = Field(min_length=1, max_length=128)
     objective: str = Field(min_length=1, max_length=2048)
@@ -343,6 +352,39 @@ def _prepare_professor_payload(
         except (TypeError, ValueError) as error:
             raise HTTPException(
                 status_code=400, detail="Invalid evidence-integrity payload."
+            ) from error
+    elif capability_id == "evidence_qualification_screening":
+        try:
+            request = ProfessorEvidenceQualificationRequest.model_validate(raw_payload)
+            item = request.evidence
+            evidence = Evidence(
+                item.id,
+                item.kind,
+                item.summary,
+                Provenance(
+                    item.provenance.source_title,
+                    item.provenance.source_uri,
+                    item.provenance.retrieved_at,
+                    item.provenance.locator,
+                    item.provenance.source_version,
+                    item.provenance.source_digest,
+                    item.provenance.processing_context,
+                ),
+                item.recorded_at or datetime.now(UTC),
+                item.status,
+                item.supersedes_evidence_id,
+            )
+            payload = {
+                "evidence": evidence,
+                "proposition": request.proposition,
+                "source_content": request.source_content,
+                "method_id": request.method_id,
+                "method_description": request.method_description,
+                "limitations": tuple(request.limitations),
+            }
+        except (TypeError, ValueError) as error:
+            raise HTTPException(
+                status_code=400, detail="Invalid evidence-qualification payload."
             ) from error
     elif capability_id == "scientific_record_completeness_review":
         record_payload = payload.get("record")

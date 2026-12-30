@@ -361,6 +361,130 @@ class ProfessorExecutionTests(unittest.TestCase):
                 TaskPlanRequest("plan-depth", "Bounded plan", tuple(tasks))
             )
 
+    def test_professor_executes_task_dag_and_blocks_only_failed_dependents(self):
+        def fail_handler(payload):
+            raise RuntimeError("synthetic handler failure")
+
+        definitions = (
+            CapabilityDefinition(
+                "echo",
+                "1.0",
+                "Echo",
+                "Return a supplied value.",
+                CapabilityState.AVAILABLE,
+                ("run",),
+            ),
+            CapabilityDefinition(
+                "fail",
+                "1.0",
+                "Failure fixture",
+                "Raise a controlled failure.",
+                CapabilityState.AVAILABLE,
+                ("run",),
+            ),
+        )
+        professor = Professor(
+            CapabilityRegistry(definitions),
+            {
+                "echo": lambda payload: payload["value"],
+                "fail": fail_handler,
+            },
+        )
+        tasks = (
+            TaskNode(
+                "a-success",
+                "Complete the first task",
+                "echo",
+                "run",
+                (),
+                (),
+                ("a-result",),
+                ("handler returns",),
+                "Stop on handler failure",
+            ),
+            TaskNode(
+                "b-failure",
+                "Run the controlled failing task",
+                "fail",
+                "run",
+                ("a-success",),
+                ("a-result",),
+                ("b-result",),
+                ("handler completes",),
+                "Stop on handler failure",
+            ),
+            TaskNode(
+                "c-independent",
+                "Complete an independent task",
+                "echo",
+                "run",
+                (),
+                (),
+                ("c-result",),
+                ("handler returns",),
+                "Stop on handler failure",
+            ),
+            TaskNode(
+                "d-dependent",
+                "Do not run after failed prerequisite",
+                "echo",
+                "run",
+                ("b-failure",),
+                ("b-result",),
+                ("d-result",),
+                ("prerequisite completed",),
+                "Stop when prerequisite fails",
+            ),
+        )
+        plan = professor.plan(
+            TaskPlanRequest("plan-exec-1", "Execute a bounded task DAG", tasks)
+        )
+        report = professor.execute_plan(
+            plan,
+            {
+                "a-success": {"value": "A"},
+                "b-failure": {},
+                "c-independent": {"value": "C"},
+                "d-dependent": {"value": "D"},
+            },
+            ProfessorDataClass.SYNTHETIC,
+        )
+        self.assertEqual(report.status.value, "partial")
+        results = {item.task_id: item for item in report.items}
+        self.assertEqual(results["a-success"].status.value, "completed")
+        self.assertEqual(results["a-success"].response.result, "A")
+        self.assertEqual(results["b-failure"].status.value, "failed")
+        self.assertEqual(results["b-failure"].error_code, "HANDLER_FAILURE")
+        self.assertEqual(results["c-independent"].status.value, "completed")
+        self.assertEqual(results["c-independent"].response.result, "C")
+        self.assertEqual(results["d-dependent"].status.value, "blocked")
+        self.assertEqual(results["d-dependent"].error_code, "DEPENDENCY_NOT_COMPLETED")
+
+    def test_professor_task_execution_rejects_missing_or_unknown_payloads(self):
+        professor = compose_professor()
+        task = TaskNode(
+            "review",
+            "Review a scientific record",
+            "scientific_record_completeness_review",
+            "review",
+            (),
+            (),
+            (),
+            ("required fields checked",),
+            "Stop if record invalid",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("plan-payloads", "Review one record", (task,))
+        )
+        with self.assertRaises(ValueError):
+            professor.execute_plan(plan, {}, ProfessorDataClass.SYNTHETIC)
+        with self.assertRaises(ValueError):
+            professor.execute_plan(
+                plan,
+                {"review": {}, "unknown": {}},
+                ProfessorDataClass.SYNTHETIC,
+            )
+
     def test_http_planner_returns_blocked_reason_without_execution(self):
         from pharma_expert.api.app import create_app
 

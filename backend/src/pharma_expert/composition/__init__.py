@@ -20,6 +20,7 @@ from pharma_expert.infrastructure.postgres_repository import (
     PostgreSQLScientificRecordRepository,
 )
 from pharma_expert.infrastructure.sqlite_repository import SQLiteAssessmentRepository
+from pharma_expert.integrations import LocalSourceRegistry, retrieve_local_chunks
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +31,7 @@ class LocalAssessmentRuntime:
     storage_mode: str
 
 
-def compose_professor() -> Professor:
+def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Professor:
     """Compose the currently executable Professor capability set."""
     registry = CapabilityRegistry(
         (
@@ -48,6 +49,22 @@ def compose_professor() -> Professor:
                 limitations=(
                     "Structural completeness does not establish scientific validity.",
                     "This capability does not generate clinical recommendations.",
+                ),
+            ),
+            CapabilityDefinition(
+                capability_id="local_source_candidate_retrieval",
+                version="1.0.0",
+                title="Local source candidate retrieval",
+                description=(
+                    "Retrieve relevant chunks from explicitly registered current "
+                    "local scientific sources."
+                ),
+                state=CapabilityState.PARTIAL,
+                operations=("search",),
+                catalog_refs=("L02-S03-C02",),
+                limitations=(
+                    "Lexical relevance is not evidence qualification or scientific validation.",
+                    "Only registered current local source versions are searched.",
                 ),
             ),
             CapabilityDefinition(
@@ -86,10 +103,52 @@ def compose_professor() -> Professor:
             ),
         )
     )
-    return Professor(
-        registry,
-        {"scientific_record_completeness_review": review_record_capability},
-    )
+    handlers = {
+        "scientific_record_completeness_review": review_record_capability,
+    }
+    if source_registry is not None:
+        def search_registered_sources(payload: Mapping[str, object]) -> object:
+            source_id = payload.get("source_id")
+            query = payload.get("query")
+            limit = payload.get("limit", 10)
+            if not isinstance(source_id, str) or not source_id.strip():
+                raise ValueError("source_id must be nonblank text")
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError("query must be nonblank text")
+            if not isinstance(limit, int) or isinstance(limit, bool):
+                raise ValueError("limit must be an integer")
+            registrations = source_registry.list_versions(source_id)
+            chunks = tuple(
+                chunk
+                for registration in registrations
+                if registration.status == "current"
+                for chunk in registration.source.chunks
+            )
+            result = retrieve_local_chunks(chunks, query, limit=limit)
+            return {
+                "method_version": result.method_version,
+                "query": result.query,
+                "hits": [
+                    {
+                        "chunk_id": hit.chunk_id,
+                        "source_id": hit.source_id,
+                        "source_version": hit.source_version,
+                        "source_sha256": hit.source_sha256,
+                        "parser_version": hit.parser_version,
+                        "locator": hit.locator,
+                        "byte_start": hit.byte_start,
+                        "byte_end": hit.byte_end,
+                        "text": hit.text,
+                        "matched_terms": list(hit.matched_terms),
+                        "score": hit.score,
+                    }
+                    for hit in result.hits
+                ],
+                "limitation": result.limitation,
+            }
+
+        handlers["local_source_candidate_retrieval"] = search_registered_sources
+    return Professor(registry, handlers)
 
 
 def load_settings(environ: Mapping[str, str] | None = None) -> Settings:

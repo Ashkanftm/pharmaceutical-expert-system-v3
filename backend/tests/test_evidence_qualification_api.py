@@ -8,6 +8,7 @@ from pharma_expert.application.authorization import (
     AuthorizationDecision,
     AuthorizationOutcome,
 )
+from pharma_expert.integrations import ingest_local_text
 
 
 class AllowTestAuthorization:
@@ -25,7 +26,16 @@ class EvidenceQualificationApiTests(unittest.TestCase):
     def test_api_exposes_conservative_evidence_screening(self):
         source_content = "A synthetic source statement."
         digest = hashlib.sha256(source_content.encode("utf-8")).hexdigest()
-        client = TestClient(create_app(authorization_port=AllowTestAuthorization()))
+        app = create_app(authorization_port=AllowTestAuthorization())
+        registered_source = ingest_local_text(
+            source_id="science:qualification-1",
+            version="v1",
+            acquired_at="2026-12-30T10:00:00Z",
+            content=source_content.encode("utf-8"),
+            declared_source_class="synthetic_test",
+        )
+        app.state.source_registry.register(registered_source)
+        client = TestClient(app)
         capabilities = client.get("/api/v1/professor/capabilities").json()[
             "capabilities"
         ]
@@ -56,6 +66,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
                             "source_digest": digest,
                         },
                     },
+                    "source_id": "science:qualification-1",
                     "proposition": "A proposition requiring review.",
                     "source_content": source_content,
                     "method_id": "synthetic-method-v1",
@@ -69,7 +80,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         self.assertEqual(result["status"], "needs_review")
         criteria = {item["criterion_id"]: item for item in result["criteria"]}
         self.assertEqual(criteria["content_digest_consistency"]["status"], "pass")
-        self.assertEqual(criteria["source_binding"]["status"], "unknown")
+        self.assertEqual(criteria["source_binding"]["status"], "pass")
         self.assertEqual(criteria["provenance_completeness"]["status"], "pass")
         self.assertEqual(criteria["proposition_relevance"]["status"], "unknown")
         self.assertEqual(criteria["methodology_validity"]["status"], "unknown")

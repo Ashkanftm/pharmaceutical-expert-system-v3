@@ -9,6 +9,7 @@ from pharma_expert.application import (
     Professor,
 )
 from pharma_expert.application.professor_capabilities import (
+    qualify_evidence_capability,
     review_claim_evidence_integrity_capability,
     review_record_capability,
 )
@@ -74,6 +75,23 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 ),
             ),
             CapabilityDefinition(
+                capability_id="evidence_qualification_screening",
+                version="1.0.0",
+                title="Evidence qualification screening",
+                description=(
+                    "Screen source provenance and content digest integrity, "
+                    "while explicitly retaining semantic and methodological unknowns."
+                ),
+                state=CapabilityState.PARTIAL,
+                operations=("qualify",),
+                catalog_refs=("L02-S03-C01", "L02-S03-C02", "L02-S04-C01"),
+                limitations=(
+                    "Proposition relevance and methodological validity are not evaluated.",
+                    "A needs_review result is not positive scientific qualification.",
+                    "This capability does not establish scientific truth or clinical suitability.",
+                ),
+            ),
+            CapabilityDefinition(
                 capability_id="local_source_candidate_retrieval",
                 version="1.0.0",
                 title="Local source candidate retrieval",
@@ -128,6 +146,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
     handlers = {
         "scientific_record_completeness_review": review_record_capability,
         "evidence_claim_integrity_review": review_claim_evidence_integrity_capability,
+        "evidence_qualification_screening": qualify_evidence_capability,
     }
     if source_registry is not None:
         registered_sources = source_registry

@@ -8,8 +8,8 @@ from typing import Protocol
 
 from pharma_expert.application.task_planner import (
     TaskPlan,
-    TaskPlanRequest,
     TaskPlanner,
+    TaskPlanRequest,
 )
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,

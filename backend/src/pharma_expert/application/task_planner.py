@@ -148,9 +148,7 @@ class TaskPlanner:
                 for dependency in task.depends_on
             ):
                 reasons.append("one or more prerequisite tasks are blocked")
-            readiness = (
-                TaskReadiness.BLOCKED if reasons else TaskReadiness.READY
-            )
+            readiness = TaskReadiness.BLOCKED if reasons else TaskReadiness.READY
             planned[task_id] = PlannedTask(task, readiness, tuple(reasons))
 
         ordered = tuple(planned[task_id] for task_id in ordered_ids)

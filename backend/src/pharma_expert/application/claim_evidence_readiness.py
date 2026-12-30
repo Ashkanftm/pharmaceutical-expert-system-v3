@@ -62,7 +62,9 @@ def review_claim_evidence_readiness(
         not isinstance(item, EvidenceQualificationReport)
         for item in qualification_reports
     ):
-        raise TypeError("qualification_reports must be a tuple of qualification reports")
+        raise TypeError(
+            "qualification_reports must be a tuple of qualification reports"
+        )
     report_ids = tuple(item.evidence_id for item in qualification_reports)
     if len(report_ids) != len(set(report_ids)):
         raise ValueError("qualification report evidence IDs must be unique")

@@ -441,7 +441,9 @@ class ProfessorExecutionTests(unittest.TestCase):
                     "evidence-missing", "claim-2", EvidenceRelationshipType.QUALIFIES
                 ),
                 EvidenceClaimRelationship(
-                    "evidence-retracted", "claim-2", EvidenceRelationshipType.CONTRADICTS
+                    "evidence-retracted",
+                    "claim-2",
+                    EvidenceRelationshipType.CONTRADICTS,
                 ),
             ),
         )

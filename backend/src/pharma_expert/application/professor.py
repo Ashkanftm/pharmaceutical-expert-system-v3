@@ -10,7 +10,6 @@ from pharma_expert.application.task_planner import (
     TaskPlan,
     TaskPlanner,
     TaskPlanRequest,
-    PlannedTask,
     TaskReadiness,
 )
 from pharma_expert.domain.capabilities import (
@@ -169,7 +168,6 @@ class Professor:
             raise TypeError("each task payload must be a mapping")
 
         completed: set[str] = set()
-        outcomes: dict[str, TaskExecutionStatus] = {}
         items: list[TaskExecutionItem] = []
         for planned in plan.ordered_tasks:
             task = planned.task
@@ -220,7 +218,6 @@ class Professor:
                         "HANDLER_FAILURE",
                         "The capability handler failed; inspect service logs.",
                     )
-            outcomes[task.task_id] = item.status
             items.append(item)
 
         completed_count = sum(
@@ -228,9 +225,6 @@ class Professor:
         )
         failed_count = sum(
             item.status is TaskExecutionStatus.FAILED for item in items
-        )
-        blocked_count = sum(
-            item.status is TaskExecutionStatus.BLOCKED for item in items
         )
         if completed_count == len(items):
             status = TaskPlanExecutionStatus.COMPLETED

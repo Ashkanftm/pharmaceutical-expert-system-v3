@@ -786,28 +786,6 @@ def create_app(
         request: ProfessorExecutePlanRequest,
     ) -> dict[str, Any]:
         """Execute a bounded capability DAG with dependency-aware partial results."""
-        authorization = application.state.authorization.authorize(
-            AuthorizationRequest(
-                request.request_id,
-                None,
-                None,
-                "execute",
-                "professor_task_plan",
-                request.request_id,
-                "task_plan_execution",
-                "deny-all-v1",
-            )
-        )
-        if authorization.outcome is not AuthorizationOutcome.PERMIT:
-            raise HTTPException(
-                status_code=403,
-                detail={
-                    "code": authorization.reason_code,
-                    "message": authorization.message,
-                    "decision_id": authorization.decision_id,
-                    "policy_version": authorization.policy_version,
-                },
-            )
         try:
             data_class = ProfessorDataClass(request.data_class)
         except ValueError as error:
@@ -844,6 +822,37 @@ def create_app(
                 raise ValueError(
                     "task_payloads must contain exactly the ready task IDs"
                 )
+            authorization_decisions = []
+            for task_id, task in ready_tasks.items():
+                authorization = application.state.authorization.authorize(
+                    AuthorizationRequest(
+                        request.request_id,
+                        None,
+                        None,
+                        task.operation,
+                        "professor_capability",
+                        task.capability_id,
+                        task.capability_id,
+                        "deny-all-v1",
+                    )
+                )
+                if authorization.outcome is not AuthorizationOutcome.PERMIT:
+                    raise HTTPException(
+                        status_code=403,
+                        detail={
+                            "code": authorization.reason_code,
+                            "message": authorization.message,
+                            "decision_id": authorization.decision_id,
+                            "policy_version": authorization.policy_version,
+                        },
+                    )
+                authorization_decisions.append(
+                    {
+                        "task_id": task_id,
+                        "decision_id": authorization.decision_id,
+                        "policy_version": authorization.policy_version,
+                    }
+                )
             task_payloads = {
                 task_id: _prepare_professor_payload(
                     task.capability_id, request.task_payloads[task_id]
@@ -853,7 +862,7 @@ def create_app(
             report = professor.execute_plan(plan, task_payloads, data_class)
             return {
                 "request_id": report.request_id,
-                "authorization_decision_id": authorization.decision_id,
+                "authorization_decisions": authorization_decisions,
                 "status": report.status.value,
                 "acceptance_checks_evaluated": report.acceptance_checks_evaluated,
                 "tasks": [

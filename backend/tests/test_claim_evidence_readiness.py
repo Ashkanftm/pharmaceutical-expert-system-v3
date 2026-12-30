@@ -21,7 +21,9 @@ from pharma_expert.domain.models import (
 
 
 class ClaimEvidenceReadinessTests(unittest.TestCase):
-    def make_evidence(self, evidence_id: str = "e-1") -> Evidence:
+    def make_evidence(
+        self, evidence_id: str = "e-1", version: str = "v1"
+    ) -> Evidence:
         content = "A registered source statement."
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return Evidence(
@@ -33,7 +35,7 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
                 f"urn:test:{evidence_id}",
                 datetime(2026, 12, 30, tzinfo=UTC),
                 "line:1",
-                "v1",
+                version,
                 digest,
             ),
             status=EvidenceStatus.CURRENT,
@@ -100,7 +102,7 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
 
     def test_report_for_different_provenance_is_invalid(self):
         evidence = self.make_evidence()
-        other = self.make_evidence()
+        other = self.make_evidence(version="v2")
         report = self.qualified_report(other)
         readiness = review_claim_evidence_readiness(
             self.make_claim(evidence.id), (evidence,), (report,)

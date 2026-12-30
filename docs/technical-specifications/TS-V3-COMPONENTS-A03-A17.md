@@ -76,11 +76,13 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Purpose/responsibility:** Maintain distinct claims, typed evidence relationships, versioned assessments and explicit conflicts; prevent claim self-authentication.
 
-**Scope/interface/data:** ClaimEvidenceLink carries relation type and locator. Assessment carries version, scope, evidence refs, method, outcome, rationale and uncertainty. Conflict carries compared source refs, type and disposition.
+**Current implementation:** `domain/models.py` defines Claim, Evidence, EvidenceClaimRelationship, EvidenceConflict and Assessment. `application/assessment_workflow.py` records evidence-linked assessments supplied by the caller. `application/evidence_integrity.py` checks claim/evidence reference integrity, missing and superseded/retracted evidence, conflict references and presence of optional source-version/digest/locator fields. The Professor exposes this through the `evidence_claim_integrity_review` capability and the generic execution API.
 
-**Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite.
+**Current limitations:** The review is structural only. It does not assess evidence strength/quality, infer support or contradiction from source text, resolve conflicts, synthesize claims or autonomously create assessments. Provenance gaps are reported separately from link status because those metadata fields are optional in the current model.
 
-**Acceptance/verification:** Referential integrity, link-to-claim constraints, conflict round-trip, version history and atomic rollback. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** Domain types partially exist; full service contract specified, verification pending.
+**Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite. The current data-class field is caller-declared, not a verified patient-data classifier.
+
+**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness and API execution. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIALLY IMPLEMENTED — CI VERIFICATION PENDING.
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 

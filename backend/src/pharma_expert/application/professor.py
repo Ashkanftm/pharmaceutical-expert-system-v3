@@ -20,6 +20,7 @@ from pharma_expert.domain.capabilities import (
 
 class ProfessorDataClass(StrEnum):
     """Caller-declared data class; it is not a patient-data classifier."""
+
     GENERAL_SCIENTIFIC = "general_scientific"
     SYNTHETIC = "synthetic"
     PATIENT = "patient"

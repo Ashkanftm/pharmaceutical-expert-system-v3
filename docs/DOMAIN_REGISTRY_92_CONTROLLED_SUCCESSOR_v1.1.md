@@ -11,6 +11,20 @@ This supporting inventory keeps stable IDs D-001 through D-092 and does not amen
 
 ## Authority and use
 
+## Primary structural assessment — 2026-12-30
+
+The candidate CSV was inspected directly. Results:
+
+- 92 data rows; IDs D-001 through D-092 are unique and sequential.
+- 92 unique canonical names; no blank values in the 12 defined fields.
+- The current Catalog mapping CSV contains 3 exact-name matches marked for review and 89 rows with no defensible mapping.
+- The dependency field has one repeated value across all 92 rows. Boundaries, lifecycle stages, relationships, component profiles, and verification expectations each have eight distinct patterns, indicating family-level templates rather than 92 individually differentiated contracts.
+- All 92 rows remain `REGISTERED_DESIGNED_NOT_IMPLEMENTED`.
+
+**Disposition:** Structural completeness is verified; semantic adequacy, Catalog mapping, and owner acceptance are not. This candidate must not be used to claim O29/O30 closure, implemented domain capability, or acceptance. Continue with targeted family-level semantic assessment and row-level Catalog mapping; do not generate another descriptive inventory.
+
+
+
 This registry is a supporting inventory for the owner-directed 92-domain succession. V2 Project Catalog v1.0 remains the requirements baseline and D02 rev15.13 remains architecture/technical direction. Activation does not amend either source, establish implementation/verification/acceptance, enable clinical processing, or establish that this inventory fully satisfies Catalog paragraph 240.
 
 ## O29/O30 disposition

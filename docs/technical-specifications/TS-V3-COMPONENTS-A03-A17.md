@@ -158,7 +158,7 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 **Purpose/responsibility:** Provide versioned domain templates and schemas for approved pharmaceutical lifecycle contexts, including advisory clinical-support contexts only after the required technical safeguards and qualified-professional review are active.
 
-**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed educational operations, source/evidence refs, limitations and prerequisites. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
+**Scope/interface/data:** Pack has stable ID/version, stage, domain terms, entity schemas, allowed pharmaceutical operations within the approved V3 scope, source/evidence refs, limitations and prerequisites; patient-specific clinical operations remain disabled until their technical safeguards and qualified-professional review are verified. Unknown stage or missing knowledge returns explicit unavailable/blocked. No fabricated default.
 
 **Rules/boundary:** The former prohibition on clinical recommendations is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; any future pack must preserve advisory output/professional review and must not assert clinical or regulated validation without evidence. Pack content is versioned and traced using existing accepted depth; new semantic atomization is not part of this task. Contract reconciliation remains required before implementation.
 

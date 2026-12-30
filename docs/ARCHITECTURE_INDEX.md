@@ -25,7 +25,7 @@ One modular Python application under `backend/src/pharma_expert/`, with a React/
 | Source ingestion and retrieval | `integrations/` | Local text/HTML/DOCX/PDF ingestion and lexical candidate retrieval |
 | Persistence | `infrastructure/` | SQLite local adapter; PostgreSQL scientific-record adapter tested separately; not composed as the application-wide runtime |
 | Composition | `composition/` | Runtime and Professor construction |
-| Identity and authorization | `identity/` | Not implemented; protected operations remain gated |
+| Identity and authorization | `application/authorization.py`, `identity/` | Typed A-12 request/decision port and default-deny execution gate exist; authenticated principal, policy store and scoped grants are not implemented |
 | Planning, synthesis, computation and reporting | `application/`, `scientific/`, `reporting/` | Partial or not implemented; see Professor Architecture |
 
 ## Current capability truth
@@ -37,7 +37,7 @@ The runtime exposes `GET /api/v1/professor/capabilities`, `POST /api/v1/professo
 - Gated: patient-record processing and clinical recommendation generation.
 - Not implemented: free-text autonomous reasoning, LLM/provider orchestration, clinical validation and qualified-professional review workflow. The task planner is implemented as a deterministic bounded DAG builder, but has no execution scheduler or durable lifecycle.
 
-No source document, specification, registry entry or successful test should be interpreted as proof of an unimplemented capability. The API data_class is caller-declared, not a PHI classifier; clinical scope approval is not patient-data readiness.
+No source document, specification, registry entry or successful test should be interpreted as proof of an unimplemented capability. Default API execution is denied until a real authorization port is injected. The API data_class is caller-declared, not a PHI classifier; clinical scope approval is not patient-data readiness.
 
 ## Source of implementation truth
 

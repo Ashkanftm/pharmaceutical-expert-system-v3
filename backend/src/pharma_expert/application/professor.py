@@ -10,6 +10,8 @@ from pharma_expert.application.task_planner import (
     TaskPlan,
     TaskPlanner,
     TaskPlanRequest,
+    PlannedTask,
+    TaskReadiness,
 )
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
@@ -79,6 +81,35 @@ class ProfessorResponse:
     professional_review_required: bool
 
 
+class TaskExecutionStatus(StrEnum):
+    COMPLETED = "completed"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+
+
+class TaskPlanExecutionStatus(StrEnum):
+    COMPLETED = "completed"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    BLOCKED = "blocked"
+
+
+@dataclass(frozen=True, slots=True)
+class TaskExecutionItem:
+    task_id: str
+    status: TaskExecutionStatus
+    response: ProfessorResponse | None
+    error_code: str | None = None
+    error_message: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TaskPlanExecutionReport:
+    request_id: str
+    status: TaskPlanExecutionStatus
+    items: tuple[TaskExecutionItem, ...]
+
+
 class CapabilityHandler(Protocol):
     def __call__(self, payload: Mapping[str, object]) -> object: ...
 
@@ -101,6 +132,117 @@ class Professor:
     def plan(self, request: TaskPlanRequest) -> TaskPlan:
         """Create a bounded task DAG without executing any task."""
         return self._planner.plan(request)
+
+    def execute_plan(
+        self,
+        plan: TaskPlan,
+        payloads: Mapping[str, Mapping[str, object]],
+        data_class: ProfessorDataClass,
+    ) -> TaskPlanExecutionReport:
+        """Execute a validated DAG in order, preserving independent task progress."""
+        if not isinstance(plan, TaskPlan):
+            raise TypeError("plan must be a TaskPlan")
+        if not isinstance(payloads, Mapping):
+            raise TypeError("payloads must be a mapping")
+        if not isinstance(data_class, ProfessorDataClass):
+            raise TypeError("data_class must be a ProfessorDataClass")
+
+        request = TaskPlanRequest(
+            plan.request_id,
+            plan.objective,
+            tuple(item.task for item in plan.ordered_tasks),
+        )
+        canonical_plan = self.plan(request)
+        if canonical_plan != plan:
+            raise ValueError("task plan does not match the current Professor registry")
+
+        ready_ids = {
+            item.task.task_id
+            for item in plan.ordered_tasks
+            if item.readiness is TaskReadiness.READY
+        }
+        if set(payloads) != ready_ids:
+            raise ValueError(
+                "payloads must contain exactly one entry for each ready task"
+            )
+        if any(not isinstance(value, Mapping) for value in payloads.values()):
+            raise TypeError("each task payload must be a mapping")
+
+        completed: set[str] = set()
+        outcomes: dict[str, TaskExecutionStatus] = {}
+        items: list[TaskExecutionItem] = []
+        for planned in plan.ordered_tasks:
+            task = planned.task
+            if planned.readiness is TaskReadiness.BLOCKED:
+                item = TaskExecutionItem(
+                    task.task_id,
+                    TaskExecutionStatus.BLOCKED,
+                    None,
+                    "PLAN_BLOCKED",
+                    "; ".join(planned.blocked_reasons),
+                )
+            elif any(dependency not in completed for dependency in task.depends_on):
+                item = TaskExecutionItem(
+                    task.task_id,
+                    TaskExecutionStatus.BLOCKED,
+                    None,
+                    "DEPENDENCY_NOT_COMPLETED",
+                    "One or more prerequisite tasks did not complete.",
+                )
+            else:
+                try:
+                    response = self.execute(
+                        ProfessorCommand(
+                            f"{plan.request_id}:{task.task_id}",
+                            task.capability_id,
+                            task.operation,
+                            payloads[task.task_id],
+                            data_class,
+                        )
+                    )
+                    item = TaskExecutionItem(
+                        task.task_id, TaskExecutionStatus.COMPLETED, response
+                    )
+                    completed.add(task.task_id)
+                except ProfessorExecutionError as error:
+                    item = TaskExecutionItem(
+                        task.task_id,
+                        TaskExecutionStatus.FAILED,
+                        None,
+                        type(error).__name__,
+                        str(error),
+                    )
+                except Exception:
+                    item = TaskExecutionItem(
+                        task.task_id,
+                        TaskExecutionStatus.FAILED,
+                        None,
+                        "HANDLER_FAILURE",
+                        "The capability handler failed; inspect service logs.",
+                    )
+            outcomes[task.task_id] = item.status
+            items.append(item)
+
+        completed_count = sum(
+            item.status is TaskExecutionStatus.COMPLETED for item in items
+        )
+        failed_count = sum(
+            item.status is TaskExecutionStatus.FAILED for item in items
+        )
+        blocked_count = sum(
+            item.status is TaskExecutionStatus.BLOCKED for item in items
+        )
+        if completed_count == len(items):
+            status = TaskPlanExecutionStatus.COMPLETED
+        elif completed_count == 0 and failed_count == 0:
+            status = TaskPlanExecutionStatus.BLOCKED
+        elif failed_count == 0:
+            status = TaskPlanExecutionStatus.PARTIAL
+        elif completed_count == 0:
+            status = TaskPlanExecutionStatus.FAILED
+        else:
+            status = TaskPlanExecutionStatus.PARTIAL
+        return TaskPlanExecutionReport(plan.request_id, status, tuple(items))
 
     @property
     def capabilities(self) -> tuple[CapabilityDefinition, ...]:

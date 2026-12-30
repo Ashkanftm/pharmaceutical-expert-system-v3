@@ -493,7 +493,6 @@ def create_app(
     ) -> JSONResponse:
         code = {
             400: "invalid_request",
-            403: "forbidden",
             409: "conflict",
             404: "not_found",
             405: "method_not_allowed",

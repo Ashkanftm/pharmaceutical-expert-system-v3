@@ -416,8 +416,8 @@ def _prepare_professor_payload(
             ) from error
     elif capability_id == "evidence_qualification_screening":
         try:
-            qualification_request = ProfessorEvidenceQualificationRequest.model_validate(
-                raw_payload
+            qualification_request = (
+                ProfessorEvidenceQualificationRequest.model_validate(raw_payload)
             )
             item = qualification_request.evidence
             evidence = Evidence(

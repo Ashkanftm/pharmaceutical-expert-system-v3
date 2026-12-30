@@ -120,9 +120,7 @@ class Professor:
             )
         handler = self._handlers.get(definition.capability_id)
         if handler is None:
-            raise CapabilityNotExecutableError(
-                "capability has no executable handler"
-            )
+            raise CapabilityNotExecutableError("capability has no executable handler")
         result = handler(command.payload)
         return ProfessorResponse(
             command.command_id,

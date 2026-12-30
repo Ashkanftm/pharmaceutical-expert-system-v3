@@ -1,6 +1,8 @@
-﻿STATUS_METADATA: CURRENT; VERSION: 1.0; DATE: 2026-12-27; REGISTER: reports/DOCUMENT_STATUS_REGISTER.md
+﻿STATUS_METADATA: CURRENT; VERSION: 1.1; DATE: 2026-12-30; ORIGINAL_ASSESSMENT_DATE: 2026-12-27; REGISTER: reports/DOCUMENT_STATUS_REGISTER.md
 
-# Phase 2 design exit matrix — 2026-12-27
+# Phase 2 design exit matrix — 2026-12-30 update
+
+The seven criteria remain BLOCKED for substantive technical/design reasons. Under the owner decision `OWNER-DECISION-2026-12-30-PRIMARY-EVIDENCE-ASSESSMENT`, independent reviewer availability and sign-off are not active prerequisites. Criterion 7 remains blocked because the design cases have not been executed/accepted and a current substantive design-readiness disposition is still required.
 
 | Criterion | Status | Evidence | Design conclusion |
 |---|---|---|---|

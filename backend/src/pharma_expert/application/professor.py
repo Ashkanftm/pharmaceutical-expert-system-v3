@@ -19,6 +19,7 @@ from pharma_expert.domain.capabilities import (
 
 
 class ProfessorDataClass(StrEnum):
+    """Caller-declared data class; it is not a patient-data classifier."""
     GENERAL_SCIENTIFIC = "general_scientific"
     SYNTHETIC = "synthetic"
     PATIENT = "patient"
@@ -50,7 +51,7 @@ class ProfessorCommand:
     capability_id: str
     operation: str
     payload: Mapping[str, object]
-    data_class: ProfessorDataClass = ProfessorDataClass.GENERAL_SCIENTIFIC
+    data_class: ProfessorDataClass
 
     def __post_init__(self) -> None:
         for name in ("command_id", "capability_id", "operation"):

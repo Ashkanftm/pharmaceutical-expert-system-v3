@@ -84,7 +84,11 @@ def make_unicode_pdf(pages: tuple[str, ...], password: str | None = None) -> byt
             )
             page[NameObject("/Resources")] = writer._add_object(
                 DictionaryObject(
-                    {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}
+                    {
+                        NameObject("/Font"): DictionaryObject(
+                            {NameObject("/F1"): writer._add_object(font)}
+                        )
+                    }
                 )
             )
     if password:
@@ -98,7 +102,10 @@ class PdfSourceTests(unittest.TestCase):
     def test_utf8_offsets_normalization_and_page_local_vs_cumulative_paths(self):
         content = make_pdf(("ASCII", "ignored", "tail"))
         page_texts = ("  Aé中\r\nB🙂  ", "\r\n", "pré\rX")
-        normalized = tuple(text.replace("\r\n", "\n").replace("\r", "\n").strip("\n") for text in page_texts)
+        normalized = tuple(
+            text.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+            for text in page_texts
+        )
 
         class FakePage:
             def __init__(self, text: str) -> None:
@@ -146,11 +153,16 @@ class PdfSourceTests(unittest.TestCase):
         self.assertEqual(local[0][3][1].byte_end, len(normalized[0].encode()))
         full = b"".join(text.encode() + b"\n" for text in normalized)
         for chunk in one_shot.source.chunks:
-            self.assertEqual(full[chunk.byte_start : chunk.byte_end].decode().strip(), chunk.text)
+            self.assertEqual(
+                full[chunk.byte_start : chunk.byte_end].decode().strip(), chunk.text
+            )
         pdf_source.PdfReader = lambda *_args, **_kwargs: FakeReader()
         repeated = tuple(
             pdf_source.iter_pdf_pages(
-                source_id="resource:utf8", version="v1", acquired_at="2026-12-25T00:00:00Z", content=content
+                source_id="resource:utf8",
+                version="v1",
+                acquired_at="2026-12-25T00:00:00Z",
+                content=content,
             )
         )
         pdf_source.PdfReader = original

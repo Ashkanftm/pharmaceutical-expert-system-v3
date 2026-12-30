@@ -509,7 +509,7 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
             },
             indent=2,
         )
-        + "\\n",
+        + "\n",
         encoding="utf-8",
     )
 

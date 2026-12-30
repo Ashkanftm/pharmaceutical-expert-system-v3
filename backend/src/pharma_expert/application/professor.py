@@ -235,9 +235,7 @@ class Professor:
         executed_count = sum(
             item.status is TaskExecutionStatus.EXECUTED for item in items
         )
-        failed_count = sum(
-            item.status is TaskExecutionStatus.FAILED for item in items
-        )
+        failed_count = sum(item.status is TaskExecutionStatus.FAILED for item in items)
         if executed_count == len(items):
             status = TaskPlanExecutionStatus.EXECUTED
         elif executed_count == 0 and failed_count == 0:

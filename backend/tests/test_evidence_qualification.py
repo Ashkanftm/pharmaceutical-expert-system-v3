@@ -114,7 +114,9 @@ class EvidenceQualificationTests(unittest.TestCase):
             source_content="source",
         )
         criterion = next(
-            item for item in report.criteria if item.criterion_id == "evidence_lifecycle"
+            item
+            for item in report.criteria
+            if item.criterion_id == "evidence_lifecycle"
         )
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)

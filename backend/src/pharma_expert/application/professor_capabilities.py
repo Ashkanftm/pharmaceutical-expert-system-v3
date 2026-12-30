@@ -2,8 +2,12 @@
 
 from collections.abc import Mapping
 
+from pharma_expert.application.claim_evidence_readiness import (
+    review_claim_evidence_readiness,
+)
 from pharma_expert.application.evidence_integrity import review_claim_evidence_integrity
 from pharma_expert.application.evidence_qualification import (
+    EvidenceQualificationReport,
     qualify_evidence_candidate,
 )
 from pharma_expert.application.scientific_review import review_scientific_record
@@ -62,6 +66,75 @@ def review_claim_evidence_integrity_capability(
             for gap in report.provenance_gaps
         ],
         "limitations": list(report.limitations),
+    }
+
+
+def review_claim_evidence_readiness_capability(
+    payload: Mapping[str, object],
+) -> object:
+    """Combine source qualification with claim structure without inferring an outcome."""
+    claim = payload.get("claim")
+    evidence_records = payload.get("evidence_records")
+    conflicts = payload.get("conflicts", ())
+    qualification_reports = payload.get("qualification_reports")
+    if not isinstance(claim, Claim):
+        raise TypeError("claim must be a Claim")
+    if not isinstance(evidence_records, tuple) or any(
+        not isinstance(item, Evidence) for item in evidence_records
+    ):
+        raise TypeError("evidence_records must be a tuple of Evidence")
+    if not isinstance(conflicts, tuple) or any(
+        not isinstance(item, EvidenceConflict) for item in conflicts
+    ):
+        raise TypeError("conflicts must be a tuple of EvidenceConflict")
+    if qualification_reports is None:
+        qualification_reports = tuple(
+            qualify_evidence_candidate(item, claim.statement)
+            for item in evidence_records
+            if item.id in claim.evidence_ids
+        )
+    if not isinstance(qualification_reports, tuple) or any(
+        not isinstance(item, EvidenceQualificationReport)
+        for item in qualification_reports
+    ):
+        raise TypeError("qualification_reports must be a tuple of qualification reports")
+    report = review_claim_evidence_readiness(
+        claim, evidence_records, qualification_reports, conflicts
+    )
+    return {
+        "claim_id": report.claim_id,
+        "readiness": report.status.value,
+        "structural_integrity": report.structural_integrity.value,
+        "evidence": [
+            {
+                "evidence_id": item.evidence_id,
+                "relationship": item.relationship.value,
+                "evidence_status": (
+                    item.evidence_status.value if item.evidence_status else None
+                ),
+                "qualification_status": (
+                    item.qualification_status.value
+                    if item.qualification_status
+                    else None
+                ),
+                "failed_criteria": list(item.failed_criteria),
+                "unknown_criteria": list(item.unknown_criteria),
+            }
+            for item in report.items
+        ],
+        "missing_qualification_ids": list(report.missing_qualification_ids),
+        "invalid_qualification_ids": list(report.invalid_qualification_ids),
+        "unqualified_evidence_ids": list(report.unqualified_evidence_ids),
+        "needs_review_evidence_ids": list(report.needs_review_evidence_ids),
+        "explicit_conflicts": [
+            {
+                "evidence_ids": list(item.evidence_ids),
+                "description": item.description,
+            }
+            for item in report.explicit_conflicts
+        ],
+        "limitations": list(report.limitations),
+        "assessment_outcome": None,
     }
 
 

@@ -39,5 +39,5 @@ Work package mapping
 WP-A01 in Plan Phase 8: T01 request schema/validation, T02 correlation/idempotency/error mapping, T03 API integration and evidence. Prerequisite: Phase 3 environment and applicable Phase 2 specification gate. No implementation performed.
 
 Status
-COMPLETE — VERIFICATION PENDING
+BASELINE SPECIFICATION RECORDED — CLINICAL-SCOPE RECONCILIATION AND VERIFICATION PENDING
 

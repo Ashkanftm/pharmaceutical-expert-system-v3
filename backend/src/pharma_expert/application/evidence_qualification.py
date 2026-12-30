@@ -88,7 +88,9 @@ def qualify_evidence_candidate(
         raise ValueError("proposition must be nonblank text")
     if source_content is not None and not isinstance(source_content, str):
         raise TypeError("source_content must be text when supplied")
-    if method_id is not None and (not isinstance(method_id, str) or not method_id.strip()):
+    if method_id is not None and (
+        not isinstance(method_id, str) or not method_id.strip()
+    ):
         raise ValueError("method_id must be nonblank text when supplied")
     if method_description is not None and (
         not isinstance(method_description, str) or not method_description.strip()
@@ -139,7 +141,9 @@ def qualify_evidence_candidate(
         )
     else:
         try:
-            actual = hashlib.sha256(source_content.encode("utf-8", errors="strict")).hexdigest()
+            actual = hashlib.sha256(
+                source_content.encode("utf-8", errors="strict")
+            ).hexdigest()
         except UnicodeEncodeError:
             integrity_status = CriterionStatus.FAIL
             integrity_rationale = "Source content cannot be encoded as valid UTF-8."

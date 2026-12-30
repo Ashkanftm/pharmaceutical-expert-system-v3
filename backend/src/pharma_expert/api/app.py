@@ -23,11 +23,18 @@ from pharma_expert.application import (
     RecordNotFoundError,
     StorageUnavailableError,
     WorkflowError,
+    CapabilityNotExecutableError,
+    CapabilityNotFoundError,
+    CapabilityOperationNotSupportedError,
+    ProfessorCommand,
+    ProfessorDataClass,
+    ProtectedDataOperationDeniedError,
 )
 from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.composition import (
     LocalAssessmentRuntime,
     compose_local_assessment,
+    compose_professor,
     configure_runtime,
     load_settings,
 )
@@ -174,6 +181,15 @@ class LocalAssessmentRequest(StrictRequest):
     assessment: AssessmentRequest
 
 
+
+class ProfessorExecuteRequest(StrictRequest):
+    command_id: str = Field(min_length=1, max_length=128)
+    capability_id: str = Field(min_length=1, max_length=128)
+    operation: str = Field(min_length=1, max_length=128)
+    payload: dict[str, Any] = Field(default_factory=dict)
+    data_class: str = "general_scientific"
+
+
 class ScientificReviewRequest(StrictRequest):
     record: dict[str, Any]
     required_inputs: list[str] = Field(max_length=100, strict=True)
@@ -235,6 +251,7 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
     application = FastAPI(title="Pharma Expert API", version="1.0.0")
     application.add_middleware(RequestBodyLimitMiddleware, max_bytes=_MAX_REQUEST_BYTES)
     application.state.runtime = runtime
+    application.state.professor = compose_professor()
     application.state.ready = True
     unavailable_persistence: _UnavailableSourcePersistence | None = None
     persistence: SourcePersistence | None = None
@@ -457,6 +474,85 @@ def create_app(runtime: LocalAssessmentRuntime | None = None) -> FastAPI:
             "runtime_storage": storage_mode,
             "postgresql_runtime": "not_configured",
         }
+
+
+    @application.get("/api/v1/professor/capabilities")
+    def list_professor_capabilities() -> dict[str, Any]:
+        """Expose the real executable/gated capability inventory."""
+        professor = application.state.professor
+        return {
+            "capabilities": [
+                {
+                    "capability_id": item.capability_id,
+                    "version": item.version,
+                    "title": item.title,
+                    "description": item.description,
+                    "state": item.state.value,
+                    "operations": list(item.operations),
+                    "catalog_refs": list(item.catalog_refs),
+                    "limitations": list(item.limitations),
+                    "requires_professional_review": item.requires_professional_review,
+                    "accepts_patient_data": item.accepts_patient_data,
+                    "clinical_output": item.clinical_output,
+                }
+                for item in professor.capabilities
+            ]
+        }
+
+    @application.post("/api/v1/professor/execute")
+    def execute_professor_command(
+        request: ProfessorExecuteRequest,
+    ) -> dict[str, Any]:
+        """Run one explicitly selected, currently executable Professor capability."""
+        try:
+            try:
+                data_class = ProfessorDataClass(request.data_class)
+            except ValueError as error:
+                raise HTTPException(
+                    status_code=400, detail="Invalid data class."
+                ) from error
+            payload: dict[str, object] = dict(request.payload)
+            if request.capability_id == "scientific_record_completeness_review":
+                record_payload = payload.get("record")
+                if not isinstance(record_payload, dict):
+                    raise HTTPException(
+                        status_code=400, detail="Invalid scientific record."
+                    )
+                try:
+                    payload["record"] = decode_scientific_record(
+                        json.dumps(record_payload)
+                    )
+                except (KeyError, TypeError, ValueError, AttributeError) as error:
+                    raise HTTPException(
+                        status_code=400, detail="Invalid scientific record."
+                    ) from error
+            command = ProfessorCommand(
+                command_id=request.command_id,
+                capability_id=request.capability_id,
+                operation=request.operation,
+                payload=payload,
+                data_class=data_class,
+            )
+            result = application.state.professor.execute(command)
+            return {
+                "command_id": result.command_id,
+                "capability_id": result.capability_id,
+                "capability_version": result.capability_version,
+                "status": result.status,
+                "result": result.result,
+                "limitations": list(result.limitations),
+                "professional_review_required": result.professional_review_required,
+            }
+        except CapabilityNotFoundError as error:
+            raise HTTPException(status_code=404, detail=str(error)) from error
+        except (
+            CapabilityNotExecutableError,
+            CapabilityOperationNotSupportedError,
+            ProtectedDataOperationDeniedError,
+        ) as error:
+            raise HTTPException(status_code=403, detail=str(error)) from error
+        except (TypeError, ValueError) as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/assessments")
     def create_assessment(request: LocalAssessmentRequest) -> dict[str, Any]:

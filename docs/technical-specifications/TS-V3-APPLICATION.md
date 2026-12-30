@@ -6,7 +6,7 @@
 
 > **Scope reconciliation note (2026-12-21):** Existing application contracts model human-recorded assessments and do not define patient-specific clinical reasoning, professional review/final decision, or patient/general-knowledge isolation. Reconcile under `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` before implementing expanded behavior.
 
-Coordinates domain operations through abstract ports. Application workflow is independent of transport and concrete persistence; AI orchestration is a protocol only and has no provider implementation.
+Coordinates domain operations through abstract ports and the Professor execution kernel. Application workflow is independent of transport and concrete persistence. The initial Professor kernel resolves explicit versioned capabilities and dispatches registered handlers; it does not yet provide free-text intent inference, task planning, LLM/provider orchestration or clinical reasoning.
 
 ## Interfaces and processing
 
@@ -19,6 +19,12 @@ An application command carries command_id, correlation_id, schema_version, calle
 Application failures use the closed categories invalid_input, not_found, conflict, operation_not_permitted, dependency_unavailable, deadline_exceeded, cancelled, and internal_failure. Infrastructure exceptions are translated at the repository adapter boundary. Transport maps these categories according to TS-V3-API and never branches on exception text.
 
 Cancellation is cooperative and checked before mutation and before commit. Once committed, cancellation cannot relabel the durable result. Partial analytical output is allowed only when the command result schema explicitly records completeness and missing stages; assessment creation has no partial-success state.
+
+## Professor command execution
+
+The current `Professor` application service accepts an immutable `ProfessorCommand` containing command ID, capability ID, operation, payload and data class. It resolves the active definition from `CapabilityRegistry`, rejects unknown capabilities and undeclared operations, denies patient-specific data unless the capability explicitly permits it, and executes only an installed handler. The runtime registry contains one available structural scientific-record completeness review and two gated definitions for patient-record processing and clinical recommendation generation.
+
+The response carries command ID, capability ID/version, completion status, handler result, declared limitations and whether qualified-professional review is required. Capability discovery and execution are exposed through the A-01 HTTP gateway. Capability state is not inferred from the presence of a specification or a registry row. The current implementation has no authenticated principal, protected registry authoring, durable command lifecycle, free-text routing, planning DAG or professional review workflow. Patient-data and clinical-output capabilities remain fail-closed.
 
 ## Data, state, errors, recovery
 
@@ -40,7 +46,7 @@ No direct credentials, environment access, network, storage implementation or tr
 
 ## Acceptance and verification
 
-Repository protocol conformance; success, invalid reference, duplicate, adapter failure, evidence linkage and import-boundary tests. WP-3.1 and WP-4.1 reports are existing evidence; this spec claims no new test run.
+Repository protocol conformance; success, invalid reference, duplicate, adapter failure, evidence linkage and import-boundary tests. Professor-specific tests cover capability registry ordering and uniqueness, immutable commands, handler dispatch, unsupported operations, gated clinical execution, patient-data denial, capability discovery and structural-review execution. CI status is the verification authority for the current branch.
 
 ## Phase 3 use-case contract
 

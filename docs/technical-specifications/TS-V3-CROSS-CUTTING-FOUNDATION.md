@@ -3,7 +3,7 @@
 > **Supersession note (2026-12-21):** This v1.0 contract's blanket patient-data/clinical-use exclusions are superseded in product scope by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`; the required technical safeguards remain relevant. This design has not been reconciled for expanded use. Follow the impact register and do not treat its blanket rejection text as current scope.
 
 **Version:** 1.0  
-**Status:** PHASE 2 DESIGN COMPLETE â€” RUNTIME VERIFICATION AND ACCEPTANCE PENDING  
+**Status:** PHASE 2 DESIGN COMPLETE — RUNTIME VERIFICATION AND ACCEPTANCE PENDING  
 **Authority:** Catalog v1.0; owner-accepted D02 rev15.13 and D04; V3 plan rev1.1. This v1.0 contract has not been reconciled for the expanded scope in `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`.
 
 The approved product-scope reference on this line is superseded in part by owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` (2026-12-21). This v1.0 contract has not yet been reconciled for expanded patient-data/CDSS requirements.

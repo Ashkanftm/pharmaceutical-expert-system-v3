@@ -46,7 +46,7 @@ No direct credentials, environment access, network, storage implementation or tr
 
 ## Acceptance and verification
 
-Repository protocol conformance; success, invalid reference, duplicate, adapter failure, evidence linkage and import-boundary tests. Professor-specific tests cover capability registry ordering and uniqueness, immutable commands, handler dispatch, unsupported operations, gated clinical execution, patient-data denial, structural evidence integrity, DAG ordering, independent-task continuation, dependency blocking and the authorized plan-execution API. CI status is the verification authority for the current branch; the latest DAG-runner changes remain pending a green full matrix.
+Repository protocol conformance; success, invalid reference, duplicate, adapter failure, evidence linkage and import-boundary tests. Professor-specific tests cover capability registry ordering and uniqueness, immutable commands, handler dispatch, unsupported operations, gated clinical execution, patient-data denial, structural evidence integrity, DAG ordering, independent-task continuation, dependency blocking and the authorized plan-execution API. CI run `52735441201` and Quality run `52735441197` pass on the current branch head. The four Python versions each pass 273 tests and 216 subtests; three Node versions pass typecheck/tests/build; live PostgreSQL adapter tests and dependency audits pass. These results verify the implemented runtime contracts, not task acceptance or scientific/clinical validity.
 
 ## Phase 3 use-case contract
 

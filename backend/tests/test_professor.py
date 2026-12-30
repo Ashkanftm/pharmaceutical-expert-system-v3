@@ -678,6 +678,72 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.json()["result"]["supporting_count"], 1)
         self.assertTrue(response.json()["result"]["provenance_complete"])
 
+    def test_professor_api_executes_authorized_task_plan(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(
+            create_app(authorization_port=AllowTestAuthorization())
+        ).post(
+            "/api/v1/professor/execute-plan",
+            json={
+                "request_id": "plan-http-1",
+                "objective": "Review a synthetic scientific record",
+                "data_class": "synthetic",
+                "tasks": [
+                    {
+                        "task_id": "record-review",
+                        "objective": "Check required fields",
+                        "capability_id": "scientific_record_completeness_review",
+                        "operation": "review",
+                        "depends_on": [],
+                        "input_refs": [],
+                        "output_refs": [],
+                        "acceptance_checks": ["required fields checked"],
+                        "stop_condition": "Stop on invalid record",
+                    }
+                ],
+                "task_payloads": {
+                    "record-review": {
+                        "record": json.loads(encode_scientific_record(sample_record())),
+                        "required_inputs": ["yield"],
+                    }
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "completed")
+        self.assertEqual(response.json()["tasks"][0]["status"], "completed")
+        self.assertEqual(
+            response.json()["tasks"][0]["capability_id"],
+            "scientific_record_completeness_review",
+        )
+
+    def test_professor_api_denies_task_plan_without_authorization(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).post(
+            "/api/v1/professor/execute-plan",
+            json={
+                "request_id": "plan-http-denied",
+                "objective": "Attempt protected execution",
+                "data_class": "synthetic",
+                "tasks": [
+                    {
+                        "task_id": "review",
+                        "objective": "Review a record",
+                        "capability_id": "scientific_record_completeness_review",
+                        "operation": "review",
+                        "stop_condition": "Stop on failure",
+                    }
+                ],
+                "task_payloads": {"review": {}},
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["error"]["code"], "authenticated_principal_required"
+        )
+
     def test_professor_api_denies_execution_without_authorization(self):
         from pharma_expert.api.app import create_app
 

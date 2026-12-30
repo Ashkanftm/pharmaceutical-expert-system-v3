@@ -733,6 +733,11 @@ class ProfessorExecutionTests(unittest.TestCase):
             "scientific_record_completeness_review",
         )
         self.assertEqual(authorization.requests[0].action, "review")
+        self.assertIsNone(authorization.requests[0].policy_version)
+        self.assertEqual(
+            response.json()["authorization_decisions"][0]["policy_version"],
+            "test-policy-v1",
+        )
 
     def test_professor_api_denies_task_plan_without_authorization(self):
         from pharma_expert.api.app import create_app

@@ -9,6 +9,17 @@ from .assessment_workflow import (
     WorkflowError,
 )
 from .errors import StorageUnavailableError
+from .professor import (
+    CapabilityNotExecutableError,
+    CapabilityNotFoundError,
+    CapabilityOperationNotSupportedError,
+    Professor,
+    ProfessorCommand,
+    ProfessorDataClass,
+    ProfessorExecutionError,
+    ProfessorResponse,
+    ProtectedDataOperationDeniedError,
+)
 
 __all__ = [
     "AssessmentRepository",
@@ -18,4 +29,13 @@ __all__ = [
     "RecordNotFoundError",
     "WorkflowError",
     "StorageUnavailableError",
+    "Professor",
+    "ProfessorCommand",
+    "ProfessorDataClass",
+    "ProfessorResponse",
+    "ProfessorExecutionError",
+    "CapabilityNotFoundError",
+    "CapabilityNotExecutableError",
+    "CapabilityOperationNotSupportedError",
+    "ProtectedDataOperationDeniedError",
 ]

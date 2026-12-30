@@ -458,7 +458,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(results["c-independent"].status.value, "executed")
         self.assertEqual(results["c-independent"].response.result, "C")
         self.assertEqual(results["d-dependent"].status.value, "blocked")
-        self.assertEqual(results["d-dependent"].error_code, "DEPENDENCY_NOT_COMPLETED")
+        self.assertEqual(results["d-dependent"].error_code, "DEPENDENCY_NOT_EXECUTED")
 
     def test_professor_task_execution_rejects_missing_or_unknown_payloads(self):
         professor = compose_professor()

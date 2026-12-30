@@ -50,6 +50,7 @@ from pharma_expert.infrastructure.scientific_record_codec import (
 )
 from pharma_expert.integrations import ingest_local_text
 
+
 class AllowTestAuthorization:
     """Explicit test-only authorization double; never used by runtime composition."""
 

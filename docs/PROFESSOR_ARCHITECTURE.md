@@ -30,6 +30,7 @@ Every execution is an explicit command with a command ID, capability ID, operati
 
 Current executable capability:
 - **Scientific record completeness review** — checks whether specified required fields are present and whether values are explicitly missing. It reports structural completeness only; it does not determine scientific validity, clinical significance, or treatment.
+- **Local source candidate retrieval** — searches registered current local source chunks using deterministic lexical overlap and returns source/version/hash/parser/locator metadata. It is PARTIAL; relevance is not evidence qualification or scientific validation.
 
 Declared but gated capabilities:
 - Patient-record processing.

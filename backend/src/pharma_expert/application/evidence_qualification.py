@@ -84,12 +84,12 @@ def qualify_evidence_candidate(
     method_description: str | None = None,
     limitations: tuple[str, ...] = (),
 ) -> EvidenceQualificationReport:
-    """Screen provenance and byte integrity; leave semantic judgments unknown.
+    """Check provenance completeness and declared-digest consistency.
 
-    The current method can detect missing provenance and a digest mismatch. It
-    cannot establish proposition relevance, methodological validity, source
-    authority, or scientific truth. Those criteria remain UNKNOWN until a
-    validated evaluator and its evidence are available.
+    The current method compares supplied UTF-8 text with the digest declared on
+    the evidence record. It does not authenticate that digest against an
+    immutable source artifact and cannot establish proposition relevance,
+    methodological validity, source authority, or scientific truth.
     """
     if not isinstance(evidence, Evidence):
         raise TypeError("evidence must be an Evidence record")
@@ -146,7 +146,7 @@ def qualify_evidence_candidate(
     elif source_content is None:
         integrity_status = CriterionStatus.UNKNOWN
         integrity_rationale = (
-            "Source bytes were not supplied; the stored digest cannot be verified."
+            "Source text was not supplied; declared-digest consistency cannot be checked."
         )
     else:
         try:
@@ -163,7 +163,7 @@ def qualify_evidence_candidate(
             integrity_rationale = (
                 "Computed SHA-256 matches the digest declared on this evidence record; this is consistency, not independent source authentication."
                 if actual == expected
-                else "Computed SHA-256 does not match the registered source digest."
+                else "Computed SHA-256 does not match the digest declared on this evidence record."
             )
     criteria.append(
         QualificationCriterion(

@@ -107,6 +107,8 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
         "scientific_record_completeness_review": review_record_capability,
     }
     if source_registry is not None:
+        registered_sources = source_registry
+
         def search_registered_sources(payload: Mapping[str, object]) -> object:
             source_id = payload.get("source_id")
             query = payload.get("query")
@@ -117,7 +119,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 raise ValueError("query must be nonblank text")
             if not isinstance(limit, int) or isinstance(limit, bool):
                 raise ValueError("limit must be an integer")
-            registrations = source_registry.list_versions(source_id)
+            registrations = registered_sources.list_versions(source_id)
             chunks = tuple(
                 chunk
                 for registration in registrations

@@ -20,6 +20,12 @@ The owner-adopted **V3 Authoritative Main Execution Plan rev1.1 Comprehensive** 
 
 Precedence is subject-specific: V2 Project Catalog v1.0 / D03 controls requirements; D02 rev15.13 controls architecture and technical direction; D04 remains at the status its controlling record establishes, including the documented approval-state discrepancy; the adopted plan controls sequence only; this file controls the V3 product boundary. The plan cannot override source requirements, architecture, D04 status, or project boundaries, or invent technical decisions. Unresolved technical, design, semantic, and approval gates block dependent implementation. No complete independent row-by-row semantic audit against all Catalog/D02/D04 obligations is established by plan adoption. Adoption asserts no implementation, runtime verification, scientific validation, regulatory compliance, acceptance, or project completion.
 
+## Software Execution First (owner direction, 2026-12-30)
+
+The primary objective is to build, integrate, test, and improve the software. Documentation, traceability, reports, and process controls support engineering; they are not independent deliverables or execution gates by default. Follow the canonical `PROJECT_ENGINEERING_POLICY.md`.
+
+The Decision → Architecture → Specification → WP/Task → Execution → Evidence → Verification chain is a logical relationship, not a requirement to create seven separate documents. Reuse existing authoritative sources and executable evidence. Do not duplicate accepted Catalog traceability or create new registers/reports where current code, tests, schemas, CI, or WP records already provide the necessary information. Missing nonessential documentation must not block a WP. Preserve substantive architecture, security, scientific, privacy, provenance, data-integrity, recovery, clinical-scope, and acceptance controls. Continue independent unblocked work when a separate capability is gated.
+
 ## Evidence and implementation discipline
 
 Distinguish documentation, design, implementation, demonstrated capability, and acceptance evidence. Never claim capability from prose or file creation alone. Verify engineering correctness and realization of the Professor identity.

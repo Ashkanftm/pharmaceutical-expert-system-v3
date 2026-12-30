@@ -349,9 +349,13 @@ def _worker(output: Path, fixtures_dir: Path) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     probe_consistent = all(
-        all(case.get("internal_consistency", {}).values())
+        "error" not in case
+        and bool(case.get("internal_consistency"))
+        and all(case["internal_consistency"].values())
         for case in probes.values()
     )
+    payload["probe_successful"] = probe_consistent
+    output.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
     return 0 if test_result.wasSuccessful() and probe_consistent else 1
 
 

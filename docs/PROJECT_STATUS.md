@@ -42,7 +42,7 @@ Synthetic data is mandatory for development, demonstrations, tests, benchmarks a
 
 ## Verification
 
-The earlier baseline commit `35cc1a532e420bfea30e1f0d28f69eb4d7b1d96c` passed Quality and CI, including Python 3.11–3.14.7, Node 20.19.0/22.12.0/24.21.0 and six PostgreSQL integration tests per Python job. Quality checks passed on the current head (run `52724748988`). Full CI is still running on the current head; the prior full matrix was cancelled when later documentation-only changes arrived. No full-matrix green result is claimed until the current run completes.
+The earlier baseline commit `35cc1a532e420bfea30e1f0d28f69eb4d7b1d96c` passed Quality and CI, including Python 3.11–3.14.7, Node 20.19.0/22.12.0/24.21.0 and six PostgreSQL integration tests per Python job. Quality checks passed (run `52724748988`). Full CI passed on the implementation/status head (run `52724939489`): Python 3.11, 3.12, 3.13 and 3.14.7; Node 20.19.0, 22.12.0 and 24.21.0; PostgreSQL 17 adapter integration and dependency audits. The subsequent commit only updates this status snapshot; no runtime code or workflow changes followed the passing run.
 
 ## Next engineering work
 

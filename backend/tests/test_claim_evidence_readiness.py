@@ -21,9 +21,7 @@ from pharma_expert.domain.models import (
 
 
 class ClaimEvidenceReadinessTests(unittest.TestCase):
-    def make_evidence(
-        self, evidence_id: str = "e-1", version: str = "v1"
-    ) -> Evidence:
+    def make_evidence(self, evidence_id: str = "e-1", version: str = "v1") -> Evidence:
         content = "A registered source statement."
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
         return Evidence(

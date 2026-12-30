@@ -1,5 +1,13 @@
 # WP-1.3 — Prioritize Implementation
 
+> **Current scope and priority correction — 2026-12-30:** This analysis predates the owner-approved clinical scope expansion. Its blanket recommendation to defer clinical recommendations and patient-specific outputs is superseded by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. Those capabilities are now within V3's intended scope, but remain technically gated: do not enable real patient-data processing or clinical recommendation execution until the required security, privacy, authorization, storage, audit, retention, provenance, uncertainty, recovery, and qualified-professional review contracts are implemented and verified. This is not a clinical validation or production-readiness claim.
+>
+> **Execution priorities:** (1) continue the current authorized engineering sequence and close the exact Phase 2 architecture/design blockers using primary evidence assessment; (2) continue Phase 5 real scientific/pharmaceutical source ingestion independently of patient-data readiness; (3) implement and verify reusable security, data-integrity, provenance, persistence, and recovery foundations; (4) keep synthetic fixtures mandatory for all non-production evaluation; and (5) enable patient-specific workflows only after their exact technical prerequisites pass. Do not block scientific-source work or unrelated WP tasks on patient-data readiness.
+>
+> The scope expansion is already owner-approved; do not ask for a second intended-use approval. Qualified-professional review remains a clinical-output workflow requirement, not a substitute for software safeguards. External legal, licensing, regulatory, ethical, and professional-governance adjudication remains outside the software.
+>
+> **Documentation reduction:** this WP is a prioritization instrument, not a requirement to produce a second release framework, another full dependency register, or a new approval package. Retain the existing evidence and update only the decisions and WP/task dispositions that change implementation order. Prefer executable acceptance criteria and existing test/CI evidence over narrative reports.
+
 **Status: WORKING ANALYSIS — recommendations are provisional and are not owner approval, scientific review, release authorization, or a Phase 1 disposition.** WP-1.2 remains OPEN; its discipline inventory and scientific criteria remain provisional. Phase 1 remains PENDING as directed; this document does not change it.
 
 ## Evidence basis and boundary

@@ -127,6 +127,22 @@ class EvidenceQualificationTests(unittest.TestCase):
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
 
+    def test_unregistered_source_version_fails_source_binding(self):
+        evidence = self.make_evidence("source")
+        report = qualify_evidence_candidate(
+            evidence,
+            "A proposition.",
+            trusted_source_digest=evidence.provenance.source_digest,
+            trusted_source_status="not_found",
+        )
+        criterion = next(
+            item
+            for item in report.criteria
+            if item.criterion_id == "source_binding"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+
     def test_invalid_digest_is_rejected_as_integrity_failure(self):
         report = qualify_evidence_candidate(
             self.make_evidence("source", digest="not-a-sha256"),

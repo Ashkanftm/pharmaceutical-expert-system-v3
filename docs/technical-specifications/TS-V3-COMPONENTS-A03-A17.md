@@ -28,7 +28,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Security/operations:** The registry is read-only at runtime. Patient data and clinical output remain disabled; no external legal/authority determinations are stored. Protected registry authoring and identity controls remain unimplemented.
 
-**Acceptance/verification:** Unit tests cover deterministic ordering, active-version uniqueness, command payload immutability, explicit handler dispatch, unsupported operation rejection, patient-data denial, gated clinical execution, and registered-source retrieval. API tests cover capability discovery, structural review, source retrieval and task planning. CI is the verification authority for this implementation. **Dependencies:** A-01, A-08, A-12, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** PARTIALLY IMPLEMENTED — CI verification pending.
+**Acceptance/verification:** Unit tests cover deterministic ordering, active-version uniqueness, command payload immutability, explicit handler dispatch, unsupported operation rejection, patient-data denial, gated clinical execution, and registered-source retrieval. API tests cover capability discovery, structural review, source retrieval and task planning. CI is the verification authority for this implementation. **Dependencies:** A-01, A-08, A-12, A-17. **Plan/WP:** Phase 7 WP-A03; Phase 16 WP-A14. **Status:** PARTIALLY IMPLEMENTED — CI VERIFIED; full taxonomy, lifecycle governance and protected authoring remain open.
 
 ## TS-V3-A-04 — Task Planner and Decomposer
 
@@ -40,7 +40,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Rules/state/errors:** Unsupported, gated, planned or handler-less capabilities block the relevant node. A blocked or failed prerequisite blocks dependent nodes; unrelated ready nodes remain eligible. Invalid graphs and payload-key mismatches reject before execution. An \`executed\` task means only that its handler returned successfully; it is not an accepted or scientifically validated result.
 
-**Acceptance/verification:** Tests cover deterministic topological order, cycle rejection, unknown dependencies, blocked propagation, preservation of independent ready work, depth bounds, handler-failure isolation, dependency blocking, payload validation and authorized API execution. CI is the verification authority; the current DAG-runner commits remain pending a green full matrix. **Dependencies:** A-03, A-05, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** IMPLEMENTED IN CODE — FULL CI VERIFICATION PENDING.
+**Acceptance/verification:** Tests cover deterministic topological order, cycle rejection, unknown dependencies, blocked propagation, preservation of independent ready work, depth bounds, handler-failure isolation, dependency blocking, payload validation and authorized API execution. CI run `52735441201` verifies the current code across Python 3.11–3.14.7, including live PostgreSQL adapter integration; Quality run `52735441197` passes. **Dependencies:** A-03, A-05, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** IMPLEMENTED IN CODE — CI VERIFIED; acceptance-check evaluation remains open.
 
 ## TS-V3-A-05 — Model/Tool Router and Execution Scheduler
 
@@ -82,7 +82,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 **Rules/state:** Assessment may refer only to evidence linked to the claim. All foreign refs must resolve. Corrections append versions. Contradictions are first-class. No auto-merge or silent overwrite. The current data-class field is caller-declared, not a verified patient-data classifier.
 
-**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness and API execution. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIALLY IMPLEMENTED — CI VERIFICATION PENDING.
+**Acceptance/verification:** Tests cover referential integrity, missing/inactive evidence, conflict-link integrity, provenance completeness and API execution. **Dependencies:** A-07, A-11, A-12, A-15. **Plan/WP:** WP-4.1 bounded domain package; Phase 6 WP-A08. **Status:** PARTIALLY IMPLEMENTED — CI VERIFIED; semantic evidence qualification, contradiction analysis and synthesis remain open.
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 
@@ -132,7 +132,7 @@ Trust boundaries are UI/browser to loopback API, API to application, application
 
 **Current limitations:** No authenticated principal, credential verification, policy store, resource-scoped grants, revocation, approval workflow or durable authorization event is implemented. The default runtime denies every Professor capability execution. Capability discovery and non-executing planning remain available; execute requires an injected real authorization implementation. Legacy assessment and source-registry API routes are not yet connected to this authorization port and remain a local-prototype security gap; no production or patient-data use is permitted.
 
-**Status:** PARTIALLY IMPLEMENTED — FAIL-CLOSED DENY BOUNDARY ONLY; full authentication/authorization remains open.
+**Status:** PARTIALLY IMPLEMENTED — FAIL-CLOSED DENY BOUNDARY CI VERIFIED; authenticated identity, scoped grants, revocation and durable authorization events remain open.
 
 ## TS-V3-A-13 — Decision and Change-Control Service
 

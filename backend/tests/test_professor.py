@@ -26,6 +26,7 @@ from pharma_expert.domain.scientific_records import (
     ScientificRecord,
     SourceMetadata,
 )
+from pharma_expert.integrations import ingest_local_text
 from pharma_expert.infrastructure.scientific_record_codec import (
     encode_scientific_record,
 )
@@ -338,6 +339,38 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "blocked")
         self.assertEqual(response.json()["tasks"][0]["readiness"], "blocked")
+
+    def test_professor_retrieves_registered_local_source_candidates(self):
+        from pharma_expert.api.app import create_app
+
+        application = create_app()
+        application.state.source_registry.register(
+            ingest_local_text(
+                source_id="source-professor-1",
+                version="1",
+                acquired_at="2026-12-30T10:00:00Z",
+                content=b"Paracetamol is used for pain and fever.",
+                declared_source_class="scientific",
+            )
+        )
+        response = TestClient(application).post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "source-search-1",
+                "capability_id": "local_source_candidate_retrieval",
+                "operation": "search",
+                "payload": {
+                    "source_id": "source-professor-1",
+                    "query": "paracetamol fever",
+                    "limit": 5,
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        hits = response.json()["result"]["hits"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["source_id"], "source-professor-1")
+        self.assertIn("not evidence qualification", response.json()["result"]["limitation"])
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

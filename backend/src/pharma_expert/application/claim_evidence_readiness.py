@@ -105,7 +105,9 @@ def review_claim_evidence_readiness(
         and report.status is QualificationStatus.NEEDS_REVIEW
     )
 
-    relationships = {item.evidence_id: item.relationship for item in claim.relationships}
+    relationships = {
+        item.evidence_id: item.relationship for item in claim.relationships
+    }
     items = tuple(
         ClaimEvidenceReadinessItem(
             evidence_id,

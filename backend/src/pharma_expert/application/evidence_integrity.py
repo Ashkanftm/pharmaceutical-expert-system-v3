@@ -110,7 +110,10 @@ def review_claim_evidence_integrity(
         )
     )
     incomplete = (
-        not claim.evidence_ids or bool(missing) or bool(inactive) or bool(invalid_conflicts)
+        not claim.evidence_ids
+        or bool(missing)
+        or bool(inactive)
+        or bool(invalid_conflicts)
     )
     return EvidenceIntegrityReport(
         claim.id,

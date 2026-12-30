@@ -1,5 +1,11 @@
 # WP-1.2 — Decompose Pharmaceutical Capabilities
 
+> **Current authority and execution correction — 2026-12-30:** This document's earlier version references (including D02 rev15.7 / D04 v1.1) and blanket non-clinical assumptions are historical. Current authority is Catalog v1.0 / D03 for requirements, D02 rev15.13 for architecture and technical direction, D04 at its controlling owner-established status, and adopted Main Execution Plan rev1.1 for sequence. Owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` expands intended V3 scope to advisory patient-specific clinical decision support and real patient records, subject to technical readiness and qualified-professional review; it does not enable those runtime capabilities.
+>
+> The 92-domain v1.1 artifact is the active supporting-registry candidate, not a replacement for Catalog v1.0 and not proof that Catalog paragraph 240 / D02 O29-O30 are satisfied. Its row-level Catalog mapping and substantive semantic assessment remain open. Use it as the current candidate input where relevant; do not rebuild a competing inventory or infer approval/implementation from registration. Keep O29/O30 and dependent design blocked only where their exact unresolved source/responsibility dependency applies.
+>
+> **Execution rule:** WP-1.2 must define only the domain decomposition and scientific/technical distinctions needed to drive actual WP implementation. Do not require completion of every descriptive field, specialist narrative, or duplicate register before unrelated, already-authorized engineering can proceed. Define methods, inputs, outputs, dependencies, and measurable tests where they affect implementation or safety; leave genuinely unresolved domain-specific items explicit and continue unblocked work. Preserve existing WP and phase identities.
+
 **Status: STARTED — inventory provisional; decomposition scaffold incomplete. Do not treat as authorization or completion.**
 
 ## Authority, versions, and scope boundary

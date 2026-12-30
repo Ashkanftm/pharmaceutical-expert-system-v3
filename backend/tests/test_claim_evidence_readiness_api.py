@@ -94,9 +94,7 @@ class ClaimEvidenceReadinessApiTests(unittest.TestCase):
         self.assertIn(
             "proposition_relevance", result["evidence"][0]["unknown_criteria"]
         )
-        self.assertIn(
-            "methodology_validity", result["evidence"][0]["unknown_criteria"]
-        )
+        self.assertIn("methodology_validity", result["evidence"][0]["unknown_criteria"])
 
     def test_unregistered_source_blocks_claim_assessment_readiness(self):
         response = self.execute("readiness-2", "science:missing")

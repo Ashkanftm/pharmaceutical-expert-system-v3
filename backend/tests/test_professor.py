@@ -1,5 +1,6 @@
 import json
 import unittest
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -15,6 +16,20 @@ from pharma_expert.application import (
     TaskPlanRequest,
 )
 from pharma_expert.composition import compose_professor
+from pharma_expert.application.evidence_integrity import (
+    EvidenceIntegrityStatus,
+    review_claim_evidence_integrity,
+)
+from pharma_expert.domain.models import (
+    Claim,
+    Evidence,
+    EvidenceClaimRelationship,
+    EvidenceConflict,
+    EvidenceKind,
+    EvidenceRelationshipType,
+    EvidenceStatus,
+    Provenance,
+)
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
@@ -372,6 +387,132 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertIn(
             "not evidence qualification", response.json()["result"]["limitation"]
         )
+
+
+    def test_evidence_integrity_report_counts_links_without_scoring_truth(self):
+        claim = Claim(
+            "claim-1",
+            "A bounded test claim.",
+            ("evidence-1", "evidence-2"),
+            (
+                EvidenceClaimRelationship(
+                    "evidence-1", "claim-1", EvidenceRelationshipType.SUPPORTS
+                ),
+                EvidenceClaimRelationship(
+                    "evidence-2", "claim-1", EvidenceRelationshipType.CONTRADICTS
+                ),
+            ),
+        )
+        provenance = Provenance(
+            "Synthetic source",
+            "https://example.org/source",
+            datetime.now(UTC),
+            "page:1",
+            "v1",
+            "a" * 64,
+        )
+        evidence = (
+            Evidence("evidence-1", EvidenceKind.DOCUMENT, "Support", provenance),
+            Evidence("evidence-2", EvidenceKind.DOCUMENT, "Contradiction", provenance),
+        )
+        report = review_claim_evidence_integrity(
+            claim,
+            evidence,
+            (EvidenceConflict(("evidence-1", "evidence-2"), "Different findings"),),
+        )
+        self.assertEqual(report.status, EvidenceIntegrityStatus.COMPLETE)
+        self.assertEqual(report.supporting_count, 1)
+        self.assertEqual(report.contradicting_count, 1)
+        self.assertEqual(report.available_evidence_count, 2)
+        self.assertEqual(len(report.invalid_conflicts), 0)
+        self.assertIn("does not determine scientific truth", report.limitations[1])
+
+    def test_evidence_integrity_flags_missing_retracted_and_unlinked_conflict(self):
+        claim = Claim(
+            "claim-2",
+            "A claim with incomplete evidence.",
+            ("evidence-current", "evidence-missing", "evidence-retracted"),
+            (
+                EvidenceClaimRelationship(
+                    "evidence-current", "claim-2", EvidenceRelationshipType.SUPPORTS
+                ),
+                EvidenceClaimRelationship(
+                    "evidence-missing", "claim-2", EvidenceRelationshipType.QUALIFIES
+                ),
+                EvidenceClaimRelationship(
+                    "evidence-retracted", "claim-2", EvidenceRelationshipType.CONTRADICTS
+                ),
+            ),
+        )
+        provenance = Provenance(
+            "Source",
+            "https://example.org/source",
+            datetime.now(UTC),
+        )
+        evidence = (
+            Evidence("evidence-current", EvidenceKind.DOCUMENT, "Current", provenance),
+            Evidence(
+                "evidence-retracted",
+                EvidenceKind.DOCUMENT,
+                "Retracted",
+                provenance,
+                status=EvidenceStatus.RETRACTED,
+            ),
+        )
+        report = review_claim_evidence_integrity(
+            claim,
+            evidence,
+            (EvidenceConflict(("evidence-current", "unlinked"), "Invalid conflict"),),
+        )
+        self.assertEqual(report.status, EvidenceIntegrityStatus.INCOMPLETE)
+        self.assertEqual(report.missing_evidence_ids, ("evidence-missing",))
+        self.assertEqual(report.inactive_evidence_ids, ("evidence-retracted",))
+        self.assertEqual(len(report.invalid_conflicts), 1)
+        self.assertEqual(len(report.provenance_gaps), 2)
+
+    def test_professor_api_executes_evidence_integrity_review(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "evidence-review-1",
+                "capability_id": "evidence_claim_integrity_review",
+                "operation": "review",
+                "payload": {
+                    "claim": {
+                        "id": "claim-http-1",
+                        "statement": "A source-backed claim.",
+                        "evidence_ids": ["evidence-http-1"],
+                        "relationships": [
+                            {
+                                "evidence_id": "evidence-http-1",
+                                "claim_id": "claim-http-1",
+                                "relationship": "supports",
+                            }
+                        ],
+                    },
+                    "evidence_records": [
+                        {
+                            "id": "evidence-http-1",
+                            "kind": "document",
+                            "summary": "A synthetic source statement.",
+                            "provenance": {
+                                "source_title": "Synthetic fixture",
+                                "source_uri": "https://example.org/synthetic",
+                                "retrieved_at": "2026-12-30T10:00:00Z",
+                                "locator": "page:1",
+                                "source_version": "1",
+                                "source_digest": "b" * 64,
+                            },
+                        }
+                    ],
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["result"]["status"], "complete")
+        self.assertEqual(response.json()["result"]["supporting_count"], 1)
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

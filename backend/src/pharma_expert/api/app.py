@@ -19,16 +19,16 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from pharma_expert.api.assessment_api import RequestValidationError
 from pharma_expert.api.local_assessment import assess_local_request
 from pharma_expert.application import (
-    DuplicateRecordError,
-    RecordNotFoundError,
-    StorageUnavailableError,
-    WorkflowError,
     CapabilityNotExecutableError,
     CapabilityNotFoundError,
     CapabilityOperationNotSupportedError,
+    DuplicateRecordError,
     ProfessorCommand,
     ProfessorDataClass,
     ProtectedDataOperationDeniedError,
+    RecordNotFoundError,
+    StorageUnavailableError,
+    WorkflowError,
 )
 from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.composition import (

@@ -20,7 +20,10 @@ from pharma_expert.infrastructure.postgres_repository import (
     PostgreSQLScientificRecordRepository,
 )
 from pharma_expert.infrastructure.sqlite_repository import SQLiteAssessmentRepository
-from pharma_expert.integrations import LocalSourceRegistry, retrieve_local_chunks
+from pharma_expert.integrations import (
+    LocalSourceRegistry,
+    retrieve_local_chunks,
+)
 
 
 @dataclass(frozen=True, slots=True)

@@ -26,10 +26,10 @@ from pharma_expert.domain.scientific_records import (
     ScientificRecord,
     SourceMetadata,
 )
-from pharma_expert.integrations import ingest_local_text
 from pharma_expert.infrastructure.scientific_record_codec import (
     encode_scientific_record,
 )
+from pharma_expert.integrations import ingest_local_text
 
 
 def sample_record() -> ScientificRecord:

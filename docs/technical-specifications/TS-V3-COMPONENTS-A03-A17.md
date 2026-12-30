@@ -5,7 +5,7 @@
 
 > **Supersession note (2026-12-21):** Blanket non-clinical, patient-data, and recommendation restrictions in this v1.0 specification are superseded where they conflict with `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. The specification remains unreconciled for expanded scope; technical safeguards and synthetic non-production testing remain relevant.
 
-**Authority:** D03 Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 retains the controlling status “Verified documentary redesign; owner approval pending” per the Main Plan adoption/authority record; execution plan rev1.1. 
+**Authority:** D03 Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 is owner-approved by the explicit 2026-11-07 decision in `docs/DECISIONS.md`; its immutable source carrier and verification JSON retain historical pending-approval wording, which must remain visible; execution plan rev1.1. 
 **Shared standard:** [TS-V3-SPECIFICATION-STANDARD.md](TS-V3-SPECIFICATION-STANDARD.md)
 
 ## Shared implementation contract

@@ -388,7 +388,6 @@ class ProfessorExecutionTests(unittest.TestCase):
             "not evidence qualification", response.json()["result"]["limitation"]
         )
 
-
     def test_evidence_integrity_report_counts_links_without_scoring_truth(self):
         claim = Claim(
             "claim-1",

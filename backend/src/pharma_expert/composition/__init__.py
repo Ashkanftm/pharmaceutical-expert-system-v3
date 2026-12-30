@@ -3,9 +3,17 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from pharma_expert.application import AssessmentRepository, InMemoryAssessmentRepository, Professor
+from pharma_expert.application import (
+    AssessmentRepository,
+    InMemoryAssessmentRepository,
+    Professor,
+)
 from pharma_expert.application.professor_capabilities import review_record_capability
-from pharma_expert.domain.capabilities import CapabilityDefinition, CapabilityRegistry, CapabilityState
+from pharma_expert.domain.capabilities import (
+    CapabilityDefinition,
+    CapabilityRegistry,
+    CapabilityState,
+)
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 from pharma_expert.infrastructure.logging import configure_logging
 from pharma_expert.infrastructure.postgres_repository import (

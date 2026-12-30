@@ -8,7 +8,7 @@ The seven criteria remain BLOCKED for substantive technical/design reasons. Unde
 |---|---|---|---|
 | 1 Atomic obligation coverage | BLOCKED | evidence/p2_01/PHASE2_EXIT_CRITERIA_ASSESSMENT_2026-12-26.md | Structural counts do not establish semantic completeness. |
 | 2 Concrete realization mechanisms | BLOCKED | same assessment | Source-specific operational adequacy unresolved. |
-| 3 Component responsibility | BLOCKED | evidence/p2_01/P2-30_COMPONENT_ASSIGNMENT_ADJUDICATIONS.csv | Design assignments are not independent acceptance. |
+| 3 Component responsibility | BLOCKED | evidence/p2_01/P2-30_COMPONENT_ASSIGNMENT_ADJUDICATIONS.csv | Component assignment alone does not establish implementation readiness or acceptance. |
 | 4 Interfaces/operational behavior | BLOCKED | same assessment | Typed boundary schemas incomplete. |
 | 5 Data/state/persistence/recovery | BLOCKED | same assessment | Exact crosswalk and acceptance unestablished. |
 | 6 Authorization/security/safety | BLOCKED | same assessment | Safeguards unreconciled/unverified. |

@@ -366,7 +366,9 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_http_planner_returns_blocked_reason_without_execution(self):
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app(authorization_port=AllowTestAuthorization())).post(
+        response = TestClient(
+            create_app(authorization_port=AllowTestAuthorization())
+        ).post(
             "/api/v1/professor/plan",
             json={
                 "request_id": "plan-http-1",

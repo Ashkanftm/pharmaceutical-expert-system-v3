@@ -189,7 +189,6 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["result"]["record_id"], "experiment:professor-test"
         )
 
-
     def test_planner_orders_tasks_and_preserves_independent_ready_work(self):
         request = TaskPlanRequest(
             "plan-1",
@@ -370,7 +369,9 @@ class ProfessorExecutionTests(unittest.TestCase):
         hits = response.json()["result"]["hits"]
         self.assertEqual(len(hits), 1)
         self.assertEqual(hits[0]["source_id"], "source-professor-1")
-        self.assertIn("not evidence qualification", response.json()["result"]["limitation"])
+        self.assertIn(
+            "not evidence qualification", response.json()["result"]["limitation"]
+        )
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

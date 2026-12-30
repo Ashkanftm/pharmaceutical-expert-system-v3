@@ -3,6 +3,7 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
 from typing import Protocol
 
 from pharma_expert.domain.capabilities import (
@@ -53,6 +54,9 @@ class ProfessorCommand:
                 raise ValueError(f"{name} must be nonblank text")
         if not isinstance(self.payload, Mapping):
             raise TypeError("payload must be a mapping")
+        if any(not isinstance(key, str) or not key.strip() for key in self.payload):
+            raise ValueError("payload keys must be nonblank strings")
+        object.__setattr__(self, "payload", MappingProxyType(dict(self.payload)))
         if not isinstance(self.data_class, ProfessorDataClass):
             raise ValueError("data_class must be a ProfessorDataClass")
 

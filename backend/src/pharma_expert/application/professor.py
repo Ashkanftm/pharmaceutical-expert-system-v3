@@ -13,13 +13,13 @@ from pharma_expert.application.task_planner import (
     TaskPlanRequest,
     TaskReadiness,
 )
-logger = logging.getLogger("pharma_expert.professor")
-
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
     CapabilityState,
 )
+
+logger = logging.getLogger("pharma_expert.professor")
 
 
 class ProfessorDataClass(StrEnum):

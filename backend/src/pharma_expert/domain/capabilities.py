@@ -40,10 +40,23 @@ class CapabilityDefinition:
             raise ValueError("operations must contain nonblank values")
         if len(self.operations) != len(set(self.operations)):
             raise ValueError("operations must be unique")
+        if any(not isinstance(item, str) or not item.strip() for item in self.catalog_refs):
+            raise ValueError("catalog_refs must contain nonblank values")
         if len(self.catalog_refs) != len(set(self.catalog_refs)):
             raise ValueError("catalog_refs must be unique")
+        if any(not isinstance(item, str) or not item.strip() for item in self.limitations):
+            raise ValueError("limitations must contain nonblank values")
         if len(self.limitations) != len(set(self.limitations)):
             raise ValueError("limitations must be unique")
+        if any(
+            not isinstance(value, bool)
+            for value in (
+                self.requires_professional_review,
+                self.accepts_patient_data,
+                self.clinical_output,
+            )
+        ):
+            raise ValueError("capability safety flags must be booleans")
         if self.clinical_output and not self.requires_professional_review:
             raise ValueError(
                 "clinical output capabilities must require professional review"
@@ -62,9 +75,11 @@ class CapabilityRegistry:
             not isinstance(item, CapabilityDefinition) for item in definitions
         ):
             raise TypeError("definitions must be a tuple of CapabilityDefinition")
-        keys = tuple((item.capability_id, item.version) for item in definitions)
-        if len(keys) != len(set(keys)):
-            raise ValueError("capability ID/version pairs must be unique")
+        ids = tuple(item.capability_id for item in definitions)
+        if len(ids) != len(set(ids)):
+            raise ValueError(
+                "a runtime registry snapshot must contain one active version per capability"
+            )
         self._definitions = tuple(
             sorted(definitions, key=lambda item: (item.capability_id, item.version))
         )
@@ -73,9 +88,7 @@ class CapabilityRegistry:
         return self._definitions
 
     def get(self, capability_id: str) -> CapabilityDefinition | None:
-        matches = tuple(
-            item for item in self._definitions if item.capability_id == capability_id
+        return next(
+            (item for item in self._definitions if item.capability_id == capability_id),
+            None,
         )
-        if not matches:
-            return None
-        return matches[-1]

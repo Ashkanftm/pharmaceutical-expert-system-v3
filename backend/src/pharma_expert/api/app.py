@@ -732,7 +732,7 @@ def create_app(
                     "professor_capability",
                     request.capability_id,
                     request.capability_id,
-                    "deny-all-v1",
+                    None,
                 )
             )
             if authorization.outcome is not AuthorizationOutcome.PERMIT:
@@ -833,7 +833,7 @@ def create_app(
                         "professor_capability",
                         task.capability_id,
                         task.capability_id,
-                        "deny-all-v1",
+                        None,
                     )
                 )
                 if authorization.outcome is not AuthorizationOutcome.PERMIT:

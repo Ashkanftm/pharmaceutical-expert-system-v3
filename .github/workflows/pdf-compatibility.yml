@@ -1,0 +1,48 @@
+name: PDF parser compatibility
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/src/pharma_expert/integrations/pdf_source.py"
+      - "backend/tests/test_pdf_source.py"
+      - "tools/pdf_compatibility/**"
+      - ".github/workflows/pdf-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-compatibility-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare-pypdf:
+    name: Compare pypdf 6.21.4 and 7.4.2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.14.7"
+
+      - name: Run isolated parser and test matrix
+        run: |
+          python tools/pdf_compatibility/run_matrix.py \
+            --versions 6.21.4,7.4.2 \
+            --output "$RUNNER_TEMP/pypdf-compatibility.json"
+
+      - name: Upload machine-readable compatibility report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pypdf-compatibility-report
+          path: ${{ runner.temp }}/pypdf-compatibility.json
+          if-no-files-found: warn
+          retention-days: 30

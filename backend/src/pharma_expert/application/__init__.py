@@ -8,6 +8,7 @@ from .assessment_workflow import (
     RecordNotFoundError,
     WorkflowError,
 )
+from .task_planner import PlannedTask, TaskNode, TaskPlan, TaskPlanRequest, TaskPlanner, TaskReadiness
 from .errors import StorageUnavailableError
 from .professor import (
     CapabilityNotExecutableError,
@@ -38,4 +39,10 @@ __all__ = [
     "CapabilityNotExecutableError",
     "CapabilityOperationNotSupportedError",
     "ProtectedDataOperationDeniedError",
+    "TaskNode",
+    "TaskPlanRequest",
+    "TaskPlan",
+    "PlannedTask",
+    "TaskPlanner",
+    "TaskReadiness",
 ]

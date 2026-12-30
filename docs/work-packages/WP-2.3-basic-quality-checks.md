@@ -1,5 +1,7 @@
 # WP-2.3 Basic Quality Checks
 
+> **Merge-status correction — 2026-12-30:** PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) is CLOSED and MERGED into `main` at `10714c31a788f3a46521f15540b1183b6d514afa`. Any later historical paragraph in this record stating that PR #3 remains open or unmerged describes an earlier evidence snapshot and is superseded by this current repository state. The original CI evidence and historical failures remain preserved.
+
 ## Current execution record (2026-10-30)
 
 **Technical acceptance: COMPLETE (8/8 PASS). Administrative status: CLOSED — integrated into `main` via PR #3 on 2026-10-30.** Local checks, failure propagation, and hosted workflows were verified at the accepted branch head. Criterion 2.3.7 and 2.3.8 are PASS.

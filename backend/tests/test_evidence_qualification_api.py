@@ -61,7 +61,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
                             "source_title": "Synthetic fixture",
                             "source_uri": "urn:test:qualification",
                             "retrieved_at": "2026-12-30T10:00:00Z",
-                            "locator": "page:1",
+                            "locator": "line:1",
                             "source_version": "v1",
                             "source_digest": digest,
                         },

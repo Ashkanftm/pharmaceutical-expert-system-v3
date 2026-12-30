@@ -80,6 +80,8 @@ def qualify_evidence_candidate(
     proposition: str,
     *,
     source_content: str | None = None,
+    trusted_source_digest: str | None = None,
+    trusted_source_status: str | None = None,
     method_id: str | None = None,
     method_description: str | None = None,
     limitations: tuple[str, ...] = (),
@@ -97,6 +99,10 @@ def qualify_evidence_candidate(
         raise ValueError("proposition must be nonblank text")
     if source_content is not None and not isinstance(source_content, str):
         raise TypeError("source_content must be text when supplied")
+    if trusted_source_digest is not None and not isinstance(trusted_source_digest, str):
+        raise TypeError("trusted_source_digest must be text when supplied")
+    if trusted_source_status is not None and not isinstance(trusted_source_status, str):
+        raise TypeError("trusted_source_status must be text when supplied")
     if method_id is not None and (
         not isinstance(method_id, str) or not method_id.strip()
     ):
@@ -140,9 +146,30 @@ def qualify_evidence_candidate(
         if provenance.source_digest is not None
         else None
     )
+    trusted_digest = (
+        _expected_digest(trusted_source_digest)
+        if trusted_source_digest is not None
+        else None
+    )
     if provenance.source_digest is not None and expected is None:
         integrity_status = CriterionStatus.FAIL
         integrity_rationale = "Source digest is not a valid SHA-256 value."
+    elif trusted_source_status is not None:
+        if trusted_source_status != "current":
+            integrity_status = CriterionStatus.FAIL
+            integrity_rationale = "The exact source version is not current in the trusted source registry."
+        elif trusted_digest is None:
+            integrity_status = CriterionStatus.FAIL
+            integrity_rationale = "The trusted source registry did not provide a valid SHA-256 digest."
+        else:
+            integrity_status = (
+                CriterionStatus.PASS if trusted_digest == expected else CriterionStatus.FAIL
+            )
+            integrity_rationale = (
+                "Trusted registry digest matches the evidence digest."
+                if trusted_digest == expected
+                else "Trusted registry digest does not match the evidence digest."
+            )
     elif source_content is None:
         integrity_status = CriterionStatus.UNKNOWN
         integrity_rationale = "Source text was not supplied; declared-digest consistency cannot be checked."
@@ -172,11 +199,31 @@ def qualify_evidence_candidate(
         )
     )
 
+    if trusted_source_status is None:
+        source_binding_status = CriterionStatus.UNKNOWN
+        source_binding_rationale = (
+            "The evidence digest is not resolved against an immutable registered source artifact."
+        )
+    elif trusted_source_status != "current":
+        source_binding_status = CriterionStatus.FAIL
+        source_binding_rationale = (
+            "The exact source version is missing or not current in the trusted source registry."
+        )
+    elif trusted_digest is None or trusted_digest != expected:
+        source_binding_status = CriterionStatus.FAIL
+        source_binding_rationale = (
+            "The trusted source registry digest is invalid or differs from the evidence digest."
+        )
+    else:
+        source_binding_status = CriterionStatus.PASS
+        source_binding_rationale = (
+            "The evidence version and digest match the exact current immutable source registration."
+        )
     criteria.append(
         QualificationCriterion(
             "source_binding",
-            CriterionStatus.UNKNOWN,
-            "The supplied evidence digest is not resolved against an immutable registered source artifact.",
+            source_binding_status,
+            source_binding_rationale,
             (evidence.id,),
         )
     )

@@ -321,7 +321,7 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
         writer.add_blank_page(width=612, height=792)
         page = writer.pages[-1]
         stream = DecodedStreamObject()
-        encoded_text = (b"\\xfe\\xff" + text.encode("utf-16-be")).hex().upper()
+        encoded_text = (b"\xfe\xff" + text.encode("utf-16-be")).hex().upper()
         stream.set_data(
             f"BT /F1 12 Tf 72 720 Td <{encoded_text}> Tj ET".encode("ascii")
         )
@@ -483,7 +483,7 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
     fixture_bytes.update(
         {
             "multi_page_mixed": (make_pdf(("page one", "", "page three")), None),
-            "unicode_utf8_offsets": (make_unicode_pdf(("A café 中文 🙂",)), None),
+            "unicode_utf8_offsets": (make_unicode_pdf("A café 中文 🙂"), None),
             "line_chunks": (
                 make_pdf(("HEADING\nFirst paragraph line.\nSecond paragraph line.",)),
                 None,

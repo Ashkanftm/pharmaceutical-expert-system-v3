@@ -11,6 +11,7 @@ from pharma_expert.application import (
 from pharma_expert.application.professor_capabilities import (
     qualify_evidence_capability,
     review_claim_evidence_integrity_capability,
+    review_claim_evidence_readiness_capability,
     review_record_capability,
 )
 from pharma_expert.domain.capabilities import (
@@ -73,6 +74,23 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 limitations=(
                     "Structural integrity does not assess evidence quality or truth.",
                     "Conflict links are checked but conflicts are not resolved.",
+                ),
+            ),
+            CapabilityDefinition(
+                capability_id="claim_evidence_readiness_review",
+                version="1.0.0",
+                title="Claim and evidence readiness review",
+                description=(
+                    "Combine structural claim integrity with exact source-bound "
+                    "evidence qualification before manual scientific assessment."
+                ),
+                state=CapabilityState.PARTIAL,
+                operations=("review",),
+                catalog_refs=("L02-S03-C01", "L02-S03-C02", "L02-S04-C01"),
+                limitations=(
+                    "Readiness is not a scientific assessment or truth determination.",
+                    "Unqualified or structurally invalid evidence blocks assessment readiness.",
+                    "Semantic relevance and methodological validity remain unresolved.",
                 ),
             ),
             CapabilityDefinition(
@@ -149,6 +167,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
     handlers = {
         "scientific_record_completeness_review": review_record_capability,
         "evidence_claim_integrity_review": review_claim_evidence_integrity_capability,
+        "claim_evidence_readiness_review": review_claim_evidence_readiness_capability,
         "evidence_qualification_screening": qualify_evidence_capability,
     }
     if source_registry is not None:

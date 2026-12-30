@@ -20,7 +20,6 @@ from .professor import (
     ProfessorResponse,
     ProtectedDataOperationDeniedError,
 )
-
 from .task_planner import (
     PlannedTask,
     TaskNode,

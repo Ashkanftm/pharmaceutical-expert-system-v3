@@ -80,7 +80,7 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-09 — Scientific Reasoning and Synthesis Service
 
-**Purpose/responsibility:** Build evidence-grounded arguments and educational answer drafts with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns.
+**Purpose/responsibility:** Build evidence-grounded arguments and answer drafts for authorized pharmaceutical/scientific workflows, with claim-level traceability and separate facts, hypotheses, inferences, assumptions, recommendations and unknowns. Patient-specific clinical recommendation generation remains gated by the required safeguards and qualified-professional review.
 
 **Scope/interface/data:** ArgumentGraph has typed claim nodes and supports/qualifies/contradicts/infer edges. Output binds evidence refs, method/model version, assumptions, uncertainty, context, limitations and digest. No model/provider is selected here.
 

@@ -424,6 +424,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(report.supporting_count, 1)
         self.assertEqual(report.contradicting_count, 1)
         self.assertEqual(report.available_evidence_count, 2)
+        self.assertTrue(report.provenance_complete)
         self.assertEqual(len(report.invalid_conflicts), 0)
         self.assertIn("does not determine scientific truth", report.limitations[1])
 
@@ -469,6 +470,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(report.inactive_evidence_ids, ("evidence-retracted",))
         self.assertEqual(len(report.invalid_conflicts), 1)
         self.assertEqual(len(report.provenance_gaps), 2)
+        self.assertFalse(report.provenance_complete)
 
     def test_professor_api_executes_evidence_integrity_review(self):
         from pharma_expert.api.app import create_app
@@ -513,6 +515,7 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["result"]["status"], "complete")
         self.assertEqual(response.json()["result"]["supporting_count"], 1)
+        self.assertTrue(response.json()["result"]["provenance_complete"])
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

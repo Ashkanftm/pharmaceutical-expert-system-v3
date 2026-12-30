@@ -32,13 +32,15 @@ Every component package has ordered tasks T01 contract/schema, T02 behavior/fail
 
 ## TS-V3-A-04 — Task Planner and Decomposer
 
-**Purpose/responsibility:** Produce a bounded acyclic task DAG with objective, scope, dependencies, inputs/outputs, acceptance checks, stop conditions and optional estimates. Planning does not execute.
+**Purpose/responsibility:** Produce a bounded acyclic task DAG with objective, scope, dependencies, inputs/outputs, acceptance checks and stop conditions. Planning does not execute or authorize tasks.
 
-**Scope/interface/data:** Task node contains stable ID, objective, scope, prerequisites, input/output refs, acceptance, evidence, verification, stop condition and state. Edge contains predecessor and typed dependency. Input includes request, capability snapshot and constraints; output includes ordered DAG and READY/BLOCKED reasons.
+**Current implementation:** `application/task_planner.py` defines immutable `TaskNode`, `TaskPlanRequest`, `PlannedTask` and `TaskPlan`. The planner validates unique IDs and dependencies, rejects unknown dependencies and cycles, enforces a 100-node and 20-level depth limit, produces deterministic topological order, and propagates blocked capability/prerequisite states while preserving independent ready tasks. `Professor.plan()` integrates it with the active capability registry and executable handler set. `POST /api/v1/professor/plan` exposes the result.
 
-**Rules/state/errors:** Reject missing required fields and cycles. Unmet prerequisites block dependent nodes while safe independent nodes may remain READY. Estimates are advisory. Unsupported capability blocks the node. No plan node grants action permission.
+**Current limitations:** The planner does not infer intent from free text, generate task nodes automatically, estimate resources, execute tasks, schedule tools, persist plans, or manage command lifecycle. It does not grant action permission; any future execution must independently enforce A-12 authorization and capability gates.
 
-**Security/operations:** Execution requires separate A-12 authorization. Bound graph size/depth. **Acceptance/verification:** Cycle, topological order, missing dependency, deterministic output, blocked propagation, and independent branch tests. **Dependencies:** A-03, A-11, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** Not runtime implemented; specification complete, verification pending.
+**Rules/state/errors:** Unsupported, gated, planned or handler-less capabilities block the relevant node. A blocked prerequisite blocks dependent nodes; unrelated ready nodes remain READY. Invalid graphs reject before side effects.
+
+**Acceptance/verification:** Tests cover deterministic topological order, cycle rejection, unknown dependencies, blocked propagation, preservation of independent ready work, depth bounds and API behavior. CI is the verification authority. **Dependencies:** A-03, A-11, A-12, A-14. **Plan/WP:** Phase 8 WP-A04; Phase 17. **Status:** PARTIALLY IMPLEMENTED — CI VERIFICATION PENDING.
 
 ## TS-V3-A-05 — Model/Tool Router and Execution Scheduler
 

@@ -19,7 +19,7 @@ class AuthorizationRequest:
     resource_type: str
     resource_id: str
     capability_id: str
-    policy_version: str
+    policy_version: str | None
 
     def __post_init__(self) -> None:
         for name in (
@@ -28,11 +28,12 @@ class AuthorizationRequest:
             "resource_type",
             "resource_id",
             "capability_id",
-            "policy_version",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be nonblank text")
+        if self.policy_version is not None and not self.policy_version.strip():
+            raise ValueError("policy_version must be nonblank when supplied")
         if self.principal_id is not None and not self.principal_id.strip():
             raise ValueError("principal_id must be nonblank when supplied")
         if self.authentication_mechanism is not None and not (
@@ -64,5 +65,5 @@ class DenyAllAuthorization:
             "AUTHENTICATED_PRINCIPAL_REQUIRED",
             "Protected Professor execution is disabled because no authenticated "
             "principal and authorization policy are configured.",
-            request.policy_version,
+            request.policy_version or "deny-all-v1",
         )

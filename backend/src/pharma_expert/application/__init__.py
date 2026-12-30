@@ -9,14 +9,6 @@ from .assessment_workflow import (
     WorkflowError,
 )
 from .errors import StorageUnavailableError
-from .task_planner import (
-    PlannedTask,
-    TaskNode,
-    TaskPlan,
-    TaskPlanRequest,
-    TaskPlanner,
-    TaskReadiness,
-)
 from .professor import (
     CapabilityNotExecutableError,
     CapabilityNotFoundError,
@@ -27,6 +19,15 @@ from .professor import (
     ProfessorExecutionError,
     ProfessorResponse,
     ProtectedDataOperationDeniedError,
+)
+
+from .task_planner import (
+    PlannedTask,
+    TaskNode,
+    TaskPlan,
+    TaskPlanRequest,
+    TaskPlanner,
+    TaskReadiness,
 )
 
 __all__ = [

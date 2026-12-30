@@ -1,5 +1,6 @@
 """Professor execution kernel: explicit capability routing with fail-closed gates."""
 
+import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -12,6 +13,8 @@ from pharma_expert.application.task_planner import (
     TaskPlanRequest,
     TaskReadiness,
 )
+logger = logging.getLogger("pharma_expert.professor")
+
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
@@ -81,13 +84,13 @@ class ProfessorResponse:
 
 
 class TaskExecutionStatus(StrEnum):
-    COMPLETED = "completed"
+    EXECUTED = "executed"
     FAILED = "failed"
     BLOCKED = "blocked"
 
 
 class TaskPlanExecutionStatus(StrEnum):
-    COMPLETED = "completed"
+    EXECUTED = "executed"
     PARTIAL = "partial"
     FAILED = "failed"
     BLOCKED = "blocked"
@@ -185,7 +188,7 @@ class Professor:
                     TaskExecutionStatus.BLOCKED,
                     None,
                     "DEPENDENCY_NOT_COMPLETED",
-                    "One or more prerequisite tasks did not complete.",
+                    "One or more prerequisite tasks did not execute successfully.",
                 )
             else:
                 try:
@@ -199,7 +202,7 @@ class Professor:
                         )
                     )
                     item = TaskExecutionItem(
-                        task.task_id, TaskExecutionStatus.COMPLETED, response
+                        task.task_id, TaskExecutionStatus.EXECUTED, response
                     )
                     completed.add(task.task_id)
                 except ProfessorExecutionError as error:
@@ -211,6 +214,14 @@ class Professor:
                         str(error),
                     )
                 except Exception:
+                    logger.exception(
+                        "Professor task handler failed",
+                        extra={
+                            "request_id": plan.request_id,
+                            "task_id": task.task_id,
+                            "capability_id": task.capability_id,
+                        },
+                    )
                     item = TaskExecutionItem(
                         task.task_id,
                         TaskExecutionStatus.FAILED,
@@ -227,7 +238,7 @@ class Professor:
             item.status is TaskExecutionStatus.FAILED for item in items
         )
         if completed_count == len(items):
-            status = TaskPlanExecutionStatus.COMPLETED
+            status = TaskPlanExecutionStatus.EXECUTED
         elif completed_count == 0 and failed_count == 0:
             status = TaskPlanExecutionStatus.BLOCKED
         elif failed_count == 0:

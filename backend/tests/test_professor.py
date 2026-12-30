@@ -249,6 +249,28 @@ class ProfessorExecutionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             professor.plan(TaskPlanRequest("plan-3", "Cycle", (first, second)))
 
+    def test_planner_enforces_maximum_dependency_depth(self):
+        tasks = []
+        for index in range(21):
+            dependency = () if index == 0 else (f"task-{index - 1}",)
+            tasks.append(
+                TaskNode(
+                    f"task-{index}",
+                    "Review a scientific record",
+                    "scientific_record_completeness_review",
+                    "review",
+                    dependency,
+                    (),
+                    (),
+                    ("required inputs checked",),
+                    "Stop on invalid record",
+                )
+            )
+        with self.assertRaises(ValueError):
+            compose_professor().plan(
+                TaskPlanRequest("plan-depth", "Bounded plan", tuple(tasks))
+            )
+
     def test_http_planner_returns_blocked_reason_without_execution(self):
         from pharma_expert.api.app import create_app
 

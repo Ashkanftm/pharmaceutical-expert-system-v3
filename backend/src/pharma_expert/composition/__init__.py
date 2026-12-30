@@ -8,7 +8,10 @@ from pharma_expert.application import (
     InMemoryAssessmentRepository,
     Professor,
 )
-from pharma_expert.application.professor_capabilities import review_record_capability
+from pharma_expert.application.professor_capabilities import (
+    review_claim_evidence_integrity_capability,
+    review_record_capability,
+)
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
@@ -52,6 +55,22 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 limitations=(
                     "Structural completeness does not establish scientific validity.",
                     "This capability does not generate clinical recommendations.",
+                ),
+            ),
+            CapabilityDefinition(
+                capability_id="evidence_claim_integrity_review",
+                version="1.0.0",
+                title="Evidence and claim integrity review",
+                description=(
+                    "Validate structural links between a claim, typed evidence "
+                    "records and explicitly recorded conflicts."
+                ),
+                state=CapabilityState.AVAILABLE,
+                operations=("review",),
+                catalog_refs=("L02-S03-C01", "L02-S03-C02", "L02-S04-C01"),
+                limitations=(
+                    "Structural integrity does not assess evidence quality or truth.",
+                    "Conflict links are checked but conflicts are not resolved.",
                 ),
             ),
             CapabilityDefinition(
@@ -108,6 +127,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
     )
     handlers = {
         "scientific_record_completeness_review": review_record_capability,
+        "evidence_claim_integrity_review": review_claim_evidence_integrity_capability,
     }
     if source_registry is not None:
         registered_sources = source_registry

@@ -266,11 +266,11 @@ def _png_rgb() -> bytes:
 
     header = struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)
     pixels = b"".join(
-        b"\\x00" + bytes((255, 40, 40, 40, 180, 255))
+        b"\x00" + bytes((255, 40, 40, 40, 180, 255))
         for _ in range(2)
     )
     return (
-        b"\\x89PNG\\r\\n\\x1a\\n"
+        b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", header)
         + chunk(b"IDAT", zlib.compress(pixels))
         + chunk(b"IEND", b"")
@@ -446,14 +446,14 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
     }
     rotated = _rotate_first_page(fixture_bytes["variable_page_dimensions"][0], 90)
     fixture_bytes["rotated_page"] = (rotated, None)
-    trailing = fixture_bytes["single_column"][0] + b"\\n% trailing bytes after the final EOF marker\\n"
+    trailing = fixture_bytes["single_column"][0] + b"\n% trailing bytes after the final EOF marker\n"
     fixture_bytes["malformed_but_readable"] = (trailing, None)
     fixture_bytes.update(
         {
             "multi_page_mixed": (make_pdf(("page one", "", "page three")), None),
             "unicode_utf8_offsets": (make_unicode_pdf(("A café 中文 🙂",)), None),
             "line_chunks": (
-                make_pdf(("HEADING\\nFirst paragraph line.\\nSecond paragraph line.",)),
+                make_pdf(("HEADING\nFirst paragraph line.\nSecond paragraph line.",)),
                 None,
             ),
             "instruction_like_text": (
@@ -471,7 +471,7 @@ def _generate_fixtures(fixtures_dir: Path) -> None:
             "long_page": (
                 make_pdf(
                     (
-                        "\\n".join(
+                        "\n".join(
                             f"line {number:03d} synthetic parser compatibility content"
                             for number in range(1, 121)
                         ),

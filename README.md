@@ -1,5 +1,9 @@
 # Pharmaceutical Expert System V3
 
+> **Mandatory agent instructions:** Read and follow [AGENTS.md](AGENTS.md) and [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) before changing the repository.
+> **Controlling execution sequence:** Use the owner-adopted [V3 Main Execution Plan rev1.1](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx) and [owner adoption record](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md). The plan controls sequence; Catalog v1.0/D03 controls product requirements; D02 rev15.13 controls architecture/technical direction.
+> **Clinical scope:** The owner-approved [clinical CDSS scope decision](docs/OWNER_DECISIONS/ODR-2026-12-21-CLINICAL-CDSS-SCOPE-EXPANSION.md) authorizes future advisory patient-specific workflows. It does not establish technical readiness; real patient-data processing and clinical recommendation generation remain gated.
+
 > Read [AGENTS.md](AGENTS.md) and follow [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) before changing the repository.
 
 V3 implements the **Pharmaceutical Professor** defined by the owner-approved Project Catalog v1.0. The Catalog defines product identity and behavior; the owner-adopted Main Execution Plan rev1.1 controls sequence; D02 rev15.13 and D04 rev15.13 provide accepted technical direction.

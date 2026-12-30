@@ -303,7 +303,9 @@ def _prepare_professor_payload(
     payload: dict[str, object] = dict(raw_payload)
     if capability_id == "claim_evidence_readiness_review":
         try:
-            readiness_request = ProfessorClaimEvidenceReadinessRequest.model_validate(raw_payload)
+            readiness_request = ProfessorClaimEvidenceReadinessRequest.model_validate(
+                raw_payload
+            )
             payload = {
                 "claim": Claim(
                     readiness_request.claim.id,
@@ -338,13 +340,13 @@ def _prepare_professor_payload(
                         item.status,
                         item.supersedes_evidence_id,
                     )
-                    for item in readiness_qualification_request.evidence_records
+                    for item in readiness_request.evidence_records
                 ),
                 "conflicts": tuple(
                     EvidenceConflict(item.evidence_ids, item.description)
                     for item in readiness_request.conflicts
                 ),
-                "source_ids": readiness_qualification_request.source_ids,
+                "source_ids": readiness_request.source_ids,
             }
         except (TypeError, ValueError) as error:
             raise HTTPException(
@@ -371,7 +373,7 @@ def _prepare_professor_payload(
                 "claim": Claim(
                     claim_request.id,
                     claim_request.statement,
-                    tuple(claim_qualification_request.evidence_ids),
+                    tuple(claim_request.evidence_ids),
                     tuple(
                         EvidenceClaimRelationship(
                             item.evidence_id,
@@ -414,7 +416,9 @@ def _prepare_professor_payload(
             ) from error
     elif capability_id == "evidence_qualification_screening":
         try:
-            qualification_request = ProfessorEvidenceQualificationRequest.model_validate(raw_payload)
+            qualification_request = ProfessorEvidenceQualificationRequest.model_validate(
+                raw_payload
+            )
             item = qualification_request.evidence
             evidence = Evidence(
                 item.id,

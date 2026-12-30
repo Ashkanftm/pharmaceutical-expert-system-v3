@@ -20,14 +20,16 @@
 - Local source acquisition and parsing for text, HTML, DOCX and PDF.
 - Versioned source registration, SQLite persistence, retrieval candidates and source provenance.
 - PostgreSQL scientific-record adapter with live integration tests in CI.
-- Initial Professor execution kernel: versioned capability definitions, explicit command dispatch, operation checks, data-class checks and fail-closed gating.
-- One executable Professor capability: structural completeness review of a scientific record.
-- API routes for capability discovery and explicit capability execution.
+- Initial Professor execution kernel: versioned capability definitions, immutable commands, explicit dispatch, operation/data-class checks and fail-closed gating.
+- Executable structural scientific-record completeness review.
+- Partial local-source candidate retrieval over registered current scientific sources, returning source/version/hash/parser/locator metadata.
+- Deterministic bounded task DAG planning: 100-node maximum, 20-level depth maximum, cycle/unknown-dependency rejection and blocked-prerequisite propagation. Planning does not execute or authorize tasks.
+- API routes for capability discovery, task planning and explicit capability execution.
 
 ## Current limits
 
 - No free-text autonomous Professor reasoning or intent routing.
-- No task-DAG planner, scientific synthesis engine or validated pharmaceutical computation capability.
+- No task execution scheduler, scientific synthesis engine or validated pharmaceutical computation capability.
 - Retrieval relevance is not evidence qualification.
 - No authenticated identity/authorization service or protected capability authoring.
 - No patient-data processing or clinical recommendation generation.
@@ -40,7 +42,7 @@ Synthetic data is mandatory for development, demonstrations, tests, benchmarks a
 
 ## Verification
 
-The earlier baseline commit `35cc1a532e420bfea30e1f0d28f69eb4d7b1d96c` passed Quality and CI, including Python 3.11–3.14.7, Node 20.19.0/22.12.0/24.21.0 and six PostgreSQL integration tests per Python job. The current Professor implementation and subsequent specification/cleanup changes require a fresh complete CI run; no green result is claimed for the current head until that run completes.
+The earlier baseline commit `35cc1a532e420bfea30e1f0d28f69eb4d7b1d96c` passed Quality and CI, including Python 3.11–3.14.7, Node 20.19.0/22.12.0/24.21.0 and six PostgreSQL integration tests per Python job. Quality checks passed on the current head (run `52724748988`). Full CI is still running on the current head; the prior full matrix was cancelled when later documentation-only changes arrived. No full-matrix green result is claimed until the current run completes.
 
 ## Next engineering work
 

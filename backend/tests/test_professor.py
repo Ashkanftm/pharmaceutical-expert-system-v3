@@ -15,6 +15,10 @@ from pharma_expert.application import (
     TaskNode,
     TaskPlanRequest,
 )
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+)
 from pharma_expert.application.evidence_integrity import (
     EvidenceIntegrityStatus,
     review_claim_evidence_integrity,
@@ -45,6 +49,21 @@ from pharma_expert.infrastructure.scientific_record_codec import (
     encode_scientific_record,
 )
 from pharma_expert.integrations import ingest_local_text
+
+
+
+
+class AllowTestAuthorization:
+    """Explicit test-only authorization double; never used by runtime composition."""
+
+    def authorize(self, request):
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZED",
+            "Authorized by test double.",
+            "test-policy-v1",
+        )
 
 
 def sample_record() -> ScientificRecord:
@@ -189,7 +208,7 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_http_capability_discovery_and_execution(self):
         from pharma_expert.api.app import create_app
 
-        client = TestClient(create_app())
+        client = TestClient(create_app(authorization_port=AllowTestAuthorization()))
         listed = client.get("/api/v1/professor/capabilities")
         self.assertEqual(listed.status_code, 200)
         capabilities = listed.json()["capabilities"]
@@ -347,7 +366,7 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_http_planner_returns_blocked_reason_without_execution(self):
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app()).post(
+        response = TestClient(create_app(authorization_port=AllowTestAuthorization())).post(
             "/api/v1/professor/plan",
             json={
                 "request_id": "plan-http-1",
@@ -370,7 +389,7 @@ class ProfessorExecutionTests(unittest.TestCase):
     def test_professor_retrieves_registered_local_source_candidates(self):
         from pharma_expert.api.app import create_app
 
-        application = create_app()
+        application = create_app(authorization_port=AllowTestAuthorization())
         application.state.source_registry.register(
             ingest_local_text(
                 source_id="resource:professor-1",
@@ -532,6 +551,24 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.json()["result"]["status"], "complete")
         self.assertEqual(response.json()["result"]["supporting_count"], 1)
         self.assertTrue(response.json()["result"]["provenance_complete"])
+
+    def test_professor_api_denies_execution_without_authorization(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "unauthorized-command",
+                "capability_id": "scientific_record_completeness_review",
+                "operation": "review",
+                "data_class": "synthetic",
+                "payload": {},
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json()["detail"]["code"], "AUTHENTICATED_PRINCIPAL_REQUIRED"
+        )
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

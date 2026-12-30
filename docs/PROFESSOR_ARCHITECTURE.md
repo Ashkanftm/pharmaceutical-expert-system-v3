@@ -35,7 +35,7 @@ Declared but gated capabilities:
 - Patient-record processing.
 - Clinical recommendation generation.
 
-The API exposes `GET /api/v1/professor/capabilities` and `POST /api/v1/professor/execute`. Unsupported operations, unregistered capabilities, gated capabilities and patient-data requests fail closed. There is no free-text autonomous reasoning engine, LLM/provider integration, clinical recommendation engine, authenticated identity service or qualified-professional review workflow yet. The execution kernel is a real orchestration boundary, not a claim that these missing capabilities exist.
+The API exposes `GET /api/v1/professor/capabilities`, `POST /api/v1/professor/plan` and `POST /api/v1/professor/execute`. The planner produces a deterministic, bounded DAG (100 tasks maximum, dependency depth 20 maximum), rejects cycles and unknown dependencies, propagates blocked prerequisites, and leaves independent ready tasks available. Planning never executes tasks or grants permission. Unsupported operations, unregistered capabilities, gated capabilities and patient-data requests fail closed. There is no free-text autonomous reasoning engine, LLM/provider integration, clinical recommendation engine, authenticated identity service or qualified-professional review workflow yet. The execution kernel is a real orchestration boundary, not a claim that these missing capabilities exist.
 
 ## Required end-to-end behavior
 
@@ -78,7 +78,7 @@ Add capabilities only when they have:
 ## Immediate engineering direction
 
 1. Extend request/context models and capability resolution without introducing speculative natural-language routing.
-2. Build the task planner and execution lifecycle on typed capability contracts.
+2. Add execution lifecycle, prerequisite resolution and durable plan/result state to the task planner.
 3. Connect source retrieval to evidence qualification and claim/contradiction analysis while keeping retrieval relevance distinct from scientific validity.
 4. Add versioned scientific computation capabilities with unit, method and lineage validation.
 5. Deliver evidence-preserving workbench artifacts and execution history.

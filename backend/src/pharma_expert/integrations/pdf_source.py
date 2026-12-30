@@ -718,4 +718,3 @@ def ingest_pdf_bytes(
         ),
         metadata,
     )
-

@@ -68,6 +68,20 @@ class EvidenceQualificationReport:
             raise ValueError("qualification uncertainty is invalid")
         if len({item.criterion_id for item in self.criteria}) != len(self.criteria):
             raise ValueError("qualification criteria must be unique")
+        statuses = tuple(item.status for item in self.criteria)
+        if self.status is QualificationStatus.QUALIFIED and any(
+            item is not CriterionStatus.PASS for item in statuses
+        ):
+            raise ValueError("qualified evidence requires every criterion to pass")
+        if self.status is QualificationStatus.UNQUALIFIED and (
+            CriterionStatus.FAIL not in statuses
+        ):
+            raise ValueError("unqualified evidence requires at least one failed criterion")
+        if self.status is QualificationStatus.NEEDS_REVIEW and (
+            CriterionStatus.UNKNOWN not in statuses
+            or CriterionStatus.FAIL in statuses
+        ):
+            raise ValueError("needs-review evidence requires unknowns and no failures")
 
 
 def _expected_digest(value: str) -> str | None:

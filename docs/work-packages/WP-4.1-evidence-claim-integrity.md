@@ -2,9 +2,9 @@
 
 ## Authority and status
 
-Requirements identity: **V2 Project Catalog v0.9 (owner-approved; adopted for V3 on 2026-11-01)**. The located carrier is the v1.0 content reissue DOCX at `Document/owner files/Master_Project_Documentation_Package_v2.2_OWNER_APPROVED (1)/release/03_Project_Catalog_v1.0_CONTENT_REISSUE.docx`, SHA-256 `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`. Original v0.9 bytes were not located; equivalence is not independently verified. Exact clause IDs/text and source locators remain in the 174-row CSV matrix.
+Requirements identity: **V2 Project Catalog v1.0 content reissue**, owner-approved as the controlling V3 requirements baseline on 2026-11-06. The carrier SHA-256 is `87263ec252dc1c39c58126ba416b793404e47cf2e9ac698bc4e70e6e93b0b68b`; see `docs/DECISIONS.md`. The older v0.9 identity is not the active V3 baseline. Reuse the existing owner-accepted semantic-traceability work and its exact clause references; do not recreate or expand it for this bounded package.
 
-Status: **PARTIAL**. The local synthetic API/UI slice is implemented and targeted tests pass. Full WP closure is blocked by the Step 5 prerequisite: versioned schema/migration baseline and canonical PostgreSQL persistence are not present in the exercised runtime. SQLite remains its existing local adapter and is not promoted. This work records technical execution authority, not project ownership, owner approval, formal acceptance, or Professor capability. WP-4.2 and WP-4.3 remain gated.
+Status: **PARTIAL**. The local synthetic API/UI slice is implemented and targeted tests passed within its bounded scope. This record reflects the original package execution context and does not establish full WP closure, broader Professor capability, or clinical readiness. Later WP-4.2 and WP-4.3 implementation/status must be read from their own current package records; this older WP-4.1 record does not gate or restate those packages. The current runtime remains subject to its separately documented persistence and security limitations.
 
 ## Clause scope and faithful interpretation
 
@@ -14,7 +14,7 @@ This slice keeps source evidence, claims, typed evidence-to-claim relationships,
 
 ## Boundaries and non-goals
 
-Local, synthetic, non-clinical educational/presentation examples only. No identifiable patient data, clinical recommendations, clinical validation, regulatory/GxP/GCP compliance assertions, or competence claims. No autonomous scientific reasoning, source-quality appraisal, independent review, retrieval, model/tool selection, orchestration or task planning. No external provider. No workflows/fields/gates/triggers/decisions for licensing, ownership, authority, delegation, approvals, authorization, institutional policy or administration.
+Package scope is limited to the original local synthetic educational/presentation example flow. It does not process identifiable patient data, generate clinical recommendations, or claim clinical validation, regulatory/GxP/GCP compliance, or professional competence. This bounded package scope is not the current whole-product boundary: `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` authorizes future advisory patient-specific CDSS capability, subject to technical reconciliation and qualified-professional review. No autonomous scientific reasoning, source-quality appraisal, retrieval, model/tool selection, orchestration or task planning is implemented by this package. No external provider is used. Legal, licensing, ownership, authority, delegation, institutional policy and external organizational approval decisions remain outside the software; technical system authentication and authorization remain in scope.
 
 ## Existing design and changes
 
@@ -47,4 +47,4 @@ Step 6 subset: request validation, explicit relationship API, provenance respons
 
 ## Risks and remaining work
 
-The current UI does not collect source version/digest/processing metadata; these remain explicitly absent unless future input integration provides them. Evidence status and supersession are domain/storage capable but not fully exposed as user editing actions. The HTML view is covered by source/type/build checks, not observed browser acceptance. Existing tests use synthetic fixtures only. Resolve canonical persistence/migration dependency under existing architecture, then close missing tests/UI behavior before declaring WP-4.1 complete. Do not start WP-4.2/4.3 until this package is implemented and verified and its gate is resolved.
+The current UI does not collect source version/digest/processing metadata; these remain explicitly absent unless future input integration provides them. Evidence status and supersession are domain/storage capable but not fully exposed as user editing actions. The HTML view is covered by source/type/build checks, not observed browser acceptance. Existing tests use synthetic fixtures only. Close the remaining package-specific UI/test gaps before declaring this bounded WP-4.1 scope complete. WP-4.2 and WP-4.3 are separate work packages with their own implementation and verification states; this package record must not be used as a gate for them.

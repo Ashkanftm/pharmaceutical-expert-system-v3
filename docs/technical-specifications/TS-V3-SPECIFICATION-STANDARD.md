@@ -24,9 +24,18 @@ The initial implementation uses ten logical interfaces within one process: UI/AP
 
 Interface compatibility requires matching schema ID/version and semantics at both ends. An adapter may translate representation but may not drop uncertainty, contradiction, missingness, units, provenance, limitations, authorization decision or lifecycle state. Contract tests use the same synthetic fixture at each boundary and assert stable error mapping, correlation propagation, cancellation/timeout meaning, idempotency policy, and lossless round trip. Version mismatch fails before side effects.
 
-## Required specification sections
+## Minimum sufficient implementation contract
 
-Each `TS-V3-*` specification documents: purpose/responsibility; scope/exclusions; D03/D02/D04 references; owner and dependency boundaries; interfaces and input/output schemas; data/state lifecycle; processing/validation rules; errors and failure/recovery; technical security, integrity, provenance, and observability; performance/configuration/deployment; measurable acceptance criteria; verification and evidence; ordered implementation tasks and dependencies; and current maturity/status. Mark a dimension `NOT APPLICABLE` only with a component-specific reason.
+A bounded implementation slice may proceed when its existing sources and contract make these items clear enough to build and test:
+
+- the observable behavior or user-visible outcome;
+- typed inputs/outputs and relevant state changes or side effects;
+- applicable error, boundary and failure behavior;
+- material security, data-integrity, provenance and privacy constraints;
+- dependencies that genuinely constrain the slice; and
+- executable acceptance checks with expected outcomes.
+
+Use the existing Catalog, D02/D04, architecture, component and WP records as references; do not copy their contents into every specification. Add performance, deployment, retention, recovery, detailed threat, migration or other sections only where they materially affect the slice or are an explicit source-defined prerequisite. Do not require a fixed section count, a 20-dimension completeness matrix, or a standalone document for every implementation task.
 
 ## Status rules
 
@@ -39,4 +48,4 @@ Each `TS-V3-*` specification documents: purpose/responsibility; scope/exclusions
 
 ## Handoff rule
 
-The specification register is the canonical index. A component cannot be called implementation-ready if its specification is partial, missing, blocked, or its dependencies are unresolved. A complete set of design documents does not imply implementation authorization or runtime verification.
+The specification register remains an index, not a universal execution gate. Assess readiness at the bounded task/slice level, not by demanding that every dimension of an entire component specification be complete. A partial component specification does not block an independent slice whose required behavior, interfaces and risks are sufficiently defined. An unresolved item blocks only the implementation path that depends on it. Explicit source-defined technical gates, unresolved material data ownership, security/authority boundaries, or incompatible interfaces remain blocking prerequisites. Passing a specification check does not imply implementation, runtime verification, scientific validation or acceptance.

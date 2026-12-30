@@ -12,7 +12,7 @@ The Professor is intended to interpret pharmaceutical/scientific requests, selec
 
 ## Current capability status
 
-- **Executable:** scientific-record structural completeness review, structural claim/evidence integrity review and deterministic bounded task planning.
+- **Executable:** scientific-record structural completeness review, structural claim/evidence integrity review, bounded DAG planning and dependency-aware task execution (handler success only; acceptance checks are not yet evaluated).
 - **Partial:** registered local-source candidate retrieval with provenance.
 - **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
 - **Gated:** patient-record processing and clinical recommendation generation.

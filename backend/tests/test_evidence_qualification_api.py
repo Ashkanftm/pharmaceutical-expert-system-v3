@@ -75,9 +75,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         self.assertIn("policy_version", result)
         self.assertIn("method_version", result)
         self.assertEqual(result["uncertainty"], "not_estimated")
-        self.assertEqual(
-            result["provenance"]["source_uri"], "urn:test:qualification"
-        )
+        self.assertEqual(result["provenance"]["source_uri"], "urn:test:qualification")
         self.assertEqual(result["method"]["method_id"], "synthetic-method-v1")
 
 

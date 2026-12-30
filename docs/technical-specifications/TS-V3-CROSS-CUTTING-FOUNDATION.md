@@ -4,7 +4,7 @@
 
 **Version:** 1.0  
 **Status:** SPECIFICATION BASELINE RECORDED â€” PHASE 2 EXIT NOT ACCEPTED; RUNTIME VERIFICATION AND ACCEPTANCE PENDING  
-**Authority:** Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 retains the controlling status “Verified documentary redesign; owner approval pending” per the Main Plan adoption/authority record; V3 plan rev1.1. This v1.0 contract has not been reconciled for the expanded scope in `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`.
+**Authority:** Catalog v1.0; D02 rev15.13 is owner-accepted; D04 rev15.13 is owner-approved by the explicit 2026-11-07 decision in `docs/DECISIONS.md`; its immutable source carrier and verification JSON retain historical pending-approval wording, which must remain visible; V3 plan rev1.1. This v1.0 contract has not been reconciled for the expanded scope in `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`.
 
 The approved product-scope reference on this line is superseded in part by owner decision `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001` (2026-12-21). This v1.0 contract has not yet been reconciled for expanded patient-data/CDSS requirements.
 

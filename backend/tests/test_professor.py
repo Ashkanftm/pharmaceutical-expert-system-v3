@@ -11,6 +11,8 @@ from pharma_expert.application import (
     ProfessorCommand,
     ProfessorDataClass,
     ProtectedDataOperationDeniedError,
+    TaskNode,
+    TaskPlanRequest,
 )
 from pharma_expert.composition import compose_professor
 from pharma_expert.domain.capabilities import (
@@ -185,6 +187,90 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(
             response.json()["result"]["record_id"], "experiment:professor-test"
         )
+
+
+    def test_planner_orders_tasks_and_preserves_independent_ready_work(self):
+        request = TaskPlanRequest(
+            "plan-1",
+            "Review evidence and prepare a clinical workflow plan.",
+            (
+                TaskNode(
+                    "z-independent", "Independent review",
+                    "scientific_record_completeness_review", "review",
+                    (), (), (), ("required fields checked",), "Stop on invalid record",
+                ),
+                TaskNode(
+                    "b-clinical", "Generate clinical recommendation",
+                    "clinical_recommendation_generation", "generate",
+                    (), (), (), ("professional review",),
+                    "Stop until safeguards are verified",
+                ),
+                TaskNode(
+                    "c-followup", "Prepare downstream task",
+                    "scientific_record_completeness_review", "review",
+                    ("b-clinical",), (), (), ("dependency complete",),
+                    "Stop if prerequisite is blocked",
+                ),
+                TaskNode(
+                    "a-review", "Review scientific record",
+                    "scientific_record_completeness_review", "review",
+                    (), (), (), ("required fields checked",), "Stop on invalid record",
+                ),
+            ),
+        )
+        plan = compose_professor().plan(request)
+        self.assertEqual(plan.status, "partially_blocked")
+        self.assertEqual(
+            tuple(item.task.task_id for item in plan.ordered_tasks),
+            ("a-review", "b-clinical", "c-followup", "z-independent"),
+        )
+        states = {item.task.task_id: item.readiness.value for item in plan.ordered_tasks}
+        self.assertEqual(states["a-review"], "ready")
+        self.assertEqual(states["z-independent"], "ready")
+        self.assertEqual(states["b-clinical"], "blocked")
+        self.assertEqual(states["c-followup"], "blocked")
+
+    def test_planner_rejects_unknown_dependencies_and_cycles(self):
+        professor = compose_professor()
+        missing = TaskNode(
+            "a", "Review", "scientific_record_completeness_review", "review",
+            ("missing",), (), (), ("check",), "Stop if invalid",
+        )
+        with self.assertRaises(ValueError):
+            professor.plan(TaskPlanRequest("plan-2", "Missing dependency", (missing,)))
+        first = TaskNode(
+            "a", "First", "scientific_record_completeness_review", "review",
+            ("b",), (), (), ("check",), "Stop if invalid",
+        )
+        second = TaskNode(
+            "b", "Second", "scientific_record_completeness_review", "review",
+            ("a",), (), (), ("check",), "Stop if invalid",
+        )
+        with self.assertRaises(ValueError):
+            professor.plan(TaskPlanRequest("plan-3", "Cycle", (first, second)))
+
+    def test_http_planner_returns_blocked_reason_without_execution(self):
+        from pharma_expert.api.app import create_app
+
+        response = TestClient(create_app()).post(
+            "/api/v1/professor/plan",
+            json={
+                "request_id": "plan-http-1",
+                "objective": "Plan a gated clinical task.",
+                "tasks": [
+                    {
+                        "task_id": "clinical",
+                        "objective": "Generate clinical recommendation",
+                        "capability_id": "clinical_recommendation_generation",
+                        "operation": "generate",
+                        "stop_condition": "Stop until safeguards are verified",
+                    }
+                ],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "blocked")
+        self.assertEqual(response.json()["tasks"][0]["readiness"], "blocked")
 
     def test_http_api_rejects_clinical_recommendation_execution(self):
         from pharma_expert.api.app import create_app

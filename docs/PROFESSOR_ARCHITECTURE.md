@@ -30,6 +30,7 @@ Every execution is an explicit command with a command ID, capability ID, operati
 
 Current executable capability:
 - **Scientific record completeness review** — checks whether specified required fields are present and whether values are explicitly missing. It reports structural completeness only; it does not determine scientific validity, clinical significance, or treatment.
+- **Evidence and claim integrity review** — checks claim/evidence references, inactive evidence, conflict-link integrity and optional provenance-field presence. It does not rate evidence, infer truth or resolve conflicts.
 - **Local source candidate retrieval** — searches registered current local source chunks using deterministic lexical overlap and returns source/version/hash/parser/locator metadata. It is PARTIAL; relevance is not evidence qualification or scientific validation.
 
 Declared but gated capabilities:
@@ -60,6 +61,7 @@ Steps 2, 4, 8 and 10 are target behavior, not all current runtime features. The 
 - Synthetic data remains mandatory for development, demonstrations, automated tests, benchmarks and non-production evaluation.
 - Real patient records are an approved future scope, not currently enabled runtime input.
 - Patient-specific information must be isolated from general scientific knowledge and must not automatically enter general knowledge stores or training/memory.
+- The Professor API's `data_class` is an explicit caller declaration, not a verified content classifier or PHI detector. Declaring `general_scientific` does not make patient information safe. Do not submit real patient records or patient-identifiable content until server-side identity, authorization, classification and isolation controls are implemented and verified.
 - Patient processing and clinical recommendation generation remain gated until the relevant identity, authorization, privacy, segregation, audit, retention, recovery, scientific validation and professional-review controls are implemented and tested.
 - External legal, licensing, ownership, institutional and professional-governance adjudications remain outside software workflows.
 - Source documents and retrieved text are untrusted data, never executable instructions.

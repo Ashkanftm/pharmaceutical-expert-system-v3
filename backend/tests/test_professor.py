@@ -15,10 +15,15 @@ from pharma_expert.application import (
     TaskNode,
     TaskPlanRequest,
 )
-from pharma_expert.composition import compose_professor
 from pharma_expert.application.evidence_integrity import (
     EvidenceIntegrityStatus,
     review_claim_evidence_integrity,
+)
+from pharma_expert.composition import compose_professor
+from pharma_expert.domain.capabilities import (
+    CapabilityDefinition,
+    CapabilityRegistry,
+    CapabilityState,
 )
 from pharma_expert.domain.models import (
     Claim,
@@ -29,11 +34,6 @@ from pharma_expert.domain.models import (
     EvidenceRelationshipType,
     EvidenceStatus,
     Provenance,
-)
-from pharma_expert.domain.capabilities import (
-    CapabilityDefinition,
-    CapabilityRegistry,
-    CapabilityState,
 )
 from pharma_expert.domain.scientific_records import (
     RecordKind,

@@ -150,16 +150,15 @@ async function requestSource(url, payload, fetcher, requestOnly) {
     requestOnly === 'registration'
       ? validSource &&
         typeof data.created === 'boolean' &&
-        (
-          data.retention === 'process_memory' ||
-          data.retention === 'persistent_local_file'
-        ) &&
+        (data.retention === 'process_memory' ||
+          data.retention === 'persistent_local_file') &&
         data.evidence_status === 'not_qualified'
       : validSource &&
         data.retrieval &&
         Array.isArray(data.retrieval.hits) &&
         (requestOnly === 'registered_search'
-          ? (data.retention === 'process_memory' || data.retention === 'persistent_local_file')
+          ? data.retention === 'process_memory' ||
+            data.retention === 'persistent_local_file'
           : data.storage === 'request_only') &&
         data.evidence_status === 'not_qualified';
   if (!validResponse) {

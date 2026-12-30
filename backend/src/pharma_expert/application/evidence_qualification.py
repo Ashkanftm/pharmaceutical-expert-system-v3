@@ -1,9 +1,9 @@
 """Deterministic evidence screening; never equates metadata with scientific validity."""
 
-from dataclasses import dataclass
-from enum import StrEnum
 import hashlib
 import re
+from dataclasses import dataclass
+from enum import StrEnum
 
 from pharma_expert.domain.models import Evidence, EvidenceStatus
 

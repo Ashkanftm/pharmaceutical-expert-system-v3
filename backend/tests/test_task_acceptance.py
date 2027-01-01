@@ -65,6 +65,7 @@ class TaskAcceptanceTests(unittest.TestCase):
             "json-pointer:/values/٠ == \"ready\"", {"values": ["ready"]}
         )
         self.assertEqual(check.status, AcceptanceCheckStatus.FAILED)
+
     def test_multiple_checks_preserve_order(self):
         checks = evaluate_acceptance_checks(
             (

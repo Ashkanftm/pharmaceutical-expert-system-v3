@@ -197,9 +197,7 @@ class _HtmlBlocks(HTMLParser):
         text = "".join(self._loose)
         if text.strip():
             self._loose_index += 1
-            self.blocks.append(
-                _Block(f"html:text:{self._loose_index}", "text", text)
-            )
+            self.blocks.append(_Block(f"html:text:{self._loose_index}", "text", text))
         self._loose = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:

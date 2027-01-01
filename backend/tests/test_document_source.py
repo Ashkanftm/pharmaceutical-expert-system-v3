@@ -146,12 +146,10 @@ class DocumentSourceTests(unittest.TestCase):
             acquired_at="2026-12-22T00:00:00Z",
             content=b"<p>Retained incomplete block",
         )
-        self.assertEqual([chunk.text for chunk in source.chunks], [
-            "Retained incomplete block"
-        ])
-        self.assertTrue(
-            any("Unclosed HTML <p>" in item for item in source.diagnostics)
+        self.assertEqual(
+            [chunk.text for chunk in source.chunks], ["Retained incomplete block"]
         )
+        self.assertTrue(any("Unclosed HTML <p>" in item for item in source.diagnostics))
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):

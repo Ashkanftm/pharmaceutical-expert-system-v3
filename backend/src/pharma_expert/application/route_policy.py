@@ -99,7 +99,9 @@ class RouteDefinition:
                 raise ValueError(f"{name} must be nonblank text")
         if not isinstance(self.operations, tuple) or not self.operations:
             raise ValueError("operations must be a nonempty tuple")
-        if any(not isinstance(item, str) or not item.strip() for item in self.operations):
+        if any(
+            not isinstance(item, str) or not item.strip() for item in self.operations
+        ):
             raise ValueError("operations must contain nonblank strings")
         if len(self.operations) != len(set(self.operations)):
             raise ValueError("operations must be unique")

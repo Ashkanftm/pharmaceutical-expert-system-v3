@@ -835,9 +835,9 @@ class PdfSourceTests(unittest.TestCase):
     def test_resumable_pdf_chunk_offsets_and_ordinals_ignore_batch_size(self):
         content = make_pdf(
             (
-                "first page line one\\nfirst page line two",
-                "second page line one\\nsecond page line two",
-                "third page line one\\nthird page line two",
+                "first page line one\nfirst page line two",
+                "second page line one\nsecond page line two",
+                "third page line one\nthird page line two",
             )
         )
         expected = ingest_pdf_bytes(
@@ -1178,7 +1178,7 @@ class PdfSourceTests(unittest.TestCase):
             version="v1",
             acquired_at="2027-01-02T00:00:00Z",
             content=make_pdf(
-                ("HEADING\\nFirst paragraph line.\\nSecond paragraph line.",)
+                ("HEADING\nFirst paragraph line.\nSecond paragraph line.",)
             ),
         ).source
         first, second = source.chunks

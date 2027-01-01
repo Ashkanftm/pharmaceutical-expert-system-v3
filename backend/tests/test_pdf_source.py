@@ -852,7 +852,7 @@ class PdfSourceTests(unittest.TestCase):
         content = make_pdf(
             (
                 "first page line one\nfirst page line two",
-                "second page line one\nsecond page line two",
+                "",
                 "third page line one\nthird page line two",
             )
         )

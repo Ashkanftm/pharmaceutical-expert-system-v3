@@ -608,9 +608,7 @@ def _pdf_page_count(content: bytes, *, password: str | None = None) -> int:
     try:
         reader = PdfReader(io.BytesIO(content), strict=True)
         if reader.is_encrypted and (not password or reader.decrypt(password) == 0):
-            raise PdfIngestionError(
-                "encrypted PDF requires a valid explicit password"
-            )
+            raise PdfIngestionError("encrypted PDF requires a valid explicit password")
         return len(reader.pages)
     except PdfIngestionError:
         raise

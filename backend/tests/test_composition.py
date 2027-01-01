@@ -3,6 +3,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from pharma_expert.application import InMemoryAssessmentRepository
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
 from pharma_expert.composition import (
     compose_local_assessment,
     load_settings,
@@ -11,6 +16,16 @@ from pharma_expert.infrastructure import SQLiteAssessmentRepository
 from pharma_expert.infrastructure.config import ConfigurationError, Settings
 
 
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
+
 class CompositionTests(unittest.TestCase):
     def test_composition_runtime_is_injected_into_fastapi_assessment_path(self):
         from fastapi.testclient import TestClient
@@ -18,7 +33,9 @@ class CompositionTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
 
         runtime = compose_local_assessment(None)
-        application = create_app(runtime)
+        application = create_app(
+            runtime, authorization_port=_PermitAllTestAuthorization()
+        )
         response = TestClient(application).post(
             "/api/v1/assessments",
             json={

@@ -605,10 +605,17 @@ def ingest_pdf_resumable(
 
 
 def _pdf_page_count(content: bytes, *, password: str | None = None) -> int:
-    reader = PdfReader(io.BytesIO(content), strict=True)
-    if reader.is_encrypted and (not password or reader.decrypt(password) == 0):
-        raise PdfIngestionError("encrypted PDF requires a valid explicit password")
-    return len(reader.pages)
+    try:
+        reader = PdfReader(io.BytesIO(content), strict=True)
+        if reader.is_encrypted and (not password or reader.decrypt(password) == 0):
+            raise PdfIngestionError(
+                "encrypted PDF requires a valid explicit password"
+            )
+        return len(reader.pages)
+    except PdfIngestionError:
+        raise
+    except (PdfReadError, ValueError, OSError, TypeError) as error:
+        raise PdfIngestionError("malformed PDF structure") from error
 
 
 def extract_pdf_page(

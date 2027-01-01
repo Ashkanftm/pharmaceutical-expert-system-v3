@@ -447,11 +447,7 @@ def ingest_pdf_resumable(
         raise ValueError("declared_source_class is unsupported")
     if not isinstance(source_id, str) or not _SOURCE_ID.fullmatch(source_id):
         raise ValueError("source_id is invalid")
-    if (
-        not isinstance(version, str)
-        or not version
-        or version.strip() != version
-    ):
+    if not isinstance(version, str) or not version or version.strip() != version:
         raise ValueError(
             "version must be a nonblank string without surrounding whitespace"
         )

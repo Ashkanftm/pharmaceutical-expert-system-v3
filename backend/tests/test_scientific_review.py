@@ -5,6 +5,11 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 
 from pharma_expert.api.app import create_app
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
 from pharma_expert.composition import compose_local_assessment
 from pharma_expert.domain import (
     MissingReason,
@@ -20,7 +25,42 @@ from pharma_expert.infrastructure.scientific_record_codec import (
 )
 
 
+
+
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
+
+
+def _authorized_app():
+    return create_app(
+        compose_local_assessment(None),
+        authorization_port=_PermitAllTestAuthorization(),
+    )
 class ScientificReviewTests(unittest.TestCase):
+    def test_scientific_record_review_api_is_default_deny(self):
+        record = ScientificRecord(
+            "experiment:default-deny",
+            RecordKind.EXPERIMENT,
+            "1",
+            RecordNature.MEASURED,
+            SourceMetadata("synthetic", "default-deny", "1", "Fixture"),
+            values=(("mass", Decimal("1")),),
+        )
+        response = TestClient(create_app(compose_local_assessment(None))).post(
+            "/api/v1/scientific-records/review",
+            json={
+                "record": json.loads(encode_scientific_record(record)),
+                "required_inputs": ["mass"],
+            },
+        )
+        self.assertEqual(response.status_code, 403)
     def test_api_reports_missingness_provenance_and_flags(self):
         record = ScientificRecord(
             "experiment:api",
@@ -35,7 +75,7 @@ class ScientificReviewTests(unittest.TestCase):
             quality_flags=(QualityFlag("uncertain", "warning", "Synthetic flag"),),
         )
         payload = json.loads(encode_scientific_record(record))
-        response = TestClient(create_app(compose_local_assessment(None))).post(
+        response = TestClient(_authorized_app()).post(
             "/api/v1/scientific-records/review",
             json={
                 "record": payload,
@@ -65,7 +105,7 @@ class ScientificReviewTests(unittest.TestCase):
                 ),
             ),
         )
-        response = TestClient(create_app(compose_local_assessment(None))).post(
+        response = TestClient(_authorized_app()).post(
             "/api/v1/scientific-records/review",
             json={
                 "record": json.loads(encode_scientific_record(record)),
@@ -84,7 +124,7 @@ class ScientificReviewTests(unittest.TestCase):
             RecordNature.MEASURED,
             SourceMetadata("synthetic", "duplicate-fixture", "1", "Fixture"),
         )
-        response = TestClient(create_app(compose_local_assessment(None))).post(
+        response = TestClient(_authorized_app()).post(
             "/api/v1/scientific-records/review",
             json={
                 "record": json.loads(encode_scientific_record(record)),
@@ -101,7 +141,7 @@ class ScientificReviewTests(unittest.TestCase):
             RecordNature.MEASURED,
             SourceMetadata("synthetic", "bad-required", "1", "Fixture"),
         )
-        response = TestClient(create_app(compose_local_assessment(None))).post(
+        response = TestClient(_authorized_app()).post(
             "/api/v1/scientific-records/review",
             json={
                 "record": json.loads(encode_scientific_record(record)),
@@ -112,7 +152,7 @@ class ScientificReviewTests(unittest.TestCase):
         self.assertEqual(response.json()["error"]["code"], "invalid_request")
 
     def test_invalid_record_fails_safely(self):
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(_authorized_app())
         response = client.post(
             "/api/v1/scientific-records/review",
             json={"record": {}, "required_inputs": ["mass"]},
@@ -129,7 +169,7 @@ class ScientificReviewTests(unittest.TestCase):
             SourceMetadata("synthetic", "one", "1", "Example"),
         )
         payload = json.loads(encode_scientific_record(record))
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(_authorized_app())
         payload["acquired_at"] = "not-a-time"
         self.assertEqual(
             client.post(

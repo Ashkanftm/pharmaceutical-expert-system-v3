@@ -394,10 +394,13 @@ class LocalSourceRegistry:
                     or source.artifact.sha256 != registration.source.artifact.sha256
                     or source.artifact.parser_version
                     != registration.source.artifact.parser_version
-                    or source.artifact.byte_size != registration.source.artifact.byte_size
+                    or source.artifact.byte_size
+                    != registration.source.artifact.byte_size
                     or len(source.artifact.content) != source.artifact.byte_size
                 ):
-                    raise ValueError("persisted source materialization failed integrity validation")
+                    raise ValueError(
+                        "persisted source materialization failed integrity validation"
+                    )
                 self._versions[key] = SourceRegistration(
                     source,
                     registration.predecessor_version,
@@ -420,7 +423,9 @@ class LocalSourceRegistry:
                 return registration
             persisted_status = self._persistence.source_status(*key)
             ingestion_state = self._persistence.source_ingestion_state(*key)
-            ingestion_status = ingestion_state[0] if ingestion_state is not None else None
+            ingestion_status = (
+                ingestion_state[0] if ingestion_state is not None else None
+            )
             if (
                 persisted_status == registration.status
                 and ingestion_status == registration.ingestion_status

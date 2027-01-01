@@ -907,10 +907,7 @@ class PdfSourceTests(unittest.TestCase):
                     self.assertIsNotNone(registered)
                     assert registered is not None
                     self.assertEqual(
-                        {
-                            chunk.locator: chunk
-                            for chunk in registered.chunks
-                        },
+                        {chunk.locator: chunk for chunk in registered.chunks},
                         expected_by_locator,
                     )
                     results.append(actual_by_locator)

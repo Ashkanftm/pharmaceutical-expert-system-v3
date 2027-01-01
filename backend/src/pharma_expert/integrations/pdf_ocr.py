@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 MAX_OCR_PDF_BYTES = 128 * 1024 * 1024
 MAX_RENDERED_IMAGE_BYTES = 24 * 1024 * 1024
@@ -26,15 +27,13 @@ class PdfOcrUnavailableError(PdfOcrError):
     """The optional OCR runtime is not installed or not executable."""
 
 
-class PdfPageOcrAdapter:
+class PdfPageOcrAdapter(Protocol):
     """Structural protocol for deterministic, version-identifiable PDF OCR."""
 
     @property
-    def parser_identity(self) -> str:
-        raise NotImplementedError
+    def parser_identity(self) -> str: ...
 
-    def extract_page(self, content: bytes, page_number: int) -> str:
-        raise NotImplementedError
+    def extract_page(self, content: bytes, page_number: int) -> str: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +65,11 @@ class TesseractPdfOcrAdapter(PdfPageOcrAdapter):
             or len(set(self.languages)) != len(self.languages)
         ):
             raise ValueError("OCR languages must be unique Tesseract language codes")
-        if not isinstance(self.dpi, int) or isinstance(self.dpi, bool) or not 100 <= self.dpi <= 400:
+        if (
+            not isinstance(self.dpi, int)
+            or isinstance(self.dpi, bool)
+            or not 100 <= self.dpi <= 400
+        ):
             raise ValueError("OCR DPI must be an integer from 100 to 400")
         if (
             not isinstance(self.max_dimension, int)
@@ -87,12 +90,16 @@ class TesseractPdfOcrAdapter(PdfPageOcrAdapter):
     def parser_identity(self) -> str:
         poppler = self._version(self.pdftoppm_executable, "-v", "pdftoppm")
         tesseract = self._version(self.tesseract_executable, "--version", "tesseract")
-        safe = lambda value: re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("_")
         return (
-            f"ocr-tesseract-{safe(tesseract)}-poppler-{safe(poppler)}"
+            f"ocr-tesseract-{self._safe_version(tesseract)}"
+            f"-poppler-{self._safe_version(poppler)}"
             f"-lang-{'_'.join(self.languages)}-dpi-{self.dpi}"
             f"-maxdim-{self.max_dimension}-psm-3-oem-1"
         )
+
+    @staticmethod
+    def _safe_version(value: str) -> str:
+        return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("_")
 
     def extract_page(self, content: bytes, page_number: int) -> str:
         if (

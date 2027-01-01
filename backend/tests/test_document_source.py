@@ -109,6 +109,50 @@ class DocumentSourceTests(unittest.TestCase):
                 declared_source_class="patient",
             )
 
+    def test_html_captures_loose_text_and_extended_structural_blocks(self):
+        source = ingest_html_bytes(
+            source_id="fixture:html-loose-text",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=(
+                b"<html><body><div>Loose <strong>inline</strong> text</div>"
+                b"<h5>Subheading</h5><blockquote>Quoted text</blockquote>"
+                b"<pre>line one\nline two</pre></body></html>"
+            ),
+        )
+        self.assertEqual(
+            [chunk.locator for chunk in source.chunks],
+            [
+                "html:text:1",
+                "html:h5:1",
+                "html:blockquote:1",
+                "html:pre:1",
+            ],
+        )
+        self.assertEqual(
+            [chunk.text for chunk in source.chunks],
+            [
+                "Loose inline text",
+                "Subheading",
+                "Quoted text",
+                "line one line two",
+            ],
+        )
+
+    def test_unclosed_html_block_is_retained_with_partial_diagnostic(self):
+        source = ingest_html_bytes(
+            source_id="fixture:html-partial",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=b"<p>Retained incomplete block",
+        )
+        self.assertEqual([chunk.text for chunk in source.chunks], [
+            "Retained incomplete block"
+        ])
+        self.assertTrue(
+            any("Unclosed HTML <p>" in item for item in source.diagnostics)
+        )
+
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

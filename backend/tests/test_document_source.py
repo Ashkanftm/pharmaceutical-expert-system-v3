@@ -1,6 +1,7 @@
 import unittest
 import zipfile
 from io import BytesIO
+from unittest.mock import patch
 
 from pharma_expert.integrations.document_source import (
     ingest_docx_bytes,
@@ -236,6 +237,31 @@ class DocumentSourceTests(unittest.TestCase):
                 content=b"not a zip package",
             )
 
+    def test_document_callers_cannot_raise_hard_resource_ceilings(self):
+        with patch(
+            "pharma_expert.integrations.document_source.MAX_DOCUMENT_BYTES", 4
+        ):
+            with self.assertRaisesRegex(ValueError, "byte limit"):
+                ingest_html_bytes(
+                    source_id="fixture:hard-html-limit",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=b"\\xff\\xff\\xff\\xff\\xff",
+                    max_bytes=100,
+                )
+        with patch(
+            "pharma_expert.integrations.document_source.MAX_DOCX_UNCOMPRESSED_BYTES",
+            4,
+        ):
+            with self.assertRaisesRegex(ValueError, "uncompressed resource limit"):
+                ingest_docx_bytes(
+                    source_id="fixture:hard-docx-limit",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=make_docx(),
+                    max_bytes=1024,
+                    max_uncompressed_bytes=100,
+                )
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

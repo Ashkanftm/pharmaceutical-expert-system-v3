@@ -77,6 +77,7 @@ def review_claim_evidence_readiness_capability(
     evidence_records = payload.get("evidence_records")
     conflicts = payload.get("conflicts", ())
     qualification_reports = payload.get("qualification_reports")
+    source_ids = payload.get("source_ids")
     if not isinstance(claim, Claim):
         raise TypeError("claim must be a Claim")
     if not isinstance(evidence_records, tuple) or any(
@@ -101,7 +102,7 @@ def review_claim_evidence_readiness_capability(
             "qualification_reports must be a tuple of qualification reports"
         )
     report = review_claim_evidence_readiness(
-        claim, evidence_records, qualification_reports, conflicts
+        claim, evidence_records, qualification_reports, conflicts, source_ids
     )
     return {
         "claim_id": report.claim_id,

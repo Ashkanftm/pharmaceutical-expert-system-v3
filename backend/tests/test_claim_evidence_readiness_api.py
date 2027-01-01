@@ -128,6 +128,7 @@ class ClaimEvidenceReadinessApiTests(unittest.TestCase):
                 result = response.json()["result"]
                 self.assertEqual(result["readiness"], "blocked")
                 self.assertEqual(result["unqualified_evidence_ids"], ["e-1"])
+
     def test_unregistered_source_blocks_claim_assessment_readiness(self):
         response = self.execute("readiness-2", "science:missing")
         self.assertEqual(response.status_code, 200)

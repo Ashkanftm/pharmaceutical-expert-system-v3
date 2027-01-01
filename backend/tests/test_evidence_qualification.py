@@ -211,9 +211,7 @@ class EvidenceQualificationTests(unittest.TestCase):
             "source_currency",
         ):
             with self.subTest(criterion_id=criterion_id):
-                self.assertEqual(
-                    criteria[criterion_id].status, CriterionStatus.UNKNOWN
-                )
+                self.assertEqual(criteria[criterion_id].status, CriterionStatus.UNKNOWN)
         self.assertEqual(report.status, QualificationStatus.NEEDS_REVIEW)
 
     def test_legacy_policy_reports_keep_their_original_required_criteria(self):

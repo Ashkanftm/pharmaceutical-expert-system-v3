@@ -104,9 +104,7 @@ def _valid_source_chunks(chunks: object) -> bool:
             return False
         chunk_ids.append(chunk.id)
         locators.append(chunk.locator)
-    return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(
-        set(locators)
-    )
+    return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(set(locators))
 
 
 class LocalSourceRegistry:

@@ -7,10 +7,12 @@ from enum import StrEnum
 
 from pharma_expert.domain.models import Evidence, EvidenceStatus, UncertaintyLevel
 
-_POLICY_VERSION = "evidence-qualification-policy:1.0.0"
-_METHOD_VERSION = "deterministic-evidence-screen:1.0.0"
+_POLICY_VERSION_V1_0 = "evidence-qualification-policy:1.0.0"
+_METHOD_VERSION_V1_0 = "deterministic-evidence-screen:1.0.0"
+_POLICY_VERSION = "evidence-qualification-policy:1.1.0"
+_METHOD_VERSION = "deterministic-evidence-screen:1.1.0"
 _SHA256 = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
-_REQUIRED_CRITERIA = frozenset(
+_REQUIRED_CRITERIA_V1_0 = frozenset(
     {
         "provenance_completeness",
         "content_digest_consistency",
@@ -21,6 +23,13 @@ _REQUIRED_CRITERIA = frozenset(
         "evidence_lifecycle",
     }
 )
+_REQUIRED_CRITERIA = _REQUIRED_CRITERIA_V1_0 | frozenset(
+    {"source_authenticity", "source_authority", "source_currency"}
+)
+_REQUIRED_CRITERIA_BY_POLICY = {
+    _POLICY_VERSION_V1_0: _REQUIRED_CRITERIA_V1_0,
+    _POLICY_VERSION: _REQUIRED_CRITERIA,
+}
 
 
 class CriterionStatus(StrEnum):
@@ -91,9 +100,10 @@ class EvidenceQualificationReport:
             raise ValueError("qualification report must contain assessment criteria")
         if len({item.criterion_id for item in self.criteria}) != len(self.criteria):
             raise ValueError("qualification criteria must be unique")
-        if self.policy_version == _POLICY_VERSION:
+        required_criteria = _REQUIRED_CRITERIA_BY_POLICY.get(self.policy_version)
+        if required_criteria is not None:
             present = {item.criterion_id for item in self.criteria}
-            missing = _REQUIRED_CRITERIA - present
+            missing = required_criteria - present
             if missing:
                 raise ValueError(
                     "qualification report is missing required criteria: "

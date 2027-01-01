@@ -73,9 +73,7 @@ def _json_equal(actual: Any, expected: Any) -> bool:
     return type(actual) is type(expected) and actual == expected
 
 
-def evaluate_acceptance_check(
-    expression: str, result: Any
-) -> AcceptanceCheckResult:
+def evaluate_acceptance_check(expression: str, result: Any) -> AcceptanceCheckResult:
     """Evaluate one strict JSON-Pointer equality check; never execute free text.
 
     Supported form: json-pointer:/path/to/value == JSON-literal.

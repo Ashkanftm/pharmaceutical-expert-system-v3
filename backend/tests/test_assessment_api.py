@@ -167,7 +167,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import create_app
 
-        client = TestClient(create_app(runtime))
+        client = TestClient(_authorized_app(runtime))
         payload = {
             "evidence": [self.evidence_payload],
             "claim": {
@@ -258,7 +258,7 @@ class AssessmentApiTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
         from pharma_expert.infrastructure.logging import JsonFormatter
 
-        application = create_app()
+        application = _authorized_app()
 
         @application.get("/controlled-failure")
         def controlled_failure() -> None:
@@ -311,7 +311,7 @@ class AssessmentApiTests(unittest.TestCase):
             raise StorageUnavailableError("private storage detail")
 
         runtime = LocalAssessmentRuntime(unavailable, "persistent_local_file")
-        response = TestClient(create_app(runtime)).post(
+        response = TestClient(_authorized_app(runtime)).post(
             "/api/v1/assessments",
             json={
                 "evidence": [self.evidence_payload],
@@ -342,7 +342,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app()).post(
+        response = TestClient(_authorized_app()).post(
             "/api/v1/assessments",
             content=b"x" * 1_048_577,
             headers={"content-type": "application/json", "x-request-id": "too-large"},
@@ -371,7 +371,7 @@ class AssessmentApiTests(unittest.TestCase):
             {"x-request-id": "streamed"},
             {"x-request-id": "false-length", "content-length": "1"},
         ):
-            response = TestClient(create_app()).post(
+            response = TestClient(_authorized_app()).post(
                 "/api/v1/assessments", content=body(), headers=headers
             )
             self.assertEqual(response.status_code, 413)
@@ -423,7 +423,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import create_app
 
-        response = TestClient(create_app()).get(
+        response = TestClient(_authorized_app()).get(
             "/health/live", headers={"X-Request-ID": "bad\ninjected"}
         )
         self.assertEqual(response.status_code, 200)

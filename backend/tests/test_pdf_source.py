@@ -358,9 +358,7 @@ class PdfSourceTests(unittest.TestCase):
                 repository.source_page_counts("resource:leases", "v1"),
                 {"pending": 1},
             )
-            self.assertEqual(
-                repository.source_page_chunks("resource:leases", "v1"), ()
-            )
+            self.assertEqual(repository.source_page_chunks("resource:leases", "v1"), ())
     def test_failed_page_can_be_reclaimed_and_retried(self):
         with tempfile.TemporaryDirectory() as directory:
             repository, content, digest = self._initialized_repository(directory)

@@ -100,6 +100,20 @@ class LocalSourceRegistry:
         for source, predecessor in self._persistence.list_source_versions(None):
             key = (source.artifact.source_id, source.artifact.version)
             existing = self._versions.get(key)
+            if (
+                existing is not None
+                and existing.source.chunks
+                and not source.chunks
+                and existing.source.artifact.sha256 == source.artifact.sha256
+                and existing.source.artifact.parser_version
+                == source.artifact.parser_version
+            ):
+                source = IngestedSource(
+                    source.artifact,
+                    existing.source.chunks,
+                    source.diagnostics,
+                    source.raw_artifact,
+                )
             status = self._persistence.source_status(*key)
             registration = SourceRegistration(
                 source,

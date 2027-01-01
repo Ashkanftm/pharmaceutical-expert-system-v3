@@ -10,6 +10,17 @@ from pharma_expert.domain.models import Evidence, EvidenceStatus, UncertaintyLev
 _POLICY_VERSION = "evidence-qualification-policy:1.0.0"
 _METHOD_VERSION = "deterministic-evidence-screen:1.0.0"
 _SHA256 = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
+_REQUIRED_CRITERIA = frozenset(
+    {
+        "provenance_completeness",
+        "content_digest_consistency",
+        "source_binding",
+        "proposition_relevance",
+        "methodology_validity",
+        "limitations_documentation",
+        "evidence_lifecycle",
+    }
+)
 
 
 class CriterionStatus(StrEnum):
@@ -66,8 +77,18 @@ class EvidenceQualificationReport:
             raise ValueError("qualification status is invalid")
         if not isinstance(self.uncertainty, UncertaintyLevel):
             raise ValueError("qualification uncertainty is invalid")
+        if not self.criteria:
+            raise ValueError("qualification report must contain assessment criteria")
         if len({item.criterion_id for item in self.criteria}) != len(self.criteria):
             raise ValueError("qualification criteria must be unique")
+        if self.policy_version == _POLICY_VERSION:
+            present = {item.criterion_id for item in self.criteria}
+            missing = _REQUIRED_CRITERIA - present
+            if missing:
+                raise ValueError(
+                    "qualification report is missing required criteria: "
+                    + ", ".join(sorted(missing))
+                )
         statuses = tuple(item.status for item in self.criteria)
         if self.status is QualificationStatus.QUALIFIED and any(
             item is not CriterionStatus.PASS for item in statuses

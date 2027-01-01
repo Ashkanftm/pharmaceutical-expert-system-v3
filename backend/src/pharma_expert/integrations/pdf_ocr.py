@@ -217,4 +217,4 @@ class TesseractPdfOcrAdapter:
                 f"Could not identify the optional OCR executable: {label}"
             )
         first_line = output.splitlines()[0].strip()
-        return first_line[:40]
+        return first_line[:28]

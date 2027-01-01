@@ -1482,34 +1482,39 @@ class SQLiteAssessmentRepository:
         self, source_id: str | None = None
     ) -> tuple[tuple["_SourceValue", str | None], ...]:
         with closing(self._connect()) as connection:
-            query = "SELECT source_json, predecessor_version FROM source_versions"
+            query = """
+                SELECT source_versions.source_json,
+                       source_versions.predecessor_version,
+                       source_lifecycle.status AS lifecycle_status
+                FROM source_versions
+                LEFT JOIN source_lifecycle
+                  ON source_lifecycle.source_id = source_versions.source_id
+                 AND source_lifecycle.version = source_versions.version
+            """
             rows = connection.execute(
-                query + (" WHERE source_id=?" if source_id else "") + " ORDER BY rowid",
+                query
+                + (" WHERE source_versions.source_id=?" if source_id else "")
+                + " ORDER BY source_versions.rowid",
                 (source_id,) if source_id else (),
             ).fetchall()
-            decoded = tuple(self._decode_source(row) for row in rows)
+            decoded_with_status = tuple(
+                (self._decode_source(row), row["lifecycle_status"]) for row in rows
+            )
+            decoded = tuple(item[0] for item in decoded_with_status)
             seen: dict[str, set[str]] = {}
             lifecycle: dict[str, dict[str, str]] = {}
-            for source, predecessor in decoded:
+            for (source, predecessor), status in decoded_with_status:
                 source_id_value = source.artifact.source_id
                 prior_versions = seen.setdefault(source_id_value, set())
                 if predecessor is not None and predecessor not in prior_versions:
                     raise ValueError(
                         "persisted source predecessor is missing or inconsistent"
                     )
-                status = connection.execute(
-                    "SELECT status FROM source_lifecycle WHERE source_id=? AND version=?",
-                    (source_id_value, source.artifact.version),
-                ).fetchone()
-                if status is None or status[0] not in {
-                    "current",
-                    "superseded",
-                    "withdrawn",
-                }:
+                if status not in {"current", "superseded", "withdrawn"}:
                     raise ValueError("persisted source lifecycle is missing or invalid")
                 prior_versions.add(source.artifact.version)
                 lifecycle.setdefault(source_id_value, {})[source.artifact.version] = (
-                    status[0]
+                    status
                 )
             for source_id_value, statuses in lifecycle.items():
                 versions = {

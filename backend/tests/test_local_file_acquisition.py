@@ -74,6 +74,32 @@ class LocalFileAcquisitionTests(unittest.TestCase):
             )
             self.assertEqual(source.chunks[1].text, "Clinical evidence fixture.")
 
+    def test_local_pdf_path_can_use_versioned_ocr_fallback(self):
+        from test_pdf_source import make_pdf
+
+        class SyntheticOcr:
+            parser_identity = "ocr-local-file-test-v1"
+
+            def extract_page(self, content: bytes, page_number: int) -> str:
+                return "Scanned pharmaceutical source text."
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "scanned.pdf"
+            content = make_pdf(("",))
+            path.write_bytes(content)
+            source = acquire_local_file(
+                path=path,
+                allowed_root=root,
+                source_id="fixture:local-pdf-ocr",
+                version="v1",
+                media_type="application/pdf",
+                ocr_adapter=SyntheticOcr(),
+            )
+            self.assertEqual(source.artifact.content, content)
+            self.assertIn("+ocr-local-file-test-v1", source.artifact.parser_version)
+            self.assertEqual(source.chunks[0].text, "Scanned pharmaceutical source text.")
+
     def test_local_pdf_path_uses_shared_parser(self):
         from test_pdf_source import make_pdf
 

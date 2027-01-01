@@ -465,6 +465,8 @@ def ingest_pdf_resumable(
         .isoformat(timespec="microseconds")
         .replace("+00:00", "Z")
     )
+    digest = hashlib.sha256(content).hexdigest()
+    parser_version = pdf_parser_version(ocr_adapter)
     total = _pdf_page_count(content, password=password)
     if not 1 <= total <= MAX_PDF_PAGES:
         raise PdfIngestionError("PDF page count is outside configured bounds")

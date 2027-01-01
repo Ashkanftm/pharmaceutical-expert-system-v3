@@ -304,7 +304,7 @@ class SQLiteRepositoryTests(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as connection, connection:
             self.assertEqual(
                 connection.execute("SELECT version FROM schema_version").fetchone()[0],
-                3,
+                4,
             )
 
     def test_duplicate_ids_are_rejected(self):

@@ -462,7 +462,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 (),
                 (),
                 ("c-result",),
-                ("handler returns",),
+                ("json-pointer: == \"C\"",),
                 "Stop on handler failure",
             ),
             TaskNode(

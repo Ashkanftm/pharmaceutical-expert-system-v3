@@ -246,7 +246,7 @@ class DocumentSourceTests(unittest.TestCase):
                     source_id="fixture:hard-html-limit",
                     version="v1",
                     acquired_at="2026-12-22T00:00:00Z",
-                    content=b"\\xff\\xff\\xff\\xff\\xff",
+                    content=b"12345",
                     max_bytes=100,
                 )
         with patch(
@@ -262,6 +262,7 @@ class DocumentSourceTests(unittest.TestCase):
                     max_bytes=1024,
                     max_uncompressed_bytes=100,
                 )
+
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

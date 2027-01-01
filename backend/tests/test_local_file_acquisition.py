@@ -92,6 +92,7 @@ class LocalFileAcquisitionTests(unittest.TestCase):
                         version="v1",
                         media_type="text/plain",
                     )
+
     def test_local_html_structural_acquisition_preserves_original_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

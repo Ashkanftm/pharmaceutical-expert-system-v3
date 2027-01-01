@@ -125,6 +125,7 @@ class AssessmentApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 403)
+
     def test_status_reports_configured_persistent_storage_without_claiming_postgres(
         self,
     ) -> None:

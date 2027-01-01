@@ -73,9 +73,7 @@ def review_claim_evidence_readiness(
     if source_ids is not None and (
         not isinstance(source_ids, Mapping)
         or any(
-            not isinstance(key, str)
-            or not isinstance(value, str)
-            or not value.strip()
+            not isinstance(key, str) or not isinstance(value, str) or not value.strip()
             for key, value in source_ids.items()
         )
     ):

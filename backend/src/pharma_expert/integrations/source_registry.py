@@ -97,6 +97,7 @@ def _valid_source_chunks(chunks: object) -> bool:
             or not chunk.locator.strip()
             or not isinstance(chunk.byte_start, int)
             or isinstance(chunk.byte_start, bool)
+            or chunk.byte_start < 0
             or chunk.byte_start < previous_end
             or not isinstance(chunk.byte_end, int)
             or isinstance(chunk.byte_end, bool)

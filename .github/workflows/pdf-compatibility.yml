@@ -6,8 +6,11 @@ on:
       - main
     paths:
       - "backend/src/pharma_expert/integrations/pdf_source.py"
+      - "backend/src/pharma_expert/integrations/pdf_ocr.py"
       - "backend/tests/test_pdf_source.py"
+      - "backend/tests/test_pdf_ocr.py"
       - "tools/pdf_compatibility/**"
+      - "tools/ocr_runtime/**"
       - ".github/workflows/pdf-compatibility.yml"
   workflow_dispatch:
 
@@ -46,3 +49,36 @@ jobs:
           path: ${{ runner.temp }}/pypdf-compatibility.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  ocr-runtime:
+    name: Real multilingual OCR in restricted container
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Build OCR runtime image
+        run: >-
+          docker build --pull
+          --tag pharma-v3-ocr-runtime
+          --file tools/ocr_runtime/Dockerfile
+          .
+
+      - name: Execute OCR in restricted container
+        run: |
+          docker run --rm \
+            --network none \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777 \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges:true \
+            --pids-limit=64 \
+            --memory=1g \
+            --cpus=2 \
+            --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/workspace:ro" \
+            --workdir /workspace \
+            --env PYTHONPATH=/workspace/backend/src \
+            pharma-v3-ocr-runtime

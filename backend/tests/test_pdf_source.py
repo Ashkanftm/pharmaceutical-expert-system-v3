@@ -119,7 +119,7 @@ def make_unicode_pdf(pages: tuple[str, ...], password: str | None = None) -> byt
 
 
 class PdfSourceTests(unittest.TestCase):
-    def test_utf8_offsets_normalization_and_page_local_vs_cumulative_paths(self):
+    def test_utf8_offsets_are_page_local_and_match_incremental_parser(self):
         content = make_pdf(("ASCII", "ignored", "tail"))
         page_texts = ("  Aé中\r\nB🙂  ", "\r\n", "pré\rX")
         normalized = tuple(
@@ -171,10 +171,14 @@ class PdfSourceTests(unittest.TestCase):
         self.assertEqual(local[0][3][0].byte_start, 0)
         self.assertEqual(local[0][3][1].byte_start, len("  Aé中\n".encode()))
         self.assertEqual(local[0][3][1].byte_end, len(normalized[0].encode()))
-        full = b"".join(text.encode() + b"\n" for text in normalized)
+        local_chunks = tuple(chunk for _, _, _, chunks in local for chunk in chunks)
+        self.assertEqual(one_shot.source.chunks, local_chunks)
         for chunk in one_shot.source.chunks:
+            page_number = int(chunk.locator.split(":", 1)[1].split("/", 1)[0])
+            page_text = normalized[page_number - 1]
             self.assertEqual(
-                full[chunk.byte_start : chunk.byte_end].decode().strip(), chunk.text
+                page_text.encode()[chunk.byte_start : chunk.byte_end].decode().strip(),
+                chunk.text,
             )
         pdf_source.PdfReader = lambda *_args, **_kwargs: FakeReader()
         repeated = tuple(
@@ -828,6 +832,44 @@ class PdfSourceTests(unittest.TestCase):
             self.assertEqual(hit.locator, "page:1")
             self.assertEqual(result["page_counts"], {"extracted": 2})
 
+    def test_resumable_pdf_chunk_offsets_and_ordinals_ignore_batch_size(self):
+        content = make_pdf(
+            (
+                "first page line one\\nfirst page line two",
+                "second page line one\\nsecond page line two",
+                "third page line one\\nthird page line two",
+            )
+        )
+        expected = ingest_pdf_bytes(
+            source_id="resource:batch-offsets",
+            version="v1",
+            acquired_at="2027-01-02T00:00:00Z",
+            content=content,
+        ).source.chunks
+        expected_by_locator = {chunk.locator: chunk for chunk in expected}
+        results = []
+        for batch_size in (1, 2, 3):
+            with self.subTest(batch_size=batch_size):
+                with tempfile.TemporaryDirectory() as directory:
+                    repository = SQLiteAssessmentRepository(
+                        Path(directory) / "batch-offsets.sqlite"
+                    )
+                    ingest_pdf_resumable(
+                        repository=repository,
+                        source_id="resource:batch-offsets",
+                        version="v1",
+                        acquired_at="2027-01-02T00:00:00Z",
+                        content=content,
+                        batch_size=batch_size,
+                    )
+                    stored = repository.source_page_chunks(
+                        "resource:batch-offsets", "v1"
+                    )
+                    actual_by_locator = {chunk.locator: chunk for chunk in stored}
+                    self.assertEqual(actual_by_locator, expected_by_locator)
+                    results.append(actual_by_locator)
+        self.assertEqual(results[0], results[1])
+        self.assertEqual(results[1], results[2])
     def test_incremental_ingestion_resumes_after_committed_batch(self):
         content = make_pdf(("alpha", "beta", "", "gamma"))
         with tempfile.TemporaryDirectory() as directory:

@@ -2,9 +2,31 @@ import unittest
 from datetime import UTC, datetime
 
 from pharma_expert.api import AssessmentApi, RequestValidationError
+from pharma_expert.api.app import create_app
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
+from pharma_expert.composition import LocalAssessmentRuntime
 from pharma_expert.application import AssessmentWorkflow, InMemoryAssessmentRepository
 
 NOW = datetime(2026, 10, 27, 8, 0, tzinfo=UTC)
+
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
+
+
+def _authorized_app(runtime: LocalAssessmentRuntime | None = None):
+    return create_app(runtime, authorization_port=_PermitAllTestAuthorization())
+
 
 
 class AssessmentApiTests(unittest.TestCase):
@@ -34,9 +56,9 @@ class AssessmentApiTests(unittest.TestCase):
     def test_versioned_fastapi_endpoint_and_openapi_schema(self) -> None:
         from fastapi.testclient import TestClient
 
-        from pharma_expert.api.app import app
+        from pharma_expert.api.app import create_app
 
-        client = TestClient(app)
+        client = TestClient(_authorized_app())
         status = client.get("/api/v1/status")
         self.assertEqual(status.status_code, 200)
         self.assertEqual(
@@ -78,6 +100,31 @@ class AssessmentApiTests(unittest.TestCase):
             "/api/v1/assessments", client.get("/openapi.json").json()["paths"]
         )
 
+    def test_assessment_api_is_default_deny_without_authorized_principal(self) -> None:
+        from fastapi.testclient import TestClient
+
+        app = create_app()
+        client = TestClient(app)
+        response = client.post(
+            "/api/v1/assessments",
+            json={
+                "evidence": [self.evidence_payload],
+                "claim": {
+                    "id": "claim-default-deny",
+                    "statement": "A claim.",
+                    "relationships": [
+                        {"evidence_id": "e-1", "relationship": "supports"}
+                    ],
+                },
+                "assessment": {
+                    "outcome": "supported",
+                    "uncertainty": "moderate",
+                    "rationale": "Scoped rationale.",
+                    "assessed_evidence_ids": ["e-1"],
+                },
+            },
+        )
+        self.assertEqual(response.status_code, 403)
     def test_status_reports_configured_persistent_storage_without_claiming_postgres(
         self,
     ) -> None:
@@ -90,7 +137,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         with TemporaryDirectory() as directory:
             runtime = compose_local_assessment(f"{directory}/records.sqlite3")
-            status = TestClient(create_app(runtime)).get("/api/v1/status")
+            status = TestClient(_authorized_app(runtime)).get("/api/v1/status")
         self.assertEqual(status.json()["runtime_storage"], "persistent_local_file")
         self.assertEqual(status.json()["postgresql_runtime"], "not_configured")
 
@@ -99,7 +146,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import app
 
-        response = TestClient(app).post("/api/v1/assessments", json={"extra": True})
+        response = TestClient(_authorized_app()).post("/api/v1/assessments", json={"extra": True})
         self.assertEqual(response.status_code, 422)
 
     def test_assessment_api_maps_duplicate_and_missing_references_to_stable_errors(
@@ -166,7 +213,7 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import create_app
 
-        application = create_app()
+        application = _authorized_app()
         with self.assertLogs("pharma_expert.api", level="INFO") as captured:
             with TestClient(application) as client:
                 self.assertEqual(client.get("/health/live").json(), {"status": "alive"})

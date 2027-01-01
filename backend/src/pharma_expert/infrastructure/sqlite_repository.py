@@ -1054,6 +1054,8 @@ class SQLiteAssessmentRepository:
         if set(lease_tokens) != page_numbers:
             raise ValueError("lease tokens must match the page batch exactly")
         if page_text_byte_lengths is None:
+            # The ingestion service supplies exact lengths; this fallback is for
+            # low-level repository callers that persist only chunk fixtures.
             page_text_byte_lengths = {
                 page_number: max((chunk.byte_end for chunk in chunks), default=0)
                 for page_number, _, _, chunks in pages

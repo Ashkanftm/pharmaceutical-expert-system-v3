@@ -46,6 +46,25 @@ class TaskAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual(check.status, AcceptanceCheckStatus.NOT_EVALUABLE)
 
+    def test_non_standard_and_non_finite_json_numbers_are_not_evaluable(self):
+        for literal in ("NaN", "Infinity", "-Infinity", "1e999"):
+            with self.subTest(literal=literal):
+                check = evaluate_acceptance_check(
+                    f"json-pointer:/value == {literal}", {"value": 1}
+                )
+                self.assertEqual(check.status, AcceptanceCheckStatus.NOT_EVALUABLE)
+
+    def test_non_finite_handler_values_are_not_evaluable(self):
+        check = evaluate_acceptance_check(
+            "json-pointer:/value == 1", {"value": float("inf")}
+        )
+        self.assertEqual(check.status, AcceptanceCheckStatus.NOT_EVALUABLE)
+
+    def test_array_pointer_indexes_require_ascii_decimal_digits(self):
+        check = evaluate_acceptance_check(
+            "json-pointer:/values/٠ == \"ready\"", {"values": ["ready"]}
+        )
+        self.assertEqual(check.status, AcceptanceCheckStatus.FAILED)
     def test_multiple_checks_preserve_order(self):
         checks = evaluate_acceptance_checks(
             (

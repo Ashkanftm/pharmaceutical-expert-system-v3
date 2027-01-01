@@ -193,7 +193,6 @@ def _probe_case(case: dict[str, Any], fixtures_dir: Path) -> dict[str, Any]:
     chunk_sets_match = page_alignment
     stream_chunk_reconstruction = True
     page_texts = [row[1] for row in streamed]
-    full_text_bytes = "\n".join(page_texts).encode("utf-8")
     one_shot_chunk_reconstruction = True
     if page_alignment:
         for page, row in zip(parsed.pages, streamed, strict=True):
@@ -224,17 +223,19 @@ def _probe_case(case: dict[str, Any], fixtures_dir: Path) -> dict[str, Any]:
         stream_chunks = sorted(
             (
                 chunk.locator,
-                parsed.pages[number - 1].char_start + chunk.byte_start,
-                parsed.pages[number - 1].char_start + chunk.byte_end,
+                chunk.byte_start,
+                chunk.byte_end,
                 chunk.text,
             )
-            for number, _, _, page_chunks in streamed
+            for _, _, _, page_chunks in streamed
             for chunk in page_chunks
         )
         chunk_sets_match = one_shot_chunks == stream_chunks
 
     for chunk in parsed.source.chunks:
-        reconstructed = full_text_bytes[
+        page_number = int(chunk.locator.split(":", 1)[1].split("/", 1)[0])
+        page_bytes = page_texts[page_number - 1].encode("utf-8")
+        reconstructed = page_bytes[
             chunk.byte_start : chunk.byte_end
         ].decode("utf-8").strip()
         one_shot_chunk_reconstruction = (

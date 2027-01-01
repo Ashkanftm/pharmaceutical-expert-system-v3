@@ -108,6 +108,21 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         self.assertEqual(readiness.status, AssessmentReadinessStatus.BLOCKED)
         self.assertEqual(readiness.invalid_qualification_ids, (other.id,))
 
+    def test_report_for_different_proposition_is_invalid(self):
+        evidence = self.make_evidence()
+        report = qualify_evidence_candidate(
+            evidence,
+            "A different proposition.",
+            trusted_source_digest=evidence.provenance.source_digest,
+            trusted_source_status="current",
+            trusted_source_locators=("line:1",),
+        )
+        readiness = review_claim_evidence_readiness(
+            self.make_claim(evidence.id), (evidence,), (report,)
+        )
+        self.assertEqual(readiness.status, AssessmentReadinessStatus.BLOCKED)
+        self.assertEqual(readiness.invalid_qualification_ids, (evidence.id,))
+
     def test_explicit_conflicts_keep_claim_in_needs_review(self):
         first = self.make_evidence("e-1")
         second = self.make_evidence("e-2")

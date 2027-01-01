@@ -1,6 +1,9 @@
 import hashlib
+import os
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 
 from pharma_expert.integrations.local_file_acquisition import acquire_local_file
@@ -54,6 +57,41 @@ class LocalFileAcquisitionTests(unittest.TestCase):
                     max_bytes=4,
                 )
 
+    def test_rejects_same_size_file_mutation_during_acquisition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.txt"
+            path.write_bytes(b"Stable source bytes.")
+            real_fstat = os.fstat
+            calls = 0
+
+            def changed_metadata(file_descriptor):
+                nonlocal calls
+                result = real_fstat(file_descriptor)
+                calls += 1
+                if calls == 2:
+                    return SimpleNamespace(
+                        st_dev=result.st_dev,
+                        st_ino=result.st_ino,
+                        st_mode=result.st_mode,
+                        st_size=result.st_size,
+                        st_mtime_ns=result.st_mtime_ns + 1,
+                        st_ctime_ns=result.st_ctime_ns,
+                    )
+                return result
+
+            with patch(
+                "pharma_expert.integrations.local_file_acquisition.os.fstat",
+                side_effect=changed_metadata,
+            ):
+                with self.assertRaisesRegex(ValueError, "changed or was interrupted"):
+                    acquire_local_file(
+                        path=path,
+                        allowed_root=root,
+                        source_id="fixture:mutating-file",
+                        version="v1",
+                        media_type="text/plain",
+                    )
     def test_local_html_structural_acquisition_preserves_original_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

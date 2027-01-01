@@ -61,6 +61,7 @@ class ScientificReviewTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 403)
+
     def test_api_reports_missingness_provenance_and_flags(self):
         record = ScientificRecord(
             "experiment:api",

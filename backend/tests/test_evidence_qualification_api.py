@@ -128,6 +128,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
                 },
             )
         self.assertEqual(response.status_code, 503)
+
     def test_api_exposes_conservative_evidence_screening(self):
         source_content = "A synthetic source statement."
         digest = hashlib.sha256(source_content.encode("utf-8")).hexdigest()

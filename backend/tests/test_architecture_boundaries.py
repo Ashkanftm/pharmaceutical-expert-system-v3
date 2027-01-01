@@ -28,6 +28,7 @@ class _PermitAllTestAuthorization:
             "test-policy-v1",
         )
 
+
 def extract_imports(source: str, module: str, is_package: bool = False) -> set[str]:
     package = module if is_package else module.rpartition(".")[0]
     found = set()

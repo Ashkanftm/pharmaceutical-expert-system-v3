@@ -148,6 +148,7 @@ class LocalRetrievalTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "at most 10000 source chunks"):
             retrieve_local_chunks(chunks + (chunks[0],), "aspirin", limit=100)
+
     def test_api_ingests_and_searches_explicit_source_without_qualifying_results(self):
         from fastapi.testclient import TestClient
 

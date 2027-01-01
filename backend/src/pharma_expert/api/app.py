@@ -40,8 +40,8 @@ from pharma_expert.application.authorization import (
     AuthorizationRequest,
     DenyAllAuthorization,
 )
-from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.application.evidence_qualification import qualify_evidence_candidate
+from pharma_expert.application.scientific_review import review_scientific_record
 from pharma_expert.composition import (
     LocalAssessmentRuntime,
     compose_local_assessment,

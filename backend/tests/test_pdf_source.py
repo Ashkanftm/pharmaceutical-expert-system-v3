@@ -1181,7 +1181,7 @@ class PdfSourceTests(unittest.TestCase):
                 ("HEADING\nFirst paragraph line.\nSecond paragraph line.",)
             ),
         ).source
-        first, second = source.chunks
+        first, second = source.chunks[:2]
         overlapping = replace(
             second, byte_start=first.byte_start, byte_end=first.byte_end
         )

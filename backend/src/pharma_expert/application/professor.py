@@ -180,7 +180,8 @@ class Professor:
         if any(not isinstance(value, Mapping) for value in payloads.values()):
             raise TypeError("each task payload must be a mapping")
 
-        executed: set[str] = set()
+        dependency_satisfied: set[str] = set()
+        completed_items: dict[str, TaskExecutionItem] = {}
         items: list[TaskExecutionItem] = []
         for planned in plan.ordered_tasks:
             task = planned.task
@@ -199,13 +200,41 @@ class Professor:
                     (),
                     len(task.acceptance_checks),
                 )
-            elif any(dependency not in executed for dependency in task.depends_on):
+            elif any(
+                dependency not in dependency_satisfied
+                for dependency in task.depends_on
+            ):
+                failed_dependencies = tuple(
+                    dependency
+                    for dependency in task.depends_on
+                    if dependency not in dependency_satisfied
+                )
+                prerequisite_not_accepted = any(
+                    dependency in completed_items
+                    and completed_items[dependency].status
+                    is TaskExecutionStatus.EXECUTED
+                    and completed_items[dependency].acceptance_status
+                    in {
+                        TaskAcceptanceStatus.FAILED,
+                        TaskAcceptanceStatus.NOT_EVALUABLE,
+                    }
+                    for dependency in failed_dependencies
+                )
                 item = TaskExecutionItem(
                     task.task_id,
                     TaskExecutionStatus.BLOCKED,
                     None,
-                    "DEPENDENCY_NOT_EXECUTED",
-                    "One or more prerequisite tasks did not execute successfully.",
+                    (
+                        "DEPENDENCY_NOT_ACCEPTED"
+                        if prerequisite_not_accepted
+                        else "DEPENDENCY_NOT_EXECUTED"
+                    ),
+                    (
+                        "One or more prerequisite tasks executed but did not pass "
+                        "their acceptance checks."
+                        if prerequisite_not_accepted
+                        else "One or more prerequisite tasks did not execute successfully."
+                    ),
                     (
                         TaskAcceptanceStatus.NOT_EVALUATED
                         if task.acceptance_checks
@@ -250,7 +279,11 @@ class Professor:
                         acceptance_checks=check_results,
                         acceptance_check_count=len(task.acceptance_checks),
                     )
-                    executed.add(task.task_id)
+                    if acceptance_status in {
+                        TaskAcceptanceStatus.NOT_DEFINED,
+                        TaskAcceptanceStatus.PASSED,
+                    }:
+                        dependency_satisfied.add(task.task_id)
                 except ProfessorExecutionError as error:
                     item = TaskExecutionItem(
                         task.task_id,
@@ -290,6 +323,7 @@ class Professor:
                         len(task.acceptance_checks),
                     )
             items.append(item)
+            completed_items[task.task_id] = item
 
         executed_count = sum(
             item.status is TaskExecutionStatus.EXECUTED for item in items

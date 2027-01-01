@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -43,13 +44,29 @@ def acquire_local_file(
         raise ValueError("source path must name a regular file")
     with resolved.open("rb") as handle:
         before = os.fstat(handle.fileno())
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("source path must name a regular file")
         if before.st_size < 1:
             raise ValueError("source file must not be empty")
         if before.st_size > max_bytes:
             raise ValueError("source file exceeds the configured byte limit")
         content = handle.read(max_bytes + 1)
         after = os.fstat(handle.fileno())
-    if len(content) != before.st_size or after.st_size != before.st_size:
+    before_identity = (
+        before.st_dev,
+        before.st_ino,
+        before.st_size,
+        before.st_mtime_ns,
+        before.st_ctime_ns,
+    )
+    after_identity = (
+        after.st_dev,
+        after.st_ino,
+        after.st_size,
+        after.st_mtime_ns,
+        after.st_ctime_ns,
+    )
+    if len(content) != before.st_size or after_identity != before_identity:
         raise ValueError("source file changed or was interrupted during acquisition")
     timestamp = acquired_at or datetime.now(UTC).isoformat().replace("+00:00", "Z")
     ingestion_limit = (

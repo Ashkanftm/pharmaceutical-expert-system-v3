@@ -1,7 +1,10 @@
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from pharma_expert.integrations.local_file_acquisition import acquire_local_file
 
@@ -53,6 +56,86 @@ class LocalFileAcquisitionTests(unittest.TestCase):
                     media_type="text/plain",
                     max_bytes=4,
                 )
+
+    def test_rejects_same_size_file_mutation_during_acquisition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.txt"
+            path.write_bytes(b"Stable source bytes.")
+            real_fstat = os.fstat
+            calls = 0
+
+            def changed_metadata(file_descriptor):
+                nonlocal calls
+                result = real_fstat(file_descriptor)
+                calls += 1
+                if calls == 2:
+                    return SimpleNamespace(
+                        st_dev=result.st_dev,
+                        st_ino=result.st_ino,
+                        st_mode=result.st_mode,
+                        st_size=result.st_size,
+                        st_mtime_ns=result.st_mtime_ns + 1,
+                        st_ctime_ns=result.st_ctime_ns,
+                    )
+                return result
+
+            with patch(
+                "pharma_expert.integrations.local_file_acquisition.os.fstat",
+                side_effect=changed_metadata,
+            ):
+                with self.assertRaisesRegex(ValueError, "changed or was interrupted"):
+                    acquire_local_file(
+                        path=path,
+                        allowed_root=root,
+                        source_id="fixture:mutating-file",
+                        version="v1",
+                        media_type="text/plain",
+                    )
+
+    def test_rejects_actual_same_size_file_mutation_during_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.txt"
+            path.write_bytes(b"original")
+            original_open = Path.open
+
+            class _MutatingHandle:
+                def __init__(self, handle):
+                    self.handle = handle
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_args):
+                    self.handle.close()
+
+                def fileno(self):
+                    return self.handle.fileno()
+
+                def read(self, size):
+                    content = self.handle.read(size)
+                    with original_open(path, "r+b") as writer:
+                        writer.seek(0)
+                        writer.write(b"mutated!")
+                        writer.flush()
+                    return content
+
+            def patched_open(selected, mode="r", *args, **kwargs):
+                handle = original_open(selected, mode, *args, **kwargs)
+                if selected == path and mode == "rb":
+                    return _MutatingHandle(handle)
+                return handle
+
+            with patch.object(Path, "open", new=patched_open):
+                with self.assertRaisesRegex(ValueError, "changed or was interrupted"):
+                    acquire_local_file(
+                        path=path,
+                        allowed_root=root,
+                        source_id="fixture:mutating-file",
+                        version="v1",
+                        media_type="text/plain",
+                    )
 
     def test_local_html_structural_acquisition_preserves_original_bytes(self):
         with tempfile.TemporaryDirectory() as directory:

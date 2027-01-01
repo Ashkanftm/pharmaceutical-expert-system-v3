@@ -235,6 +235,7 @@ class DocumentSourceTests(unittest.TestCase):
                 acquired_at=None,
                 content=b"not a zip package",
             )
+
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

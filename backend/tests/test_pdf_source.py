@@ -148,7 +148,6 @@ class PdfSourceTests(unittest.TestCase):
                 with self.assertRaisesRegex(error_type, message):
                     ingest_pdf_resumable(**arguments)
 
-
     def test_utf8_offsets_normalization_and_page_local_vs_cumulative_paths(self):
         content = make_pdf(("ASCII", "ignored", "tail"))
         page_texts = ("  Aé中\r\nB🙂  ", "\r\n", "pré\rX")

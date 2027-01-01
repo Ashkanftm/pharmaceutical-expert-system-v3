@@ -484,9 +484,7 @@ def ingest_docx_bytes(
         or max_uncompressed_bytes < 1
     ):
         raise ValueError("max_uncompressed_bytes must be a positive integer")
-    uncompressed_limit = min(
-        max_uncompressed_bytes, MAX_DOCX_UNCOMPRESSED_BYTES
-    )
+    uncompressed_limit = min(max_uncompressed_bytes, MAX_DOCX_UNCOMPRESSED_BYTES)
     if not zipfile.is_zipfile(io.BytesIO(content)):
         raise ValueError("malformed or unsupported DOCX package")
     namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}

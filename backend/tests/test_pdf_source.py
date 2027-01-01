@@ -294,6 +294,7 @@ class PdfSourceTests(unittest.TestCase):
             self.assertTrue(failed.wait(timeout=1))
         with self.assertRaisesRegex(PdfIngestionError, "lease renewal failed"):
             heartbeat.check()
+
     def test_lease_fencing_commit_retry_and_restart_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             repository, content, digest = self._initialized_repository(directory)

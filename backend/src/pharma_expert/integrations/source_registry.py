@@ -373,7 +373,9 @@ class LocalSourceRegistry:
                     for chunk in chunks
                 )
             ):
-                raise ValueError("persisted PDF page chunks failed source integrity validation")
+                raise ValueError(
+                    "persisted PDF page chunks failed source integrity validation"
+                )
             restored = IngestedSource(
                 source.artifact, chunks, source.diagnostics, source.raw_artifact
             )

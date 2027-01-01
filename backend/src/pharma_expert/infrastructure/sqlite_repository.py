@@ -1378,6 +1378,16 @@ class SQLiteAssessmentRepository:
         for page_number, chunk in chunks:
             if (
                 page_number not in base_offsets
+                or not isinstance(chunk.id, str)
+                or not chunk.id.strip()
+                or chunk.source_id != source_id
+                or chunk.source_version != version
+                or chunk.parser_version != parser_version
+                or not isinstance(chunk.ordinal, int)
+                or isinstance(chunk.ordinal, bool)
+                or chunk.ordinal < 0
+                or not isinstance(chunk.text, str)
+                or not chunk.text.strip()
                 or not isinstance(chunk.byte_start, int)
                 or isinstance(chunk.byte_start, bool)
                 or chunk.byte_start < 0

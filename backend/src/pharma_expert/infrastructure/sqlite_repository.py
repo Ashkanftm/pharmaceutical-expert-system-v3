@@ -1077,7 +1077,10 @@ class SQLiteAssessmentRepository:
                         or chunk.source_version != version
                         or chunk.source_sha256 != digest
                         or chunk.parser_version != parser_version
-                        or not chunk.locator.startswith(f"page:{page_number}")
+                        or (
+                            chunk.locator != f"page:{page_number}"
+                            and not chunk.locator.startswith(f"page:{page_number}/")
+                        )
                     ):
                         raise ValueError("chunk provenance does not match page batch")
                 existing = connection.execute(

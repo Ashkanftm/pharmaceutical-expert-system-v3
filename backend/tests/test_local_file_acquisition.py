@@ -98,7 +98,9 @@ class LocalFileAcquisitionTests(unittest.TestCase):
             )
             self.assertEqual(source.artifact.content, content)
             self.assertIn("+ocr-local-file-test-v1", source.artifact.parser_version)
-            self.assertEqual(source.chunks[0].text, "Scanned pharmaceutical source text.")
+            self.assertEqual(
+                source.chunks[0].text, "Scanned pharmaceutical source text."
+            )
 
     def test_local_pdf_path_uses_shared_parser(self):
         from test_pdf_source import make_pdf

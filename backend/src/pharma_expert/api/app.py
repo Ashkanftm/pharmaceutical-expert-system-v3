@@ -1239,6 +1239,20 @@ def create_app(
         request: RegisteredSourceSearchRequest,
     ) -> dict[str, Any]:
         """Retrieve from an explicitly registered immutable source version."""
+        registration = application.state.source_registry.registration(
+            request.source_id, request.version
+        )
+        if registration is None:
+            raise HTTPException(
+                status_code=404, detail="Registered source version not found."
+            )
+        ingestion_status = registration.ingestion_status
+        if ingestion_status not in {None, "complete", "partial"}:
+            raise HTTPException(
+                status_code=409,
+                detail="Registered source ingestion is incomplete; retry after ingestion finishes.",
+            )
+        latest = application.state.source_registry.latest(request.source_id)
         source = application.state.source_registry.get(
             request.source_id, request.version
         )
@@ -1246,17 +1260,7 @@ def create_app(
             raise HTTPException(
                 status_code=404, detail="Registered source version not found."
             )
-        registration = application.state.source_registry.registration(
-            request.source_id, request.version
-        )
-        latest = application.state.source_registry.latest(request.source_id)
-        source_status = registration.status if registration else "current"
-        ingestion_status = registration.ingestion_status if registration else None
-        if ingestion_status not in {None, "complete", "partial"}:
-            raise HTTPException(
-                status_code=409,
-                detail="Registered source ingestion is incomplete; retry after ingestion finishes.",
-            )
+        source_status = registration.status
         retrieval_warnings = []
         if source_status == "withdrawn":
             retrieval_warnings.append(

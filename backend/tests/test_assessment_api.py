@@ -146,7 +146,9 @@ class AssessmentApiTests(unittest.TestCase):
 
         from pharma_expert.api.app import app
 
-        response = TestClient(_authorized_app()).post("/api/v1/assessments", json={"extra": True})
+        response = TestClient(_authorized_app()).post(
+            "/api/v1/assessments", json={"extra": True}
+        )
         self.assertEqual(response.status_code, 422)
 
     def test_assessment_api_maps_duplicate_and_missing_references_to_stable_errors(

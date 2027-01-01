@@ -13,6 +13,12 @@ from pharma_expert.application.task_planner import (
     TaskPlanRequest,
     TaskReadiness,
 )
+from pharma_expert.application.task_acceptance import (
+    AcceptanceCheckResult,
+    AcceptanceCheckStatus,
+    TaskAcceptanceStatus,
+    evaluate_acceptance_checks,
+)
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,
     CapabilityRegistry,
@@ -103,6 +109,9 @@ class TaskExecutionItem:
     response: ProfessorResponse | None
     error_code: str | None = None
     error_message: str | None = None
+    acceptance_status: TaskAcceptanceStatus = TaskAcceptanceStatus.NOT_DEFINED
+    acceptance_checks: tuple[AcceptanceCheckResult, ...] = ()
+    acceptance_check_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,6 +191,13 @@ class Professor:
                     None,
                     "PLAN_BLOCKED",
                     "; ".join(planned.blocked_reasons),
+                    (
+                        TaskAcceptanceStatus.NOT_EVALUATED
+                        if task.acceptance_checks
+                        else TaskAcceptanceStatus.NOT_DEFINED
+                    ),
+                    (),
+                    len(task.acceptance_checks),
                 )
             elif any(dependency not in executed for dependency in task.depends_on):
                 item = TaskExecutionItem(
@@ -190,6 +206,13 @@ class Professor:
                     None,
                     "DEPENDENCY_NOT_EXECUTED",
                     "One or more prerequisite tasks did not execute successfully.",
+                    (
+                        TaskAcceptanceStatus.NOT_EVALUATED
+                        if task.acceptance_checks
+                        else TaskAcceptanceStatus.NOT_DEFINED
+                    ),
+                    (),
+                    len(task.acceptance_checks),
                 )
             else:
                 try:
@@ -202,8 +225,30 @@ class Professor:
                             data_class,
                         )
                     )
+                    check_results = evaluate_acceptance_checks(
+                        task.acceptance_checks, response.result
+                    )
+                    if not check_results:
+                        acceptance_status = TaskAcceptanceStatus.NOT_DEFINED
+                    elif any(
+                        check.status is AcceptanceCheckStatus.NOT_EVALUABLE
+                        for check in check_results
+                    ):
+                        acceptance_status = TaskAcceptanceStatus.NOT_EVALUABLE
+                    elif any(
+                        check.status is AcceptanceCheckStatus.FAILED
+                        for check in check_results
+                    ):
+                        acceptance_status = TaskAcceptanceStatus.FAILED
+                    else:
+                        acceptance_status = TaskAcceptanceStatus.PASSED
                     item = TaskExecutionItem(
-                        task.task_id, TaskExecutionStatus.EXECUTED, response
+                        task.task_id,
+                        TaskExecutionStatus.EXECUTED,
+                        response,
+                        acceptance_status=acceptance_status,
+                        acceptance_checks=check_results,
+                        acceptance_check_count=len(task.acceptance_checks),
                     )
                     executed.add(task.task_id)
                 except ProfessorExecutionError as error:
@@ -213,6 +258,13 @@ class Professor:
                         None,
                         type(error).__name__,
                         str(error),
+                        (
+                            TaskAcceptanceStatus.NOT_EVALUATED
+                            if task.acceptance_checks
+                            else TaskAcceptanceStatus.NOT_DEFINED
+                        ),
+                        (),
+                        len(task.acceptance_checks),
                     )
                 except Exception:
                     logger.exception(
@@ -229,6 +281,13 @@ class Professor:
                         None,
                         "HANDLER_FAILURE",
                         "The capability handler failed; inspect service logs.",
+                        (
+                            TaskAcceptanceStatus.NOT_EVALUATED
+                            if task.acceptance_checks
+                            else TaskAcceptanceStatus.NOT_DEFINED
+                        ),
+                        (),
+                        len(task.acceptance_checks),
                     )
             items.append(item)
 
@@ -246,7 +305,15 @@ class Professor:
             status = TaskPlanExecutionStatus.FAILED
         else:
             status = TaskPlanExecutionStatus.PARTIAL
-        return TaskPlanExecutionReport(plan.request_id, status, tuple(items))
+        checked_items = tuple(item for item in items if item.acceptance_check_count)
+        acceptance_checks_evaluated = bool(checked_items) and all(
+            item.acceptance_status
+            in {TaskAcceptanceStatus.PASSED, TaskAcceptanceStatus.FAILED}
+            for item in checked_items
+        )
+        return TaskPlanExecutionReport(
+            plan.request_id, status, tuple(items), acceptance_checks_evaluated
+        )
 
     @property
     def capabilities(self) -> tuple[CapabilityDefinition, ...]:

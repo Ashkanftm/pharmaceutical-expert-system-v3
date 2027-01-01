@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from threading import RLock
@@ -85,7 +84,7 @@ def _valid_source_chunks(chunks: object) -> bool:
     chunk_ids: list[str] = []
     locators: list[str] = []
     ordinals: set[int] = set()
-    previous_end_by_scope: dict[str, int] = {}
+    previous_end = -1
     for chunk in chunks:
         if (
             not isinstance(chunk.id, str)
@@ -99,6 +98,7 @@ def _valid_source_chunks(chunks: object) -> bool:
             or not isinstance(chunk.byte_start, int)
             or isinstance(chunk.byte_start, bool)
             or chunk.byte_start < 0
+            or chunk.byte_start < previous_end
             or not isinstance(chunk.byte_end, int)
             or isinstance(chunk.byte_end, bool)
             or chunk.byte_end <= chunk.byte_start
@@ -106,14 +106,10 @@ def _valid_source_chunks(chunks: object) -> bool:
             or not chunk.text.strip()
         ):
             return False
-        page_scope = re.match(r"^(page:[1-9][0-9]*)(?:/|$)", chunk.locator)
-        offset_scope = page_scope.group(1) if page_scope else "document"
-        if chunk.byte_start < previous_end_by_scope.get(offset_scope, -1):
-            return False
-        previous_end_by_scope[offset_scope] = chunk.byte_end
         chunk_ids.append(chunk.id)
         locators.append(chunk.locator)
         ordinals.add(chunk.ordinal)
+        previous_end = chunk.byte_end
     return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(set(locators))
 
 

@@ -79,6 +79,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
                 self.assertEqual(result["status"], "unqualified")
                 criteria = {item["criterion_id"]: item for item in result["criteria"]}
                 self.assertEqual(criteria["source_binding"]["status"], "fail")
+
     def test_api_exposes_conservative_evidence_screening(self):
         source_content = "A synthetic source statement."
         digest = hashlib.sha256(source_content.encode("utf-8")).hexdigest()

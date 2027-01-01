@@ -880,7 +880,10 @@ def create_app(
                 ):
                     qualification_reports = []
                     for evidence in evidence_records:
-                        if not isinstance(evidence, Evidence) or evidence.id not in claim.evidence_ids:
+                        if (
+                            not isinstance(evidence, Evidence)
+                            or evidence.id not in claim.evidence_ids
+                        ):
                             continue
                         source_id = source_ids.get(evidence.id)
                         binding: dict[str, object] = {}

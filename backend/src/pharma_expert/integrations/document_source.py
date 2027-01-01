@@ -72,7 +72,12 @@ def _validate_document_request(
         ) from error
     if acquired.tzinfo is None or acquired.utcoffset() is None:
         raise ValueError("acquired_at must be a timezone-aware ISO-8601 timestamp")
-    if not isinstance(content, bytes) or not content or len(content) > max_bytes:
+    effective_max_bytes = min(max_bytes, MAX_DOCUMENT_BYTES)
+    if (
+        not isinstance(content, bytes)
+        or not content
+        or len(content) > effective_max_bytes
+    ):
         raise ValueError(
             "document content is empty or exceeds the configured byte limit"
         )
@@ -479,6 +484,9 @@ def ingest_docx_bytes(
         or max_uncompressed_bytes < 1
     ):
         raise ValueError("max_uncompressed_bytes must be a positive integer")
+    uncompressed_limit = min(
+        max_uncompressed_bytes, MAX_DOCX_UNCOMPRESSED_BYTES
+    )
     if not zipfile.is_zipfile(io.BytesIO(content)):
         raise ValueError("malformed or unsupported DOCX package")
     namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
@@ -489,7 +497,7 @@ def ingest_docx_bytes(
             infos = archive.infolist()
             if (
                 len(infos) > 10_000
-                or sum(info.file_size for info in infos) > max_uncompressed_bytes
+                or sum(info.file_size for info in infos) > uncompressed_limit
             ):
                 raise ValueError("DOCX exceeds the uncompressed resource limit")
             if any(
@@ -498,7 +506,7 @@ def ingest_docx_bytes(
             ):
                 raise ValueError("DOCX contains an unsafe package path")
             document = archive.read("word/document.xml")
-            if len(document) > max_uncompressed_bytes:
+            if len(document) > uncompressed_limit:
                 raise ValueError("DOCX document XML exceeds the resource limit")
             root = ElementTree.fromstring(document)
             auxiliary_blocks, extraction_diagnostics = _extract_docx_auxiliary_parts(

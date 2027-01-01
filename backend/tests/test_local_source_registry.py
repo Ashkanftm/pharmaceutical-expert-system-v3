@@ -344,6 +344,7 @@ class LocalSourceRegistryTests(unittest.TestCase):
                 )
                 with self.assertRaisesRegex(ValueError, "integrity validation"):
                     LocalSourceRegistry().register(forged)
+
     def test_versions_for_different_sources_do_not_share_predecessors(self):
         registry = LocalSourceRegistry()
         source_a = source("v1", b"A content")

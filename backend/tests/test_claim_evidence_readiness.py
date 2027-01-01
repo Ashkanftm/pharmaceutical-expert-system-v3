@@ -88,6 +88,7 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
             report.items[0].relationship, EvidenceRelationshipType.CONTEXTUALIZES
         )
         self.assertEqual(report.structural_integrity.contextualizing_count, 1)
+
     def test_unknown_semantic_criteria_keep_claim_in_needs_review(self):
         evidence = self.make_evidence()
         report = review_claim_evidence_readiness(

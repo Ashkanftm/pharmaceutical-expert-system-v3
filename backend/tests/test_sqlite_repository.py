@@ -332,7 +332,10 @@ class SQLiteRepositoryTests(unittest.TestCase):
 
         migrated = SQLiteAssessmentRepository(self.database)
         with closing(sqlite3.connect(self.database)) as connection:
-            columns = {row[1] for row in connection.execute("PRAGMA table_info(source_page_state)")}
+            columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(source_page_state)")
+            }
             version = connection.execute(
                 "SELECT version FROM schema_version WHERE singleton=1"
             ).fetchone()[0]

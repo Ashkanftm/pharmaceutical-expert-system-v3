@@ -1330,8 +1330,13 @@ class SQLiteAssessmentRepository:
             (source_id, version),
         ).fetchall()
         chunks = tuple(
-            (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
-            for row in rows
+            sorted(
+                (
+                    (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
+                    for row in rows
+                ),
+                key=lambda item: (item[0], item[1].ordinal, item[1].byte_start),
+            )
         )
         if "-layout-v3" not in parser_version:
             return tuple(chunk for _, chunk in chunks)
@@ -1370,6 +1375,7 @@ class SQLiteAssessmentRepository:
                 or isinstance(chunk.byte_end, bool)
                 or chunk.byte_end <= chunk.byte_start
                 or chunk.byte_end > page_lengths[page_number]
+                or not isinstance(chunk.locator, str)
                 or (
                     chunk.locator != f"page:{page_number}"
                     and not chunk.locator.startswith(f"page:{page_number}/")

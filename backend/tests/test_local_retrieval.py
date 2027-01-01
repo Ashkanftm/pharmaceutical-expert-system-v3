@@ -5,7 +5,6 @@ from pharma_expert.application.authorization import (
     AuthorizationOutcome,
     AuthorizationRequest,
 )
-
 from pharma_expert.integrations import (
     LexicalRetrievalAdapter,
     LocalRetrievalAdapter,
@@ -13,8 +12,6 @@ from pharma_expert.integrations import (
     ingest_local_text,
     retrieve_local_chunks,
 )
-
-
 
 
 class _PermitAllTestAuthorization:
@@ -26,6 +23,7 @@ class _PermitAllTestAuthorization:
             "Test-only authorization permit.",
             "test-policy-v1",
         )
+
 
 class LocalRetrievalTests(unittest.TestCase):
     def setUp(self):

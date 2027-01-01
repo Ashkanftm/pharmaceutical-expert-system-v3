@@ -277,7 +277,7 @@ class _PageLeaseHeartbeat:
                     self._parser_version,
                     self._lease_tokens,
                 )
-            except BaseException as error:
+            except Exception as error:
                 self._error = error
                 self._stop.set()
 

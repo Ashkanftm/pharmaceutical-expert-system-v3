@@ -881,7 +881,25 @@ class PdfSourceTests(unittest.TestCase):
                     stored = repository.source_page_chunks(
                         "resource:batch-offsets", "v1"
                     )
-                    actual_by_locator = {chunk.locator: chunk for chunk in stored}
+                    expected_local = {
+                        chunk.locator: chunk
+                        for _, _, _, page_chunks in iter_pdf_pages(
+                            source_id="resource:batch-offsets",
+                            version="v1",
+                            acquired_at="2027-01-02T00:00:00Z",
+                            content=content,
+                        )
+                        for chunk in page_chunks
+                    }
+                    self.assertEqual(
+                        {chunk.locator: chunk for chunk in stored}, expected_local
+                    )
+                    rehydrated, _ = repository.get_source(
+                        "resource:batch-offsets", "v1"
+                    )
+                    actual_by_locator = {
+                        chunk.locator: chunk for chunk in rehydrated.chunks
+                    }
                     self.assertEqual(actual_by_locator, expected_by_locator)
                     results.append(actual_by_locator)
         self.assertEqual(results[0], results[1])

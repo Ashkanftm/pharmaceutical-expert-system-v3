@@ -133,6 +133,7 @@ class EvidenceQualificationTests(unittest.TestCase):
         report = qualify_evidence_candidate(
             evidence,
             "A proposition.",
+            trusted_source_id="resource:registered",
             trusted_source_digest=evidence.provenance.source_digest,
             trusted_source_status="not_found",
         )
@@ -147,6 +148,7 @@ class EvidenceQualificationTests(unittest.TestCase):
         report = qualify_evidence_candidate(
             evidence,
             "A proposition.",
+            trusted_source_id="resource:registered",
             trusted_source_digest=evidence.provenance.source_digest,
             trusted_source_status="current",
             trusted_source_locators=("line:2",),
@@ -155,6 +157,22 @@ class EvidenceQualificationTests(unittest.TestCase):
             item for item in report.criteria if item.criterion_id == "source_binding"
         )
         self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
+
+    def test_registered_source_identity_is_required_for_source_binding(self):
+        evidence = self.make_evidence("source")
+        report = qualify_evidence_candidate(
+            evidence,
+            "A proposition.",
+            trusted_source_digest=evidence.provenance.source_digest,
+            trusted_source_status="current",
+            trusted_source_locators=("page:1",),
+        )
+        criterion = next(
+            item for item in report.criteria if item.criterion_id == "source_binding"
+        )
+        self.assertEqual(criterion.status, CriterionStatus.FAIL)
+        self.assertIsNone(report.registered_source_id)
         self.assertEqual(report.status, QualificationStatus.UNQUALIFIED)
 
     def test_invalid_digest_is_rejected_as_integrity_failure(self):

@@ -28,7 +28,7 @@ from .pdf_ocr import PdfOcrError, PdfPageOcrAdapter
 
 MAX_PDF_BYTES = 128 * 1024 * 1024
 MAX_PDF_PAGES = 7000
-PARSER_VERSION = "pypdf-" + pypdf.__version__ + "-layout-v2"
+PARSER_VERSION = "pypdf-" + pypdf.__version__ + "-layout-v3"
 _MAX_CHUNKS = 100_000
 _LEASE_RENEW_INTERVAL_SECONDS = 40
 _SOURCE_ID = re.compile(r"^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
@@ -544,8 +544,10 @@ def ingest_pdf_resumable(
             heartbeat.check()
         extraction_seconds += time.perf_counter() - extraction_started
         rows = []
+        page_text_byte_lengths: dict[int, int] = {}
         for number in batch_pending:
-            _, _, status, chunks = extracted[number]
+            _, page_text, status, chunks = extracted[number]
+            page_text_byte_lengths[number] = len(page_text.encode("utf-8"))
             diagnostics = (
                 ("Page has no extractable text; OCR was not run.",)
                 if status == "empty"
@@ -563,6 +565,7 @@ def ingest_pdf_resumable(
             parser_version,
             tuple(rows),
             lease_tokens=lease_tokens,
+            page_text_byte_lengths=page_text_byte_lengths,
         )
         persistence_seconds += time.perf_counter() - persistence_started
         processed += len(rows)
@@ -785,8 +788,8 @@ def ingest_pdf_bytes(
                         parser_version,
                         number * 100_000 + line_number,
                         locator,
-                        line_start,
-                        line_end,
+                        start + line_start,
+                        start + line_end,
                         line_text,
                     )
                 )

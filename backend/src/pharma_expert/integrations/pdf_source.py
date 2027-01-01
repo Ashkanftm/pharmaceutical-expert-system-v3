@@ -452,7 +452,9 @@ def ingest_pdf_resumable(
         or not version
         or version.strip() != version
     ):
-        raise ValueError("version must be a nonblank string without surrounding whitespace")
+        raise ValueError(
+            "version must be a nonblank string without surrounding whitespace"
+        )
     if not isinstance(content, bytes) or not content:
         raise PdfIngestionError("PDF content must be nonempty bytes")
     if not content.startswith(b"%PDF-") or len(content) > MAX_PDF_BYTES:

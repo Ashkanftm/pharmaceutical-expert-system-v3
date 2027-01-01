@@ -8,15 +8,16 @@ from pharma_expert.api.app import create_app
 from pharma_expert.application.authorization import (
     AuthorizationDecision,
     AuthorizationOutcome,
+    AuthorizationRequest,
 )
 from pharma_expert.composition import LocalAssessmentRuntime, compose_local_assessment
 from pharma_expert.infrastructure import StorageUnavailableError
 
 
-
-
 class _PermitAllTestAuthorization:
-    def authorize(self, request):
+    def authorize(
+        self, request: AuthorizationRequest
+    ) -> AuthorizationDecision:
         return AuthorizationDecision(
             f"test-permit:{request.request_id}",
             AuthorizationOutcome.PERMIT,
@@ -26,8 +27,10 @@ class _PermitAllTestAuthorization:
         )
 
 
-def _test_app(runtime):
+def _test_app(runtime: LocalAssessmentRuntime):
     return create_app(runtime, authorization_port=_PermitAllTestAuthorization())
+
+
 class LocalSourceRegistrationApiTests(unittest.TestCase):
     def test_source_registration_reports_storage_unavailable_without_memory_fallback(
         self,

@@ -24,6 +24,15 @@ from .professor import (
     TaskPlanExecutionReport,
     TaskPlanExecutionStatus,
 )
+from .route_policy import (
+    RouteDefinition,
+    RoutePolicy,
+    RouteRejection,
+    RouteRiskLevel,
+    RouteSelection,
+    RouteSelectionStatus,
+    select_route,
+)
 from .task_planner import (
     PlannedTask,
     TaskNode,
@@ -60,4 +69,11 @@ __all__ = [
     "PlannedTask",
     "TaskPlanner",
     "TaskReadiness",
+    "RouteDefinition",
+    "RoutePolicy",
+    "RouteRejection",
+    "RouteRiskLevel",
+    "RouteSelection",
+    "RouteSelectionStatus",
+    "select_route",
 ]

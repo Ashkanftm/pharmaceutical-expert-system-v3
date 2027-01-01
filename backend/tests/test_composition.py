@@ -26,6 +26,7 @@ class _PermitAllTestAuthorization:
             "test-policy-v1",
         )
 
+
 class CompositionTests(unittest.TestCase):
     def test_composition_runtime_is_injected_into_fastapi_assessment_path(self):
         from fastapi.testclient import TestClient

@@ -470,7 +470,6 @@ class PdfSourceTests(unittest.TestCase):
                         {"extracted": 1},
                     )
 
-
     def test_stale_token_rolls_back_entire_multi_page_batch(self):
         with tempfile.TemporaryDirectory() as directory:
             content = make_pdf(("first", "second"))

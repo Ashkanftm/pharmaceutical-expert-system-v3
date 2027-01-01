@@ -1325,7 +1325,7 @@ class SQLiteAssessmentRepository:
                         (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
                         for row in rows
                     ),
-                    key=lambda item: (item[0], item[1].ordinal, item[1].byte_start),
+                    key=lambda item: (item[0], item[1].ordinal),
                 )
             )
             return tuple(chunk for _, chunk in chunks)

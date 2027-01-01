@@ -128,6 +128,7 @@ def review_claim_evidence_integrity(
         relationship_counts[EvidenceRelationshipType.CONTRADICTS],
         relationship_counts[EvidenceRelationshipType.QUALIFIES],
         relationship_counts[EvidenceRelationshipType.DERIVED_FROM],
+        relationship_counts[EvidenceRelationshipType.CONTEXTUALIZES],
         missing,
         inactive,
         invalid_conflicts,

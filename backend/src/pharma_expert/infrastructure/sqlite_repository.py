@@ -1310,7 +1310,8 @@ class SQLiteAssessmentRepository:
     def source_page_chunks(self, source_id: str, version: str) -> tuple[Any, ...]:
         """Return page-local checkpoint chunks.
 
-        Use get_source for document-global offsets.
+        For layout-v3 sources, get_source rehydrates document-global offsets.
+        Historical parser versions retain their stored coordinate semantics.
         """
         local_source = __import__(
             "pharma_expert.integrations.local_source", fromlist=["SourceChunk"]
@@ -1337,6 +1338,7 @@ class SQLiteAssessmentRepository:
         connection: sqlite3.Connection,
         source_id: str,
         version: str,
+        source_sha256: str,
         parser_version: str,
         ingestion_status: str | None,
         total_pages: int | None,
@@ -1400,6 +1402,7 @@ class SQLiteAssessmentRepository:
                 or not chunk.id.strip()
                 or chunk.source_id != source_id
                 or chunk.source_version != version
+                or chunk.source_sha256 != source_sha256
                 or chunk.parser_version != parser_version
                 or not isinstance(chunk.ordinal, int)
                 or isinstance(chunk.ordinal, bool)
@@ -1514,6 +1517,7 @@ class SQLiteAssessmentRepository:
                         connection,
                         artifact.source_id,
                         artifact.version,
+                        artifact.sha256,
                         artifact.parser_version,
                         ingestion[0],
                         ingestion[1],

@@ -1298,6 +1298,7 @@ class SQLiteAssessmentRepository:
         return status
 
     def source_page_chunks(self, source_id: str, version: str) -> tuple[Any, ...]:
+        """Return page-local checkpoint chunks; get_source returns document-global offsets."""
         local_source = __import__(
             "pharma_expert.integrations.local_source", fromlist=["SourceChunk"]
         )

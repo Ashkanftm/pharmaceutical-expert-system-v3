@@ -1141,6 +1141,8 @@ def create_app(
                         "byte_start": hit.byte_start,
                         "byte_end": hit.byte_end,
                         "text": hit.text,
+                        "content_trust": "untrusted_source_data",
+                        "instruction_authority": "none",
                         "matched_terms": list(hit.matched_terms),
                         "score": hit.score,
                     }

@@ -314,14 +314,9 @@ def _docx_unextracted_text_part_diagnostics(
             zipfile.BadZipFile,
             ElementTree.ParseError,
         ):
-            diagnostics.append(
-                f"DOCX part {name} could not be parsed and was omitted."
-            )
+            diagnostics.append(f"DOCX part {name} could not be parsed and was omitted.")
             continue
-        if any(
-            (node.text or "").strip()
-            for node in root.findall(".//w:t", namespace)
-        ):
+        if any((node.text or "").strip() for node in root.findall(".//w:t", namespace)):
             diagnostics.append(
                 f"DOCX text in {name} was not extracted; source is partially extracted."
             )

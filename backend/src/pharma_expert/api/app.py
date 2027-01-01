@@ -562,8 +562,8 @@ def create_app(
         decision = application.state.authorization.authorize(
             AuthorizationRequest(
                 http_request.state.request_id,
-                None,
-                None,
+                getattr(http_request.state, "principal_id", None),
+                getattr(http_request.state, "authentication_mechanism", None),
                 action,
                 "source_registry",
                 resource_id,

@@ -296,8 +296,13 @@ def ingest_html_bytes(
     max_bytes: int = MAX_DOCUMENT_BYTES,
 ) -> IngestedSource:
     declared_source_class = _validate_declared_source_class(declared_source_class)
-    if not isinstance(content, bytes) or not content or len(content) > max_bytes:
-        raise ValueError("HTML content is empty or exceeds the configured byte limit")
+    normalized_acquired_at = _validate_document_request(
+        source_id=source_id,
+        version=version,
+        acquired_at=acquired_at,
+        content=content,
+        max_bytes=max_bytes,
+    )
     try:
         text = content.decode("utf-8-sig", errors="strict")
     except UnicodeDecodeError as error:
@@ -311,7 +316,7 @@ def ingest_html_bytes(
     return _make_source(
         source_id=source_id,
         version=version,
-        acquired_at=acquired_at,
+        acquired_at=normalized_acquired_at,
         content=content,
         declared_source_class=declared_source_class,
         media_type="text/html",
@@ -459,8 +464,19 @@ def ingest_docx_bytes(
     max_uncompressed_bytes: int = MAX_DOCX_UNCOMPRESSED_BYTES,
 ) -> IngestedSource:
     declared_source_class = _validate_declared_source_class(declared_source_class)
-    if not isinstance(content, bytes) or not content or len(content) > max_bytes:
-        raise ValueError("DOCX content is empty or exceeds the configured byte limit")
+    normalized_acquired_at = _validate_document_request(
+        source_id=source_id,
+        version=version,
+        acquired_at=acquired_at,
+        content=content,
+        max_bytes=max_bytes,
+    )
+    if (
+        not isinstance(max_uncompressed_bytes, int)
+        or isinstance(max_uncompressed_bytes, bool)
+        or max_uncompressed_bytes < 1
+    ):
+        raise ValueError("max_uncompressed_bytes must be a positive integer")
     if not zipfile.is_zipfile(io.BytesIO(content)):
         raise ValueError("malformed or unsupported DOCX package")
     namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
@@ -533,7 +549,7 @@ def ingest_docx_bytes(
     return _make_source(
         source_id=source_id,
         version=version,
-        acquired_at=acquired_at,
+        acquired_at=normalized_acquired_at,
         content=content,
         declared_source_class=declared_source_class,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",

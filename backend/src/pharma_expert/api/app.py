@@ -1111,13 +1111,18 @@ def create_app(
             ) from error
 
     @application.post("/api/v1/sources/search")
-    def search_local_source(request: LocalSourceSearchRequest) -> dict[str, Any]:
+    def search_local_source(
+        request: LocalSourceSearchRequest, http_request: Request
+    ) -> dict[str, Any]:
         """Search one explicitly supplied local source artifact without registering it.
 
         Text sources use UTF-8 content; binary PDF/DOCX sources use base64. All
         submitted bytes are processed for this request only and are not retained.
         Search matches are not qualified as evidence.
         """
+        authorize_source_action(
+            http_request, "execute", f"{request.source_id}:{request.version}"
+        )
         try:
             if request.media_type in {"text/plain", "text/html"}:
                 if request.content is None or request.content_base64 is not None:

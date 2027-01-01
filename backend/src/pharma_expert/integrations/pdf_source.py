@@ -39,9 +39,8 @@ def pdf_parser_version(ocr_adapter: PdfPageOcrAdapter | None = None) -> str:
     if ocr_adapter is None:
         return PARSER_VERSION
     identity = ocr_adapter.parser_identity
-    if (
-        not isinstance(identity, str)
-        or not re.fullmatch(r"[A-Za-z0-9._+-]{1,180}", identity)
+    if not isinstance(identity, str) or not re.fullmatch(
+        r"[A-Za-z0-9._+-]{1,180}", identity
     ):
         raise PdfOcrError("OCR adapter parser identity is invalid")
     return f"{PARSER_VERSION}+{identity}"
@@ -49,14 +48,11 @@ def pdf_parser_version(ocr_adapter: PdfPageOcrAdapter | None = None) -> str:
 
 def is_supported_pdf_parser_version(value: str) -> bool:
     """Recognize the current text parser and its versioned optional OCR variants."""
-    return (
-        value == PARSER_VERSION
-        or (
-            isinstance(value, str)
-            and value.startswith(PARSER_VERSION + "+ocr-")
-            and len(value) <= 256
-            and re.fullmatch(r"[A-Za-z0-9._+-]+", value) is not None
-        )
+    return value == PARSER_VERSION or (
+        isinstance(value, str)
+        and value.startswith(PARSER_VERSION + "+ocr-")
+        and len(value) <= 256
+        and re.fullmatch(r"[A-Za-z0-9._+-]+", value) is not None
     )
 _INSTRUCTION_MARKERS = re.compile(
     r"(?im)^\s*(?:ignore (?:all )?(?:previous|system|developer) instructions|system prompt:|developer message:|change (?:the )?(?:system )?configuration|grant (?:admin|root) access)\b"
@@ -711,7 +707,9 @@ def ingest_pdf_bytes(
     empty = page_states.count("empty")
     failed = page_states.count("failed")
     if ocr_pages:
-        diagnostics.append(f"OCR extracted {ocr_pages} pages using the configured versioned adapter.")
+        diagnostics.append(
+            f"OCR extracted {ocr_pages} pages using the configured versioned adapter."
+        )
     if empty or failed or warnings_seen:
         diagnostics.append(
             f"Partial extraction: {empty} empty pages, {failed} failed pages and {warnings_seen} parser warnings or failures."
@@ -719,7 +717,9 @@ def ingest_pdf_bytes(
     chunks: list[SourceChunk] = []
     page_rows: list[PdfPage] = []
     cursor = 0
-    for number, (text, extracted_state) in enumerate(zip(texts, page_states, strict=True), 1):
+    for number, (text, extracted_state) in enumerate(
+        zip(texts, page_states, strict=True), 1
+    ):
         start, end = cursor, cursor + len(text.encode("utf-8"))
         if text.strip():
             for line_number, line_start, line_end, line_text in _normalized_line_spans(

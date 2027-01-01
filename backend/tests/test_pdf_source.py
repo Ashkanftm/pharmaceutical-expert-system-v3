@@ -15,9 +15,9 @@ from pharma_expert.integrations.pdf_source import (
     PARSER_VERSION,
     PdfIngestionError,
     ingest_pdf_bytes,
-    pdf_parser_version,
     ingest_pdf_resumable,
     iter_pdf_pages,
+    pdf_parser_version,
 )
 from pharma_expert.integrations.source_registry import (
     LocalSourceRegistry,

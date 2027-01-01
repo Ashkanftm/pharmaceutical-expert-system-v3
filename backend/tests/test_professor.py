@@ -274,6 +274,7 @@ class ProfessorExecutionTests(unittest.TestCase):
             authorization.requests[0].authentication_mechanism,
             "test-authentication",
         )
+
     def test_planner_orders_tasks_and_preserves_independent_ready_work(self):
         request = TaskPlanRequest(
             "plan-1",

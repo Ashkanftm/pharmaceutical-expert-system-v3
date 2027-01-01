@@ -2,6 +2,7 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from pharma_expert.integrations.local_file_acquisition import acquire_local_file
 
@@ -120,6 +121,49 @@ class LocalFileAcquisitionTests(unittest.TestCase):
             self.assertEqual(source.artifact.content, content)
             self.assertTrue(source.chunks[0].locator.startswith("page:1"))
 
+    def test_rejects_same_size_file_mutation_during_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.txt"
+            path.write_bytes(b"original")
+            original_open = Path.open
+
+            class _MutatingHandle:
+                def __init__(self, handle):
+                    self.handle = handle
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_args):
+                    self.handle.close()
+
+                def fileno(self):
+                    return self.handle.fileno()
+
+                def read(self, size):
+                    content = self.handle.read(size)
+                    with original_open(path, "r+b") as writer:
+                        writer.seek(0)
+                        writer.write(b"mutated!")
+                        writer.flush()
+                    return content
+
+            def patched_open(selected, mode="r", *args, **kwargs):
+                handle = original_open(selected, mode, *args, **kwargs)
+                if selected == path and mode == "rb":
+                    return _MutatingHandle(handle)
+                return handle
+
+            with patch.object(Path, "open", new=patched_open):
+                with self.assertRaisesRegex(ValueError, "changed or was interrupted"):
+                    acquire_local_file(
+                        path=path,
+                        allowed_root=root,
+                        source_id="fixture:mutating-file",
+                        version="v1",
+                        media_type="text/plain",
+                    )
 
 if __name__ == "__main__":
     unittest.main()

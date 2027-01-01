@@ -1251,6 +1251,23 @@ def create_app(
         )
         latest = application.state.source_registry.latest(request.source_id)
         source_status = registration.status if registration else "current"
+        ingestion_status = registration.ingestion_status if registration else None
+        if ingestion_status not in {None, "complete", "partial"}:
+            raise HTTPException(
+                status_code=409,
+                detail="Registered source ingestion is incomplete; retry after ingestion finishes.",
+            )
+        retrieval_warnings = []
+        if source_status == "withdrawn":
+            retrieval_warnings.append(
+                "Withdrawn source version is retained for historical review; "
+                "verify current applicability before use."
+            )
+        if ingestion_status == "partial":
+            retrieval_warnings.append(
+                "Source ingestion is partial; retrieved chunks may not cover every page."
+            )
+        retrieval_warning = " ".join(retrieval_warnings) or None
         try:
             result = retrieve_local_chunks(
                 source.chunks, request.query, limit=request.limit
@@ -1270,13 +1287,9 @@ def create_app(
                 "source_class_verified": source.artifact.source_class_verified,
                 "parser_version": source.artifact.parser_version,
                 "chunk_count": len(source.chunks),
-                "status": registration.status if registration else "current",
-                "retrieval_warning": (
-                    "Withdrawn source version is retained for historical review;"
-                    " verify current applicability before use."
-                    if source_status == "withdrawn"
-                    else None
-                ),
+                "status": source_status,
+                "ingestion_status": ingestion_status,
+                "retrieval_warning": retrieval_warning,
                 "historical_retrieval": request.version
                 != (latest.artifact.version if latest is not None else None),
                 "ingestion_diagnostics": list(source.diagnostics),

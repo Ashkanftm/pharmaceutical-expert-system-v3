@@ -6,6 +6,9 @@ from pharma_expert.integrations.document_source import (
     ingest_docx_bytes,
     ingest_html_bytes,
 )
+from pharma_expert.integrations.local_source import (
+    PatientSourceProcessingDisabledError,
+)
 
 
 def make_docx() -> bytes:
@@ -87,6 +90,24 @@ class DocumentSourceTests(unittest.TestCase):
                 ).chunks
             ],
         )
+
+    def test_patient_class_is_rejected_before_html_or_docx_parsing(self):
+        with self.assertRaises(PatientSourceProcessingDisabledError):
+            ingest_html_bytes(
+                source_id="patient:html-001",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\xff",
+                declared_source_class="patient",
+            )
+        with self.assertRaises(PatientSourceProcessingDisabledError):
+            ingest_docx_bytes(
+                source_id="patient:docx-001",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+                declared_source_class="patient",
+            )
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):

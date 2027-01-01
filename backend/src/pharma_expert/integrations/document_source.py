@@ -32,6 +32,16 @@ class _Block:
     text: str
 
 
+def _validate_declared_source_class(value: object) -> str:
+    if value == "patient":
+        raise PatientSourceProcessingDisabledError(
+            "patient source processing is disabled pending verified technical controls"
+        )
+    if not isinstance(value, str) or value not in {"scientific", "synthetic_test"}:
+        raise ValueError("declared_source_class is unsupported")
+    return value
+
+
 def _make_source(
     *,
     source_id: str,
@@ -43,12 +53,7 @@ def _make_source(
     blocks: tuple[_Block, ...],
     parser_version: str,
 ) -> IngestedSource:
-    if declared_source_class == "patient":
-        raise PatientSourceProcessingDisabledError(
-            "patient source processing is disabled pending verified technical controls"
-        )
-    if declared_source_class not in {"scientific", "synthetic_test"}:
-        raise ValueError("declared_source_class is unsupported")
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not _SOURCE_ID.fullmatch(source_id):
         raise ValueError("source_id must be a namespaced stable identifier")
     if not version.strip() or version != version.strip():
@@ -163,6 +168,7 @@ def ingest_html_bytes(
     declared_source_class: str = "scientific",
     max_bytes: int = MAX_DOCUMENT_BYTES,
 ) -> IngestedSource:
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not isinstance(content, bytes) or not content or len(content) > max_bytes:
         raise ValueError("HTML content is empty or exceeds the configured byte limit")
     try:
@@ -197,6 +203,7 @@ def ingest_docx_bytes(
     max_bytes: int = MAX_DOCUMENT_BYTES,
     max_uncompressed_bytes: int = MAX_DOCX_UNCOMPRESSED_BYTES,
 ) -> IngestedSource:
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not isinstance(content, bytes) or not content or len(content) > max_bytes:
         raise ValueError("DOCX content is empty or exceeds the configured byte limit")
     if not zipfile.is_zipfile(io.BytesIO(content)):

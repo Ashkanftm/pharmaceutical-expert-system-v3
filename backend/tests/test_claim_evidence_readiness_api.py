@@ -104,9 +104,7 @@ class ClaimEvidenceReadinessApiTests(unittest.TestCase):
             ("v1", self.digest, "line:1", True),
         )
         for version, digest, locator, withdrawn in cases:
-            with self.subTest(
-                version=version, locator=locator, withdrawn=withdrawn
-            ):
+            with self.subTest(version=version, locator=locator, withdrawn=withdrawn):
                 if withdrawn:
                     self.app.state.source_registry.withdraw(
                         "science:readiness-1", "v1", reason="withdrawn"

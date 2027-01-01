@@ -440,7 +440,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 (),
                 (),
                 ("a-result",),
-                ("handler returns",),
+                ('json-pointer: == "A"',),
                 "Stop on handler failure",
             ),
             TaskNode(
@@ -451,7 +451,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 ("a-success",),
                 ("a-result",),
                 ("b-result",),
-                ("handler completes",),
+                ('json-pointer: == "B"',),
                 "Stop on handler failure",
             ),
             TaskNode(
@@ -462,7 +462,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 (),
                 (),
                 ("c-result",),
-                ("handler returns",),
+                ('json-pointer: == "C"',),
                 "Stop on handler failure",
             ),
             TaskNode(
@@ -473,7 +473,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 ("b-failure",),
                 ("b-result",),
                 ("d-result",),
-                ("prerequisite completed",),
+                ('json-pointer: == "D"',),
                 "Stop when prerequisite fails",
             ),
         )
@@ -774,6 +774,13 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["authorization_decisions"][0]["policy_version"],
             "test-policy-v1",
         )
+        self.assertEqual(
+            response.json()["tasks"][0]["acceptance_status"], "not_evaluable"
+        )
+        self.assertEqual(
+            response.json()["tasks"][0]["acceptance_checks"][0]["status"],
+            "not_evaluable",
+        )
 
     def test_professor_api_denies_task_plan_without_authorization(self):
         from pharma_expert.api.app import create_app
@@ -840,6 +847,182 @@ class ProfessorExecutionTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 403)
+
+    def test_task_acceptance_checks_are_evaluated_separately_from_execution(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("review-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-pass", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan,
+            {"review": {"complete": True}},
+            ProfessorDataClass.SYNTHETIC,
+        )
+        self.assertEqual(report.status.value, "executed")
+        self.assertTrue(report.acceptance_checks_evaluated)
+        self.assertEqual(report.items[0].acceptance_status.value, "passed")
+        self.assertEqual(report.items[0].acceptance_checks[0].status.value, "passed")
+
+    def test_failed_acceptance_check_does_not_relabel_handler_execution(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("review-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-fail", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan,
+            {"review": {"complete": False}},
+            ProfessorDataClass.SYNTHETIC,
+        )
+        self.assertEqual(report.status.value, "executed")
+        self.assertTrue(report.acceptance_checks_evaluated)
+        self.assertEqual(report.items[0].acceptance_status.value, "failed")
+        self.assertEqual(report.items[0].status.value, "executed")
+
+    def test_unsupported_acceptance_syntax_remains_not_evaluable(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": True}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            (),
+            ("the output is scientifically valid",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-unknown", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan, {"review": {}}, ProfessorDataClass.SYNTHETIC
+        )
+        self.assertEqual(report.items[0].acceptance_status.value, "not_evaluable")
+        self.assertFalse(report.acceptance_checks_evaluated)
+
+    def test_failed_acceptance_blocks_only_dependent_tasks(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        first = TaskNode(
+            "first",
+            "Produce a result that must pass acceptance",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("first-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        dependent = TaskNode(
+            "dependent",
+            "Consume the accepted first result",
+            "acceptance-echo",
+            "run",
+            ("first",),
+            ("first-result",),
+            ("dependent-result",),
+            (),
+            "Stop if prerequisite is not accepted",
+        )
+        independent = TaskNode(
+            "independent",
+            "Continue independent work",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("independent-result",),
+            (),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest(
+                "acceptance-dependency",
+                "Test acceptance-dependent execution",
+                (first, dependent, independent),
+            )
+        )
+        report = professor.execute_plan(
+            plan,
+            {
+                "first": {"complete": False},
+                "dependent": {"complete": True},
+                "independent": {"complete": True},
+            },
+            ProfessorDataClass.SYNTHETIC,
+        )
+        results = {item.task_id: item for item in report.items}
+        self.assertEqual(results["first"].status.value, "executed")
+        self.assertEqual(results["first"].acceptance_status.value, "failed")
+        self.assertEqual(results["dependent"].status.value, "blocked")
+        self.assertEqual(results["dependent"].error_code, "DEPENDENCY_NOT_ACCEPTED")
+        self.assertEqual(results["independent"].status.value, "executed")
 
 
 if __name__ == "__main__":

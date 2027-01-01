@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -51,7 +52,7 @@ def _resolve_pointer(value: Any, pointer: str) -> tuple[bool, Any]:
                 return False, None
             current = current[token]
         elif isinstance(current, list):
-            if token == "-" or not token.isdigit():
+            if token == "-" or not token.isascii() or not token.isdigit():
                 return False, None
             if token != "0" and token.startswith("0"):
                 return False, None
@@ -62,6 +63,32 @@ def _resolve_pointer(value: Any, pointer: str) -> tuple[bool, Any]:
         else:
             return False, None
     return True, current
+
+
+def _reject_json_constant(value: str) -> Any:
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _parse_finite_float(value: str) -> float:
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError("JSON numbers must be finite")
+    return parsed
+
+
+def _is_json_value(value: Any) -> bool:
+    if value is None or isinstance(value, (str, bool, int)):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, list):
+        return all(_is_json_value(item) for item in value)
+    if isinstance(value, Mapping):
+        return all(
+            isinstance(key, str) and _is_json_value(item)
+            for key, item in value.items()
+        )
+    return False
 
 
 def _json_equal(actual: Any, expected: Any) -> bool:
@@ -90,8 +117,12 @@ def evaluate_acceptance_check(expression: str, result: Any) -> AcceptanceCheckRe
             "Unsupported check syntax; use json-pointer:<pointer> == <JSON literal>.",
         )
     try:
-        expected = json.loads(match.group("expected"))
-    except (json.JSONDecodeError, TypeError):
+        expected = json.loads(
+            match.group("expected"),
+            parse_float=_parse_finite_float,
+            parse_constant=_reject_json_constant,
+        )
+    except (json.JSONDecodeError, TypeError, ValueError):
         return AcceptanceCheckResult(
             expression,
             AcceptanceCheckStatus.NOT_EVALUABLE,
@@ -105,6 +136,12 @@ def evaluate_acceptance_check(expression: str, result: Any) -> AcceptanceCheckRe
             expression,
             AcceptanceCheckStatus.FAILED,
             "The JSON Pointer does not resolve in the handler result.",
+        )
+    if not _is_json_value(actual):
+        return AcceptanceCheckResult(
+            expression,
+            AcceptanceCheckStatus.NOT_EVALUABLE,
+            "The resolved handler value is not a finite JSON value.",
         )
     if _json_equal(actual, expected):
         return AcceptanceCheckResult(

@@ -73,7 +73,9 @@ def _validate_document_request(
     if acquired.tzinfo is None or acquired.utcoffset() is None:
         raise ValueError("acquired_at must be a timezone-aware ISO-8601 timestamp")
     if not isinstance(content, bytes) or not content or len(content) > max_bytes:
-        raise ValueError("document content is empty or exceeds the configured byte limit")
+        raise ValueError(
+            "document content is empty or exceeds the configured byte limit"
+        )
     return (
         acquired.astimezone(UTC)
         .isoformat(timespec="microseconds")

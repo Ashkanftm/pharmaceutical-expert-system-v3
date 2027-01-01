@@ -1593,6 +1593,7 @@ class SQLiteAssessmentRepository:
                         connection,
                         artifact.source_id,
                         artifact.version,
+                        artifact.sha256,
                         artifact.parser_version,
                         ingestion[0],
                         ingestion[1],

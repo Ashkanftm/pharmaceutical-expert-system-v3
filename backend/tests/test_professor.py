@@ -956,5 +956,78 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertFalse(report.acceptance_checks_evaluated)
 
 
+    def test_failed_acceptance_blocks_only_dependent_tasks(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        first = TaskNode(
+            "first",
+            "Produce a result that must pass acceptance",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("first-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        dependent = TaskNode(
+            "dependent",
+            "Consume the accepted first result",
+            "acceptance-echo",
+            "run",
+            ("first",),
+            ("first-result",),
+            ("dependent-result",),
+            (),
+            "Stop if prerequisite is not accepted",
+        )
+        independent = TaskNode(
+            "independent",
+            "Continue independent work",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("independent-result",),
+            (),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest(
+                "acceptance-dependency",
+                "Test acceptance-dependent execution",
+                (first, dependent, independent),
+            )
+        )
+        report = professor.execute_plan(
+            plan,
+            {
+                "first": {"complete": False},
+                "dependent": {"complete": True},
+                "independent": {"complete": True},
+            },
+            ProfessorDataClass.SYNTHETIC,
+        )
+        results = {item.task_id: item for item in report.items}
+        self.assertEqual(results["first"].status.value, "executed")
+        self.assertEqual(results["first"].acceptance_status.value, "failed")
+        self.assertEqual(results["dependent"].status.value, "blocked")
+        self.assertEqual(
+            results["dependent"].error_code, "DEPENDENCY_NOT_ACCEPTED"
+        )
+        self.assertEqual(results["independent"].status.value, "executed")
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,11 @@ class QualificationCriterion:
             raise ValueError("criterion ID and rationale must be nonblank")
         if not isinstance(self.status, CriterionStatus):
             raise ValueError("criterion status is invalid")
+        if not self.evidence_refs or any(
+            not isinstance(item, str) or not item.strip()
+            for item in self.evidence_refs
+        ):
+            raise ValueError("criterion evidence references must be nonblank")
         if len(self.evidence_refs) != len(set(self.evidence_refs)):
             raise ValueError("criterion evidence references must be unique")
 
@@ -88,6 +93,17 @@ class EvidenceQualificationReport:
                 raise ValueError(
                     "qualification report is missing required criteria: "
                     + ", ".join(sorted(missing))
+                )
+            detached = tuple(
+                item.criterion_id
+                for item in self.criteria
+                if item.criterion_id in _REQUIRED_CRITERIA
+                and self.evidence_id not in item.evidence_refs
+            )
+            if detached:
+                raise ValueError(
+                    "required criteria must reference the report evidence: "
+                    + ", ".join(sorted(detached))
                 )
         statuses = tuple(item.status for item in self.criteria)
         if self.status is QualificationStatus.QUALIFIED and any(

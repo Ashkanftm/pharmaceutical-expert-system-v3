@@ -388,6 +388,88 @@ class PdfSourceTests(unittest.TestCase):
             self.assertTrue(all(not worker.is_alive() for worker in workers))
             self.assertEqual(sum(len(result) for result in results), 1)
 
+    def test_lease_operations_reject_non_finite_timestamps_and_boolean_limits(self):
+        for invalid_now in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(now=invalid_now):
+                with tempfile.TemporaryDirectory() as directory:
+                    repository, content, digest = self._initialized_repository(
+                        directory
+                    )
+                    with self.assertRaisesRegex(ValueError, "page batch limit"):
+                        repository.claim_source_pages(
+                            "resource:leases",
+                            "v1",
+                            PARSER_VERSION,
+                            limit=True,
+                            now=100.0,
+                        )
+                    with self.assertRaisesRegex(ValueError, "finite numeric"):
+                        repository.claim_source_pages(
+                            "resource:leases",
+                            "v1",
+                            PARSER_VERSION,
+                            now=invalid_now,
+                        )
+                    claim = dict(
+                        repository.claim_source_pages(
+                            "resource:leases", "v1", PARSER_VERSION, now=100.0
+                        )
+                    )
+                    with self.assertRaisesRegex(ValueError, "finite numeric"):
+                        repository.renew_source_page_leases(
+                            "resource:leases",
+                            "v1",
+                            PARSER_VERSION,
+                            claim,
+                            now=invalid_now,
+                        )
+                    page = next(
+                        iter_pdf_pages(
+                            source_id="resource:leases",
+                            version="v1",
+                            acquired_at="2026-12-22T00:00:00Z",
+                            content=content,
+                        )
+                    )
+                    payload = ((page[0], page[2], (), page[3]),)
+                    with self.assertRaisesRegex(ValueError, "finite numeric"):
+                        repository.persist_source_page_batch(
+                            "resource:leases",
+                            "v1",
+                            digest,
+                            PARSER_VERSION,
+                            payload,
+                            lease_tokens=claim,
+                            now=invalid_now,
+                        )
+                    self.assertEqual(
+                        repository.source_page_counts("resource:leases", "v1"),
+                        {"pending": 1},
+                    )
+                    self.assertEqual(
+                        repository.source_page_chunks("resource:leases", "v1"), ()
+                    )
+                    repository.renew_source_page_leases(
+                        "resource:leases",
+                        "v1",
+                        PARSER_VERSION,
+                        claim,
+                        now=101.0,
+                    )
+                    repository.persist_source_page_batch(
+                        "resource:leases",
+                        "v1",
+                        digest,
+                        PARSER_VERSION,
+                        payload,
+                        lease_tokens=claim,
+                        now=102.0,
+                    )
+                    self.assertEqual(
+                        repository.source_page_counts("resource:leases", "v1"),
+                        {"extracted": 1},
+                    )
+
     def test_stale_token_rolls_back_entire_multi_page_batch(self):
         with tempfile.TemporaryDirectory() as directory:
             content = make_pdf(("first", "second"))

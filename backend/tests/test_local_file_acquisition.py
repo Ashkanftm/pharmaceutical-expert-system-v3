@@ -2,9 +2,9 @@ import hashlib
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
-from pathlib import Path
 
 from pharma_expert.integrations.local_file_acquisition import acquire_local_file
 

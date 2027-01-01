@@ -99,6 +99,10 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
                 },
             )
             self.assertEqual(response.status_code, 409)
+            self.assertEqual(
+                response.json()["error"]["code"], "source_ingestion_incomplete"
+            )
+            self.assertTrue(response.json()["error"]["retryable"])
             self.assertIn("incomplete", response.json()["error"]["message"].lower())
 
     def test_registered_source_survives_app_recreation_with_sqlite(self):

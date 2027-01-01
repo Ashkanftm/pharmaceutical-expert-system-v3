@@ -40,9 +40,7 @@ class EvidenceQualificationApiTests(unittest.TestCase):
             ("v1", digest, "line:1", True),
         )
         for version, declared_digest, locator, withdrawn in cases:
-            with self.subTest(
-                version=version, locator=locator, withdrawn=withdrawn
-            ):
+            with self.subTest(version=version, locator=locator, withdrawn=withdrawn):
                 app = create_app(authorization_port=AllowTestAuthorization())
                 app.state.source_registry.register(registered)
                 if withdrawn:

@@ -3,15 +3,16 @@ from datetime import UTC, datetime
 
 from pharma_expert.api import AssessmentApi, RequestValidationError
 from pharma_expert.api.app import create_app
+from pharma_expert.application import AssessmentWorkflow, InMemoryAssessmentRepository
 from pharma_expert.application.authorization import (
     AuthorizationDecision,
     AuthorizationOutcome,
     AuthorizationRequest,
 )
 from pharma_expert.composition import LocalAssessmentRuntime
-from pharma_expert.application import AssessmentWorkflow, InMemoryAssessmentRepository
 
 NOW = datetime(2026, 10, 27, 8, 0, tzinfo=UTC)
+
 
 class _PermitAllTestAuthorization:
     def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
@@ -26,7 +27,6 @@ class _PermitAllTestAuthorization:
 
 def _authorized_app(runtime: LocalAssessmentRuntime | None = None):
     return create_app(runtime, authorization_port=_PermitAllTestAuthorization())
-
 
 
 class AssessmentApiTests(unittest.TestCase):

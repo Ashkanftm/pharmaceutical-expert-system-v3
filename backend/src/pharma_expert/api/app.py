@@ -565,8 +565,10 @@ def create_app(
         resource_id: str,
         capability_id: str,
     ) -> AuthorizationDecision:
-        decision = application.state.authorization.authorize(
-            AuthorizationRequest(
+        decision = cast(
+            AuthorizationDecision,
+            application.state.authorization.authorize(
+                AuthorizationRequest(
                 http_request.state.request_id,
                 getattr(http_request.state, "principal_id", None),
                 getattr(http_request.state, "authentication_mechanism", None),
@@ -574,8 +576,9 @@ def create_app(
                 resource_type,
                 resource_id,
                 capability_id,
-                None,
-            )
+                    None,
+                )
+            ),
         )
         if decision.outcome is not AuthorizationOutcome.PERMIT:
             raise HTTPException(

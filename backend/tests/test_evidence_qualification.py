@@ -1,5 +1,6 @@
 import hashlib
 import unittest
+from dataclasses import replace
 from datetime import UTC, datetime
 
 from pharma_expert.application.evidence_qualification import (
@@ -179,6 +180,23 @@ class EvidenceQualificationTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             qualify_evidence_candidate(
                 evidence, "A proposition.", limitations=["not-a-tuple"]
+            )
+
+    def test_qualification_report_requires_complete_policy_criteria(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source"),
+            "A proposition.",
+        )
+        with self.assertRaises(ValueError):
+            replace(report, criteria=())
+        with self.assertRaises(ValueError):
+            replace(
+                report,
+                criteria=tuple(
+                    item
+                    for item in report.criteria
+                    if item.criterion_id != "methodology_validity"
+                ),
             )
 
 

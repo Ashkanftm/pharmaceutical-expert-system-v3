@@ -244,7 +244,7 @@ def qualify_evidence_candidate(
             )
         elif trusted_source_status != "current":
             integrity_status = CriterionStatus.FAIL
-            integrity_rationale = "The exact source version is not current in the trusted source registry."
+            integrity_rationale = "The exact source version is not active in the local source registry."
         elif trusted_digest is None:
             integrity_status = CriterionStatus.FAIL
             integrity_rationale = (
@@ -300,7 +300,7 @@ def qualify_evidence_candidate(
         )
     elif trusted_source_status != "current":
         source_binding_status = CriterionStatus.FAIL
-        source_binding_rationale = "The exact source version is missing or not current in the trusted source registry."
+        source_binding_rationale = "The exact source version is missing or not active in the local source registry."
     elif trusted_digest is None or trusted_digest != expected:
         source_binding_status = CriterionStatus.FAIL
         source_binding_rationale = "The trusted source registry digest is invalid or differs from the evidence digest."
@@ -312,13 +312,35 @@ def qualify_evidence_candidate(
         source_binding_rationale = "The evidence locator does not resolve to a chunk in the exact registered source version."
     else:
         source_binding_status = CriterionStatus.PASS
-        source_binding_rationale = "The registered source ID, exact version, digest and locator match the current immutable source registration."
+        source_binding_rationale = "The registered source ID, exact version, digest and locator match the active immutable local registration."
     criteria.append(
         QualificationCriterion(
             "source_binding",
             source_binding_status,
             source_binding_rationale,
             (evidence.id,),
+        )
+    )
+    criteria.extend(
+        (
+            QualificationCriterion(
+                "source_authenticity",
+                CriterionStatus.UNKNOWN,
+                "The local registry proves captured-byte identity, not the external origin or authenticity of the publisher.",
+                (evidence.id,),
+            ),
+            QualificationCriterion(
+                "source_authority",
+                CriterionStatus.UNKNOWN,
+                "No authenticated issuer identity or approved source-authority evidence is available; local registration alone cannot establish authority.",
+                (evidence.id,),
+            ),
+            QualificationCriterion(
+                "source_currency",
+                CriterionStatus.UNKNOWN,
+                "No domain-specific freshness rule or verified publication/update date is available; local registry status only identifies the active registered version.",
+                (evidence.id,),
+            ),
         )
     )
     criteria.append(
@@ -399,7 +421,7 @@ def qualify_evidence_candidate(
         tuple(criteria),
         (
             "This screening does not authenticate a source artifact or determine scientific truth, causality, clinical relevance or treatment.",
-            "Source binding remains UNKNOWN without exact registry resolution; proposition relevance and methodological validity remain UNKNOWN until validated evaluators are implemented.",
+            "Registry binding proves local artifact/version/locator identity only; source authenticity, source authority, source currency, proposition relevance and methodological validity remain UNKNOWN without distinct validated evidence and evaluators.",
             "A NEEDS_REVIEW result is not a positive evidence qualification and must not be used as clinical authorization.",
         ),
     )

@@ -27,8 +27,13 @@ class RetrievalHit:
     text: str
     matched_terms: tuple[str, ...]
     score: int
-    content_trust: Literal["untrusted_source_data"] = "untrusted_source_data"
-    instruction_authority: Literal["none"] = "none"
+    @property
+    def content_trust(self) -> Literal["untrusted_source_data"]:
+        return "untrusted_source_data"
+
+    @property
+    def instruction_authority(self) -> Literal["none"]:
+        return "none"
 
 
 @dataclass(frozen=True, slots=True)

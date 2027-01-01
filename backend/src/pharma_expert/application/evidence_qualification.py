@@ -78,10 +78,7 @@ class EvidenceQualificationReport:
             raise ValueError("evidence ID and proposition must be nonblank")
         if not self.policy_version.strip() or not self.method_version.strip():
             raise ValueError("policy and method versions must be nonblank")
-        if (
-            self.registered_source_id is not None
-            and not self.registered_source_id.strip()
-        ):
+        if self.registered_source_id is not None and not self.registered_source_id.strip():
             raise ValueError("registered source ID must be nonblank when supplied")
         if not isinstance(self.status, QualificationStatus):
             raise ValueError("qualification status is invalid")

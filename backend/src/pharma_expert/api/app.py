@@ -868,6 +868,32 @@ def create_app(
                     status_code=400, detail="Invalid data class."
                 ) from error
             payload = _prepare_professor_payload(request.capability_id, request.payload)
+            if request.capability_id == "evidence_qualification_screening":
+                evidence = payload.get("evidence")
+                source_id = payload.get("source_id")
+                if isinstance(evidence, Evidence) and isinstance(source_id, str):
+                    source_version = evidence.provenance.source_version
+                    registration = (
+                        application.state.source_registry.registration(
+                            source_id, source_version
+                        )
+                        if source_version is not None
+                        else None
+                    )
+                    payload["trusted_source_id"] = source_id
+                    payload["trusted_source_status"] = (
+                        registration.status if registration is not None else "not_found"
+                    )
+                    payload["trusted_source_digest"] = (
+                        registration.source.artifact.sha256
+                        if registration is not None
+                        else None
+                    )
+                    payload["trusted_source_locators"] = (
+                        tuple(chunk.locator for chunk in registration.source.chunks)
+                        if registration is not None
+                        else ()
+                    )
             command = ProfessorCommand(
                 command_id=request.command_id,
                 capability_id=request.capability_id,
@@ -886,6 +912,10 @@ def create_app(
                 "limitations": list(result.limitations),
                 "professional_review_required": result.professional_review_required,
             }
+        except StorageUnavailableError as error:
+            raise HTTPException(
+                status_code=503, detail="Local source storage is unavailable."
+            ) from error
         except CapabilityNotFoundError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except (

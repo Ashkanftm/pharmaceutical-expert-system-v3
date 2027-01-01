@@ -1,9 +1,11 @@
 import hashlib
 import unittest
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from pharma_expert.api.app import create_app
+from pharma_expert.application import StorageUnavailableError
 from pharma_expert.application.authorization import (
     AuthorizationDecision,
     AuthorizationOutcome,
@@ -23,6 +25,110 @@ class AllowTestAuthorization:
 
 
 class EvidenceQualificationApiTests(unittest.TestCase):
+    def test_api_rejects_unregistered_version_digest_and_locator_bindings(self):
+        content = b"First registered line.\nSecond registered line."
+        registered = ingest_local_text(
+            source_id="science:qualification-binding",
+            version="v1",
+            acquired_at="2026-12-30T10:00:00Z",
+            content=content,
+            declared_source_class="synthetic_test",
+        )
+        digest = hashlib.sha256(content).hexdigest()
+        cases = (
+            ("v2", digest, "line:1", False),
+            ("v1", "0" * 64, "line:1", False),
+            ("v1", digest, "line:99", False),
+            ("v1", digest, "line:1", True),
+        )
+        for version, declared_digest, locator, withdrawn in cases:
+            with self.subTest(version=version, locator=locator, withdrawn=withdrawn):
+                app = create_app(authorization_port=AllowTestAuthorization())
+                app.state.source_registry.register(registered)
+                if withdrawn:
+                    app.state.source_registry.withdraw(
+                        "science:qualification-binding", "v1", reason="withdrawn"
+                    )
+                client = TestClient(app)
+                response = client.post(
+                    "/api/v1/professor/execute",
+                    json={
+                        "command_id": f"qualification-binding-{version}-{locator}",
+                        "capability_id": "evidence_qualification_screening",
+                        "operation": "qualify",
+                        "data_class": "synthetic",
+                        "payload": {
+                            "evidence": {
+                                "id": "evidence-binding-1",
+                                "kind": "document",
+                                "summary": "A registered source summary.",
+                                "provenance": {
+                                    "source_title": "Synthetic fixture",
+                                    "source_uri": "urn:test:qualification-binding",
+                                    "retrieved_at": "2026-12-30T10:00:00Z",
+                                    "locator": locator,
+                                    "source_version": version,
+                                    "source_digest": declared_digest,
+                                },
+                            },
+                            "source_id": "science:qualification-binding",
+                            "proposition": "A proposition requiring review.",
+                        },
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                result = response.json()["result"]
+                self.assertEqual(result["status"], "unqualified")
+                criteria = {item["criterion_id"]: item for item in result["criteria"]}
+                self.assertEqual(criteria["source_binding"]["status"], "fail")
+
+    def test_registry_storage_failure_returns_service_unavailable(self):
+        content = "A synthetic source statement."
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        app = create_app(authorization_port=AllowTestAuthorization())
+        app.state.source_registry.register(
+            ingest_local_text(
+                source_id="science:qualification-storage",
+                version="v1",
+                acquired_at="2026-12-30T10:00:00Z",
+                content=content.encode("utf-8"),
+                declared_source_class="synthetic_test",
+            )
+        )
+        client = TestClient(app)
+        with patch.object(
+            app.state.source_registry,
+            "registration",
+            side_effect=StorageUnavailableError("storage offline"),
+        ):
+            response = client.post(
+                "/api/v1/professor/execute",
+                json={
+                    "command_id": "qualification-storage-failure",
+                    "capability_id": "evidence_qualification_screening",
+                    "operation": "qualify",
+                    "data_class": "synthetic",
+                    "payload": {
+                        "evidence": {
+                            "id": "evidence-storage-failure",
+                            "kind": "document",
+                            "summary": "A synthetic source summary.",
+                            "provenance": {
+                                "source_title": "Synthetic fixture",
+                                "source_uri": "urn:test:qualification-storage",
+                                "retrieved_at": "2026-12-30T10:00:00Z",
+                                "locator": "line:1",
+                                "source_version": "v1",
+                                "source_digest": digest,
+                            },
+                        },
+                        "source_id": "science:qualification-storage",
+                        "proposition": "A proposition requiring review.",
+                    },
+                },
+            )
+        self.assertEqual(response.status_code, 503)
+
     def test_api_exposes_conservative_evidence_screening(self):
         source_content = "A synthetic source statement."
         digest = hashlib.sha256(source_content.encode("utf-8")).hexdigest()

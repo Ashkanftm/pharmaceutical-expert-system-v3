@@ -182,7 +182,7 @@ class PdfSourceTests(unittest.TestCase):
                 for chunk in local_chunks
             ],
         )
-        full_text = "\\n".join(normalized).encode("utf-8")
+        full_text = "\n".join(normalized).encode("utf-8")
         for chunk in one_shot.source.chunks:
             self.assertEqual(
                 full_text[chunk.byte_start : chunk.byte_end].decode().strip(),

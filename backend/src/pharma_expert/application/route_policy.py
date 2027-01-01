@@ -86,6 +86,7 @@ class RouteDefinition:
     enabled: bool = False
     idempotent: bool = False
     supports_cancellation: bool = False
+    retryable_error_codes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("route_id", "tool_id", "tool_version"):
@@ -124,6 +125,15 @@ class RouteDefinition:
             raise TypeError("idempotent must be a boolean")
         if not isinstance(self.supports_cancellation, bool):
             raise TypeError("supports_cancellation must be a boolean")
+        if not isinstance(self.retryable_error_codes, tuple):
+            raise TypeError("retryable_error_codes must be a tuple")
+        if any(
+            not isinstance(code, str) or not code.strip()
+            for code in self.retryable_error_codes
+        ):
+            raise ValueError("retryable_error_codes must contain nonblank strings")
+        if len(self.retryable_error_codes) != len(set(self.retryable_error_codes)):
+            raise ValueError("retryable_error_codes must be unique")
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,8 +193,15 @@ def select_route(
             and route.latency_estimate_ms > policy.maximum_latency_ms
         ):
             reasons.append("configured latency estimate exceeds the policy maximum")
-        if policy.max_attempts > 1 and not route.idempotent:
-            reasons.append("multiple attempts require an idempotent operation")
+        if policy.max_attempts > 1:
+            if not route.idempotent:
+                reasons.append("multiple attempts require an idempotent operation")
+            if not set(policy.retryable_error_codes).issubset(
+                route.retryable_error_codes
+            ):
+                reasons.append(
+                    "route does not declare every policy retryable error code"
+                )
         if policy.cancellation_required and not route.supports_cancellation:
             reasons.append("route does not support required cancellation")
         if reasons:

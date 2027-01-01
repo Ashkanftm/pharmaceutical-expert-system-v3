@@ -5,8 +5,28 @@ from tempfile import TemporaryDirectory
 from fastapi.testclient import TestClient
 
 from pharma_expert.api.app import create_app
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
 from pharma_expert.composition import LocalAssessmentRuntime, compose_local_assessment
 from pharma_expert.infrastructure import StorageUnavailableError
+
+
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
+
+
+def _test_app(runtime: LocalAssessmentRuntime):
+    return create_app(runtime, authorization_port=_PermitAllTestAuthorization())
 
 
 class LocalSourceRegistrationApiTests(unittest.TestCase):
@@ -17,7 +37,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             raise StorageUnavailableError("storage is offline")
 
         client = TestClient(
-            create_app(LocalAssessmentRuntime(unavailable, "persistent_local_file"))
+            _test_app(LocalAssessmentRuntime(unavailable, "persistent_local_file"))
         )
         response = client.post("/api/v1/sources", json=self.registration)
         self.assertEqual(response.status_code, 503)
@@ -45,7 +65,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
                 batch_size=1,
             )
             self.assertEqual(result["page_counts"], {"extracted": 1, "empty": 1})
-            client = TestClient(create_app(compose_local_assessment(path)))
+            client = TestClient(_test_app(compose_local_assessment(path)))
             response = client.post(
                 "/api/v1/sources/registered/search",
                 json={
@@ -89,7 +109,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
                     batch_size=1,
                     on_batch=interrupt_after_first_batch,
                 )
-            client = TestClient(create_app(compose_local_assessment(path)))
+            client = TestClient(_test_app(compose_local_assessment(path)))
             response = client.post(
                 "/api/v1/sources/registered/search",
                 json={
@@ -114,11 +134,11 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
                 "acquired_at": "2026-12-20T08:00:00Z",
                 "content": "Synthetic restart aspirin result.",
             }
-            first = TestClient(create_app(compose_local_assessment(path)))
+            first = TestClient(_test_app(compose_local_assessment(path)))
             self.assertEqual(
                 first.post("/api/v1/sources", json=payload).status_code, 200
             )
-            recreated = TestClient(create_app(compose_local_assessment(path)))
+            recreated = TestClient(_test_app(compose_local_assessment(path)))
             response = recreated.post(
                 "/api/v1/sources/registered/search",
                 json={
@@ -245,7 +265,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
     ):
         with TemporaryDirectory() as directory:
             path = str(Path(directory) / "sources.sqlite3")
-            app = create_app(compose_local_assessment(path))
+            app = _test_app(compose_local_assessment(path))
             client = TestClient(app)
             registration = {
                 "source_id": "resource:handoff",
@@ -327,13 +347,59 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             self.assertGreater(hit["byte_end"], hit["byte_start"])
 
     def setUp(self):
-        self.client = TestClient(create_app(compose_local_assessment(None)))
+        self.client = TestClient(_test_app(compose_local_assessment(None)))
         self.registration = {
             "source_id": "resource:registered-api",
             "version": "v1",
             "acquired_at": "2026-12-20T08:00:00Z",
             "content": "Synthetic result: aspirin reduced platelet aggregation.",
         }
+
+    def test_registered_source_api_is_default_deny_without_authorization(self):
+        app = create_app(compose_local_assessment(None))
+        client = TestClient(app)
+        registration = client.post("/api/v1/sources", json=self.registration)
+        self.assertEqual(registration.status_code, 403)
+        self.assertIsNone(
+            app.state.source_registry.latest_version(self.registration["source_id"])
+        )
+        self.assertEqual(
+            client.post(
+                "/api/v1/sources/search",
+                json=self.registration | {"query": "aspirin"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            client.get(
+                f"/api/v1/sources/{self.registration['source_id']}/versions"
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/v1/sources/registered/search",
+                json={
+                    "source_id": self.registration["source_id"],
+                    "version": "v1",
+                    "query": "aspirin",
+                },
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            client.post(
+                f"/api/v1/sources/{self.registration['source_id']}/versions/v1/withdraw",
+                json={"reason": "test"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            client.get(
+                f"/api/v1/sources/{self.registration['source_id']}/ingestion-events"
+            ).status_code,
+            403,
+        )
 
     def test_register_identical_content_idempotently_and_search_preserves_provenance(
         self,
@@ -413,7 +479,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
     ):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "sources.sqlite"
-            client = TestClient(create_app(compose_local_assessment(path)))
+            client = TestClient(_test_app(compose_local_assessment(path)))
             registration = self.registration | {"source_id": "resource:withdrawal"}
             created = client.post("/api/v1/sources", json=registration)
             self.assertEqual(created.status_code, 200)
@@ -425,7 +491,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             self.assertEqual(withdrawn.json()["status"], "withdrawn")
             self.assertEqual(withdrawn.json()["evidence_status"], "not_qualified")
 
-            recreated = TestClient(create_app(compose_local_assessment(path)))
+            recreated = TestClient(_test_app(compose_local_assessment(path)))
             versions = recreated.get("/api/v1/sources/resource:withdrawal/versions")
             self.assertEqual(versions.status_code, 200)
             self.assertEqual(versions.json()["versions"][0]["status"], "withdrawn")
@@ -781,7 +847,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
     ):
         with TemporaryDirectory() as directory:
             path = str(Path(directory) / "contradictory-history.sqlite3")
-            current = TestClient(create_app(compose_local_assessment(path)))
+            current = TestClient(_test_app(compose_local_assessment(path)))
             older_payload = self.registration | {
                 "source_id": "resource:reconstructed-contradiction",
                 "content": "Synthetic fixture: compound X increased the assay signal.",
@@ -795,7 +861,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             second = current.post("/api/v1/sources", json=corrected_payload)
             self.assertEqual((first.status_code, second.status_code), (200, 200))
 
-            restored = TestClient(create_app(compose_local_assessment(path)))
+            restored = TestClient(_test_app(compose_local_assessment(path)))
             for version, expected_status, expected_statement in (
                 ("v1", "superseded", "increased the assay signal"),
                 ("v2", "current", "did not increase the assay signal"),
@@ -846,7 +912,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             path = str(Path(directory) / "sources.sqlite3")
             payload = self.registration | {"source_id": "resource:withdrawal"}
-            first = TestClient(create_app(compose_local_assessment(path)))
+            first = TestClient(_test_app(compose_local_assessment(path)))
             registered = first.post("/api/v1/sources", json=payload).json()
             withdrawal = first.post(
                 "/api/v1/sources/resource:withdrawal/versions/v1/withdraw",
@@ -859,7 +925,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             )
             self.assertEqual(withdrawal.json()["evidence_status"], "not_qualified")
 
-            recreated = TestClient(create_app(compose_local_assessment(path)))
+            recreated = TestClient(_test_app(compose_local_assessment(path)))
             versions = recreated.get(
                 "/api/v1/sources/resource:withdrawal/versions"
             ).json()["versions"]

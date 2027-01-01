@@ -1,5 +1,10 @@
 import unittest
 
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
 from pharma_expert.integrations import (
     LexicalRetrievalAdapter,
     LocalRetrievalAdapter,
@@ -7,6 +12,17 @@ from pharma_expert.integrations import (
     ingest_local_text,
     retrieve_local_chunks,
 )
+
+
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
 
 
 class LocalRetrievalTests(unittest.TestCase):
@@ -155,7 +171,12 @@ class LocalRetrievalTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
         from pharma_expert.composition import compose_local_assessment
 
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(
+            create_app(
+                compose_local_assessment(None),
+                authorization_port=_PermitAllTestAuthorization(),
+            )
+        )
         response = client.post(
             "/api/v1/sources/search",
             json={
@@ -190,7 +211,12 @@ class LocalRetrievalTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
         from pharma_expert.composition import compose_local_assessment
 
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(
+            create_app(
+                compose_local_assessment(None),
+                authorization_port=_PermitAllTestAuthorization(),
+            )
+        )
         capabilities_before = client.get("/api/v1/professor/capabilities").json()[
             "capabilities"
         ]
@@ -224,7 +250,12 @@ class LocalRetrievalTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
         from pharma_expert.composition import compose_local_assessment
 
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(
+            create_app(
+                compose_local_assessment(None),
+                authorization_port=_PermitAllTestAuthorization(),
+            )
+        )
         request = {
             "source_id": "resource:search-api",
             "version": "v1",
@@ -245,7 +276,12 @@ class LocalRetrievalTests(unittest.TestCase):
         from pharma_expert.api.app import create_app
         from pharma_expert.composition import compose_local_assessment
 
-        client = TestClient(create_app(compose_local_assessment(None)))
+        client = TestClient(
+            create_app(
+                compose_local_assessment(None),
+                authorization_port=_PermitAllTestAuthorization(),
+            )
+        )
         request = {
             "source_id": "resource:search-api",
             "version": "v1",

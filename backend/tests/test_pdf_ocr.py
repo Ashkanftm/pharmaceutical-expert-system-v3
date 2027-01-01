@@ -99,9 +99,7 @@ class TesseractPdfOcrAdapterTests(unittest.TestCase):
                 ),
             ):
                 first_identity = adapter.parser_identity
-                (data_directory / "fas.traineddata").write_bytes(
-                    b"persian-model-v2"
-                )
+                (data_directory / "fas.traineddata").write_bytes(b"persian-model-v2")
                 second_identity = adapter.parser_identity
 
         self.assertIn("-models-sha256-", first_identity)

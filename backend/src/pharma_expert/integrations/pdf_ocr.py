@@ -245,9 +245,7 @@ class TesseractPdfOcrAdapter:
             (
                 line.strip()
                 for line in output.splitlines()
-                if line.strip().lower().startswith(
-                    "list of available languages in "
-                )
+                if line.strip().lower().startswith("list of available languages in ")
             ),
             None,
         )

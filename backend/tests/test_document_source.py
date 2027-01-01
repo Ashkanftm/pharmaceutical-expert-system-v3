@@ -151,7 +151,7 @@ class DocumentSourceTests(unittest.TestCase):
         )
         self.assertTrue(any("Unclosed HTML <p>" in item for item in source.diagnostics))
 
-    def test_docx_reports_unextracted_header_text(self):
+    def test_docx_extracts_header_footer_and_footnote_text(self):
         output = BytesIO()
         with zipfile.ZipFile(BytesIO(make_docx())) as original:
             document_xml = original.read("word/document.xml")
@@ -159,23 +159,40 @@ class DocumentSourceTests(unittest.TestCase):
         <w:hdr xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
           <w:p><w:r><w:t>Controlled document header</w:t></w:r></w:p>
         </w:hdr>"""
+        footer_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:ftr xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:p><w:r><w:t>Controlled document footer</w:t></w:r></w:p>
+        </w:ftr>"""
+        footnotes_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:footnotes xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:footnote w:id='2'><w:p><w:r><w:t>Reference note</w:t></w:r></w:p></w:footnote>
+        </w:footnotes>"""
         with zipfile.ZipFile(output, "w") as archive:
             archive.writestr("word/document.xml", document_xml)
             archive.writestr("word/header1.xml", header_xml)
+            archive.writestr("word/footer1.xml", footer_xml)
+            archive.writestr("word/footnotes.xml", footnotes_xml)
 
         source = ingest_docx_bytes(
-            source_id="fixture:docx-header",
+            source_id="fixture:docx-auxiliary",
             version="v1",
             acquired_at="2026-12-22T00:00:00Z",
             content=output.getvalue(),
         )
-        self.assertTrue(
-            any(
-                "word/header1.xml" in item and "partially extracted" in item
-                for item in source.diagnostics
-            )
+        chunks = {chunk.locator: chunk.text for chunk in source.chunks}
+        self.assertEqual(chunks["docx:paragraph:1"], "Test Heading")
+        self.assertEqual(
+            chunks["docx:header:header1:paragraph:1"],
+            "Controlled document header",
         )
-        self.assertEqual(source.chunks[0].text, "Test Heading")
+        self.assertEqual(
+            chunks["docx:footer:footer1:paragraph:1"],
+            "Controlled document footer",
+        )
+        self.assertEqual(chunks["docx:footnote:2:paragraph:1"], "Reference note")
+        self.assertFalse(
+            any("header1.xml" in item or "footer1.xml" in item for item in source.diagnostics)
+        )
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):

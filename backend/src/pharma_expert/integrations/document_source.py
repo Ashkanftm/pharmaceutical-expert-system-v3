@@ -32,6 +32,16 @@ class _Block:
     text: str
 
 
+def _validate_declared_source_class(value: object) -> str:
+    if value == "patient":
+        raise PatientSourceProcessingDisabledError(
+            "patient source processing is disabled pending verified technical controls"
+        )
+    if not isinstance(value, str) or value not in {"scientific", "synthetic_test"}:
+        raise ValueError("declared_source_class is unsupported")
+    return value
+
+
 def _make_source(
     *,
     source_id: str,
@@ -42,13 +52,9 @@ def _make_source(
     media_type: str,
     blocks: tuple[_Block, ...],
     parser_version: str,
+    extraction_diagnostics: tuple[str, ...] = (),
 ) -> IngestedSource:
-    if declared_source_class == "patient":
-        raise PatientSourceProcessingDisabledError(
-            "patient source processing is disabled pending verified technical controls"
-        )
-    if declared_source_class not in {"scientific", "synthetic_test"}:
-        raise ValueError("declared_source_class is unsupported")
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not _SOURCE_ID.fullmatch(source_id):
         raise ValueError("source_id must be a namespaced stable identifier")
     if not version.strip() or version != version.strip():
@@ -73,6 +79,7 @@ def _make_source(
     diagnostics = [
         "Document content is untrusted data and was not executed.",
         "Declared source class is caller metadata and is not verified against content.",
+        *extraction_diagnostics,
     ]
     for block in blocks:
         text = " ".join(block.text.split())
@@ -119,39 +126,125 @@ def _make_source(
 
 
 class _HtmlBlocks(HTMLParser):
-    _BLOCK_TAGS = {"h1", "h2", "h3", "h4", "p", "li", "th", "td", "caption"}
+    _BLOCK_TAGS = {
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "p",
+        "li",
+        "th",
+        "td",
+        "caption",
+        "blockquote",
+        "pre",
+        "dt",
+        "dd",
+        "address",
+        "figcaption",
+        "summary",
+    }
+    _CONTAINER_TAGS = {
+        "html",
+        "body",
+        "div",
+        "section",
+        "article",
+        "main",
+        "aside",
+        "header",
+        "footer",
+        "nav",
+        "ul",
+        "ol",
+        "table",
+        "tbody",
+        "thead",
+        "tfoot",
+        "tr",
+    }
+    _HIDDEN_TAGS = {"script", "style", "noscript", "template"}
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.blocks: list[_Block] = []
-        self._hidden = 0
+        self.diagnostics: list[str] = []
+        self._hidden_stack: list[str] = []
         self._active_tag: str | None = None
         self._active: list[str] = []
         self._active_index = 0
         self._counts: dict[str, int] = {}
+        self._loose: list[str] = []
+        self._loose_index = 0
+
+    def _finish_active(self, *, incomplete: bool = False) -> None:
+        if self._active_tag is None:
+            return
+        tag = self._active_tag
+        self.blocks.append(
+            _Block(f"html:{tag}:{self._active_index}", tag, "".join(self._active))
+        )
+        if incomplete:
+            self.diagnostics.append(
+                f"Unclosed HTML <{tag}> block was retained as partial extraction."
+            )
+        self._active_tag = None
+        self._active = []
+
+    def _flush_loose(self) -> None:
+        text = "".join(self._loose)
+        if text.strip():
+            self._loose_index += 1
+            self.blocks.append(_Block(f"html:text:{self._loose_index}", "text", text))
+        self._loose = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in {"script", "style", "noscript", "template"}:
-            self._hidden += 1
-        if self._hidden == 0 and tag in self._BLOCK_TAGS and self._active_tag is None:
-            self._active_tag = tag
-            self._active = []
-            self._counts[tag] = self._counts.get(tag, 0) + 1
-            self._active_index = self._counts[tag]
+        if tag in self._HIDDEN_TAGS:
+            self._hidden_stack.append(tag)
+            return
+        if self._hidden_stack:
+            return
+        if self._active_tag is None:
+            if tag in self._CONTAINER_TAGS:
+                self._flush_loose()
+            if tag in self._BLOCK_TAGS:
+                self._flush_loose()
+                self._active_tag = tag
+                self._active = []
+                self._counts[tag] = self._counts.get(tag, 0) + 1
+                self._active_index = self._counts[tag]
 
     def handle_endtag(self, tag: str) -> None:
+        if self._hidden_stack:
+            for index in range(len(self._hidden_stack) - 1, -1, -1):
+                if self._hidden_stack[index] == tag:
+                    del self._hidden_stack[index:]
+                    break
+            return
         if self._active_tag == tag:
-            self.blocks.append(
-                _Block(f"html:{tag}:{self._active_index}", tag, "".join(self._active))
-            )
-            self._active_tag = None
-            self._active = []
-        if tag in {"script", "style", "noscript", "template"} and self._hidden:
-            self._hidden -= 1
+            self._finish_active()
+        elif self._active_tag is None and tag in self._CONTAINER_TAGS:
+            self._flush_loose()
 
     def handle_data(self, data: str) -> None:
-        if self._hidden == 0 and self._active_tag is not None:
+        if self._hidden_stack:
+            return
+        if self._active_tag is not None:
             self._active.append(data)
+        else:
+            self._loose.append(data)
+
+    def close(self) -> None:
+        super().close()
+        if self._active_tag is not None:
+            self._finish_active(incomplete=True)
+        self._flush_loose()
+        if self._hidden_stack:
+            self.diagnostics.append(
+                "Unclosed HTML active-content element; remaining content was ignored."
+            )
 
 
 def ingest_html_bytes(
@@ -163,6 +256,7 @@ def ingest_html_bytes(
     declared_source_class: str = "scientific",
     max_bytes: int = MAX_DOCUMENT_BYTES,
 ) -> IngestedSource:
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not isinstance(content, bytes) or not content or len(content) > max_bytes:
         raise ValueError("HTML content is empty or exceeds the configured byte limit")
     try:
@@ -184,7 +278,135 @@ def ingest_html_bytes(
         media_type="text/html",
         blocks=tuple(parser.blocks),
         parser_version=PARSER_VERSION + "-html",
+        extraction_diagnostics=tuple(parser.diagnostics),
     )
+
+
+def _extract_docx_container_blocks(
+    container: ElementTree.Element,
+    namespace: dict[str, str],
+    locator_prefix: str,
+) -> list[_Block]:
+    blocks: list[_Block] = []
+    paragraph_index = 0
+    table_index = 0
+    for child in list(container):
+        local_name = child.tag.rsplit("}", 1)[-1]
+        if local_name == "p":
+            paragraph_index += 1
+            text = "".join(
+                node.text or "" for node in child.findall(".//w:t", namespace)
+            )
+            style = child.find("./w:pPr/w:pStyle", namespace)
+            style_name = (
+                style.get("{" + namespace["w"] + "}val") if style is not None else ""
+            )
+            kind = (
+                "heading"
+                if style_name and style_name.lower().startswith("heading")
+                else "paragraph"
+            )
+            blocks.append(
+                _Block(f"{locator_prefix}:paragraph:{paragraph_index}", kind, text)
+            )
+        elif local_name == "tbl":
+            table_index += 1
+            for row_index, row in enumerate(child.findall("./w:tr", namespace), 1):
+                cells = [
+                    " ".join(
+                        "".join(
+                            node.text or ""
+                            for node in cell.findall(".//w:t", namespace)
+                        ).split()
+                    )
+                    for cell in row.findall("./w:tc", namespace)
+                ]
+                blocks.append(
+                    _Block(
+                        f"{locator_prefix}:table:{table_index}/row:{row_index}",
+                        "table_row",
+                        " | ".join(cells),
+                    )
+                )
+    return blocks
+
+
+def _extract_docx_auxiliary_parts(
+    archive: zipfile.ZipFile,
+    infos: list[zipfile.ZipInfo],
+    namespace: dict[str, str],
+) -> tuple[tuple[_Block, ...], tuple[str, ...]]:
+    blocks: list[_Block] = []
+    diagnostics: list[str] = []
+    known_parts = {
+        "word/footnotes.xml",
+        "word/endnotes.xml",
+        "word/comments.xml",
+        "word/glossary/document.xml",
+    }
+    candidates = sorted(
+        info.filename
+        for info in infos
+        if info.filename.endswith(".xml")
+        and (
+            info.filename.startswith(("word/header", "word/footer"))
+            or info.filename in known_parts
+        )
+    )
+    namespace_uri = namespace["w"]
+    for name in candidates:
+        try:
+            root = ElementTree.fromstring(archive.read(name))
+        except (
+            KeyError,
+            OSError,
+            RuntimeError,
+            NotImplementedError,
+            zipfile.BadZipFile,
+            ElementTree.ParseError,
+        ):
+            diagnostics.append(f"DOCX part {name} could not be parsed and was omitted.")
+            continue
+
+        part_blocks: list[_Block] = []
+        if name.startswith(("word/header", "word/footer")):
+            part_kind = "header" if name.startswith("word/header") else "footer"
+            part_name = name.rsplit("/", 1)[-1].removesuffix(".xml")
+            part_blocks.extend(
+                _extract_docx_container_blocks(
+                    root, namespace, f"docx:{part_kind}:{part_name}"
+                )
+            )
+        elif name in {"word/footnotes.xml", "word/endnotes.xml"}:
+            note_kind = "footnote" if "footnotes" in name else "endnote"
+            for index, note in enumerate(
+                root.findall(f".//w:{note_kind}", namespace), 1
+            ):
+                note_id = note.get("{" + namespace_uri + "}id") or str(index)
+                part_blocks.extend(
+                    _extract_docx_container_blocks(
+                        note, namespace, f"docx:{note_kind}:{note_id}"
+                    )
+                )
+
+        all_text = [
+            node.text.strip()
+            for node in root.findall(".//w:t", namespace)
+            if node.text and node.text.strip()
+        ]
+        extracted_text = "".join(block.text for block in part_blocks)
+        unextracted_text = [value for value in all_text if value not in extracted_text]
+        if name in {"word/comments.xml", "word/glossary/document.xml"}:
+            if all_text:
+                diagnostics.append(
+                    f"DOCX text in {name} was not extracted; source is partially extracted."
+                )
+        elif unextracted_text:
+            diagnostics.append(
+                f"Some DOCX text in {name} was not extracted; source is partially extracted."
+            )
+        blocks.extend(part_blocks)
+    return tuple(blocks), tuple(diagnostics)
 
 
 def ingest_docx_bytes(
@@ -197,10 +419,14 @@ def ingest_docx_bytes(
     max_bytes: int = MAX_DOCUMENT_BYTES,
     max_uncompressed_bytes: int = MAX_DOCX_UNCOMPRESSED_BYTES,
 ) -> IngestedSource:
+    declared_source_class = _validate_declared_source_class(declared_source_class)
     if not isinstance(content, bytes) or not content or len(content) > max_bytes:
         raise ValueError("DOCX content is empty or exceeds the configured byte limit")
     if not zipfile.is_zipfile(io.BytesIO(content)):
         raise ValueError("malformed or unsupported DOCX package")
+    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    auxiliary_blocks: tuple[_Block, ...] = ()
+    extraction_diagnostics: tuple[str, ...] = ()
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             infos = archive.infolist()
@@ -218,9 +444,11 @@ def ingest_docx_bytes(
             if len(document) > max_uncompressed_bytes:
                 raise ValueError("DOCX document XML exceeds the resource limit")
             root = ElementTree.fromstring(document)
+            auxiliary_blocks, extraction_diagnostics = _extract_docx_auxiliary_parts(
+                archive, infos, namespace
+            )
     except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
         raise ValueError("malformed DOCX package or document XML") from error
-    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
     blocks: list[_Block] = []
     body = root.find("./w:body", namespace)
     if body is None:
@@ -262,6 +490,7 @@ def ingest_docx_bytes(
                         " | ".join(cells),
                     )
                 )
+    blocks.extend(auxiliary_blocks)
     return _make_source(
         source_id=source_id,
         version=version,
@@ -271,4 +500,5 @@ def ingest_docx_bytes(
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         blocks=tuple(blocks),
         parser_version=PARSER_VERSION + "-docx",
+        extraction_diagnostics=extraction_diagnostics,
     )

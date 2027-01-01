@@ -17,11 +17,29 @@ from pharma_expert.integrations.pdf_source import (
     ingest_pdf_bytes,
     ingest_pdf_resumable,
     iter_pdf_pages,
+    pdf_parser_version,
 )
 from pharma_expert.integrations.source_registry import (
     LocalSourceRegistry,
     SourceIngestionEvent,
 )
+
+
+class _SyntheticOcrAdapter:
+    parser_identity = "ocr-test-v1"
+
+    def __init__(
+        self, text: str = "OCR recognized source text.", *, fail: bool = False
+    ):
+        self.text = text
+        self.fail = fail
+
+    def extract_page(self, content: bytes, page_number: int) -> str:
+        if self.fail:
+            from pharma_expert.integrations.pdf_ocr import PdfOcrError
+
+            raise PdfOcrError("synthetic OCR failure")
+        return self.text
 
 
 def make_pdf(pages: tuple[str, ...], password: str | None = None) -> bytes:
@@ -770,6 +788,91 @@ class PdfSourceTests(unittest.TestCase):
             password="fixture-password",
         )
         self.assertEqual(parsed.status, "complete")
+
+    def test_ocr_fallback_preserves_raw_bytes_and_versions_parser_identity(self):
+        content = make_pdf(("",))
+        parsed = ingest_pdf_bytes(
+            source_id="resource:ocr-fallback",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=content,
+            ocr_adapter=_SyntheticOcrAdapter(),
+        )
+        expected_parser = pdf_parser_version(_SyntheticOcrAdapter())
+        self.assertEqual(parsed.status, "complete")
+        self.assertEqual([page.status for page in parsed.pages], ["extracted"])
+        self.assertEqual(parsed.source.artifact.parser_version, expected_parser)
+        self.assertEqual(parsed.source.artifact.content, content)
+        self.assertEqual(
+            parsed.source.artifact.sha256, hashlib.sha256(content).hexdigest()
+        )
+        self.assertEqual(parsed.source.chunks[0].parser_version, expected_parser)
+        self.assertEqual(parsed.source.chunks[0].locator, "page:1")
+        self.assertTrue(
+            any("OCR extracted 1 pages" in item for item in parsed.source.diagnostics)
+        )
+
+    def test_ocr_failure_is_visible_and_does_not_claim_complete_extraction(self):
+        parsed = ingest_pdf_bytes(
+            source_id="resource:ocr-failure",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=make_pdf(("",)),
+            ocr_adapter=_SyntheticOcrAdapter(fail=True),
+        )
+        self.assertEqual(parsed.status, "partial")
+        self.assertEqual([page.status for page in parsed.pages], ["failed"])
+        self.assertEqual(parsed.source.chunks, ())
+        self.assertTrue(
+            any("1 failed pages" in item for item in parsed.source.diagnostics)
+        )
+
+    def test_resumable_ocr_pipeline_persists_versioned_chunks(self):
+        content = make_pdf(("",))
+        with tempfile.TemporaryDirectory() as directory:
+            repository = SQLiteAssessmentRepository(Path(directory) / "ocr.sqlite")
+            result = ingest_pdf_resumable(
+                repository=repository,
+                source_id="resource:ocr-resumable",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=content,
+                ocr_adapter=_SyntheticOcrAdapter(),
+            )
+            expected_parser = pdf_parser_version(_SyntheticOcrAdapter())
+            self.assertEqual(result["parser_version"], expected_parser)
+            self.assertEqual(result["page_counts"], {"extracted": 1})
+            chunks = repository.source_page_chunks("resource:ocr-resumable", "v1")
+            self.assertEqual(len(chunks), 1)
+            self.assertEqual(chunks[0].parser_version, expected_parser)
+            self.assertEqual(chunks[0].text, "OCR recognized source text.")
+
+    def test_source_registry_accepts_versioned_ocr_parser_identity(self):
+        content = make_pdf(("",))
+        ingested = ingest_local_pdf(
+            source_id="resource:ocr-registry",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=content,
+            ocr_adapter=_SyntheticOcrAdapter(),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            repository = SQLiteAssessmentRepository(
+                Path(directory) / "ocr-registry.sqlite"
+            )
+            registry = LocalSourceRegistry(repository)
+            registration = registry.register(ingested)
+            self.assertTrue(registration.created)
+            restored = LocalSourceRegistry(repository).get(
+                "resource:ocr-registry", "v1"
+            )
+            self.assertIsNotNone(restored)
+            assert restored is not None
+            self.assertEqual(restored.chunks, ingested.chunks)
+            self.assertEqual(
+                restored.artifact.parser_version,
+                pdf_parser_version(_SyntheticOcrAdapter()),
+            )
 
     def test_page_without_extractable_text_is_reported_as_partial(self):
         parsed = ingest_pdf_bytes(

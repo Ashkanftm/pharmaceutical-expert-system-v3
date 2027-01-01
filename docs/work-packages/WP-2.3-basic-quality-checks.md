@@ -1,8 +1,10 @@
 # WP-2.3 Basic Quality Checks
 
+> **Merge-status correction — 2026-12-30:** PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) is CLOSED and MERGED into `main` at `10714c31a788f3a46521f15540b1183b6d514afa`. Any later historical paragraph in this record stating that PR #3 remains open or unmerged describes an earlier evidence snapshot and is superseded by this current repository state. The original CI evidence and historical failures remain preserved.
+
 ## Current execution record (2026-10-30)
 
-**Technical acceptance: COMPLETE (8/8 PASS). Administrative status: OPEN** pending owner-authorized merge. Local checks, failure propagation, and hosted workflows are verified. Criterion 2.3.7 and 2.3.8 are PASS.
+**Technical acceptance: COMPLETE (8/8 PASS). Administrative status: CLOSED — integrated into `main` via PR #3 on 2026-10-30.** Local checks, failure propagation, and hosted workflows were verified at the accepted branch head. Criterion 2.3.7 and 2.3.8 are PASS.
 
 ### Baseline gap and changes
 
@@ -31,7 +33,7 @@ Audit policy: `backend/requirements-audit.txt` is generated from the committed u
 
 ### Hosted evidence (2026-10-30)
 
-PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) is open and unmerged, targeting `main`. On prior SHA `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed because Prettier targeted nonexistent `../package.json`. That target was removed in 20ee97bacef3346813e61a74c5bd1d9a312dcb1e. Historical failures remain superseded. Criterion 2.3.7 is PASS based on the actual injected unittest failure and clean aggregate rerun.
+PR [#3](https://github.com/Ashkanftm/pharmaceutical-expert-system-v3/pull/3) is closed and merged into `main` at `10714c31a788f3a46521f15540b1183b6d514afa`. On prior SHA `45dd888046715122398d0bc4ae66e3874529c432`, Continuous Integration push run `41101621650` and PR run `41114395395` passed all three jobs. Quality checks push run `41101621530` and PR run `41114395250` failed because Prettier targeted nonexistent `../package.json`. That target was removed in 20ee97bacef3346813e61a74c5bd1d9a312dcb1e. Historical failures remain superseded. Criterion 2.3.7 is PASS based on the actual injected unittest failure and clean aggregate rerun.
 
 | Clause                                                                                                                       | Status                | Evidence and scope                                                                                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -6,7 +6,8 @@ import os
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .local_source import IngestedSource, ingest_local_text
+from .local_source import IngestedSource, ingest_local_pdf, ingest_local_text
+from .pdf_ocr import PdfPageOcrAdapter
 
 
 def acquire_local_file(
@@ -19,6 +20,7 @@ def acquire_local_file(
     declared_source_class: str = "scientific",
     acquired_at: str | None = None,
     max_bytes: int = 128 * 1024 * 1024,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> IngestedSource:
     """Read and ingest one regular file under an explicit trusted corpus root.
 
@@ -60,6 +62,18 @@ def acquire_local_file(
         }
         else min(max_bytes, 1_048_576)
     )
+    if media_type == "application/pdf":
+        return ingest_local_pdf(
+            source_id=source_id,
+            version=version,
+            acquired_at=timestamp,
+            content=content,
+            declared_source_class=declared_source_class,
+            max_bytes=ingestion_limit,
+            ocr_adapter=ocr_adapter,
+        )
+    if ocr_adapter is not None:
+        raise ValueError("OCR adapters are supported only for PDF source files")
     return ingest_local_text(
         source_id=source_id,
         version=version,
@@ -80,6 +94,7 @@ def acquire_local_pdf(
     acquired_at: str | None = None,
     declared_source_class: str = "scientific",
     max_bytes: int = 128 * 1024 * 1024,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> IngestedSource:
     """Acquisition adapter named for a common source artifact format."""
     return acquire_local_file(
@@ -91,4 +106,5 @@ def acquire_local_pdf(
         declared_source_class=declared_source_class,
         max_bytes=max_bytes,
         media_type="application/pdf",
+        ocr_adapter=ocr_adapter,
     )

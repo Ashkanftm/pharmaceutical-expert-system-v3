@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - "wp-*"
+    tags:
+      - "v*"
   pull_request:
   workflow_dispatch:
 
@@ -17,8 +19,28 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend — lock, types, lint, tests
+    name: Backend — Python ${{ matrix.python-version }} — lock, types, lint, tests
     runs-on: ubuntu-latest
+    env:
+      PHARMA_TEST_POSTGRES_DSN: postgresql://pharma_test:pharma_test@localhost:5432/pharma_test
+    services:
+      postgres:
+        image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+        env:
+          POSTGRES_USER: pharma_test
+          POSTGRES_PASSWORD: pharma_test
+          POSTGRES_DB: pharma_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pharma_test -d pharma_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14.7"]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -26,7 +48,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.14.7"
+          python-version: "${{ matrix.python-version }}"
 
       - name: Set up Node.js for cross-stack integration tests
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -66,8 +88,12 @@ jobs:
         run: uv run --project backend --extra test pytest -q backend/tests
 
   frontend:
-    name: Frontend — clean install, types, tests, build
+    name: Frontend — Node ${{ matrix.node-version }} — clean install, types, tests, build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20.19.0", "22.12.0", "24.21.0"]
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -75,7 +101,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: "24.21.0"
+          node-version: "${{ matrix.node-version }}"
           package-manager-cache: false
 
       - name: Pin npm

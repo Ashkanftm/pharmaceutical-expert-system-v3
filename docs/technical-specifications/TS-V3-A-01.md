@@ -2,8 +2,6 @@
 
 > **Supersession note (2026-12-21):** The 2026-12-21 owner decision controls scope where this v1.0 specification's synthetic-only or patient-data/recommendation exclusions conflict. Existing A-01 and runtime are not patient-ready. Reconcile schemas, authorization, privacy, professional review, and acceptance evidence before enabling clinical workflows; synthetic non-production tests remain mandatory.
 
-> **Supersession note (2026-12-21):** This A-01 specification's blanket synthetic-only and no-patient-data/no-recommendation limits are superseded as product scope by `OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001`. Existing A-01/runtime is unready for patient information. Reconcile schemas, authorization, privacy, professional review and acceptance before enabling the scope; synthetic non-production fixtures remain required.
-
 Purpose and responsibility
 Validate request schema, intent/deliverable, constraints and context; assign a durable request/correlation identifier; reject malformed requests before use-case invocation.
 
@@ -32,14 +30,14 @@ Dependencies
 A-02 response contract; A-04 planning port; A-08 domain types; A-12 technical authorization; A-17 verification. OpenAPI is the transport schema source.
 
 Acceptance criteria
-1. Valid versioned requests form the documented typed command. 2. Invalid/unknown/oversize requests return stable safe errors with no domain side effects. 3. Correlation ID survives application and response. 4. Loopback default and redacted logging are verified. 5. No clinical or external governance flow is added.
+1. Valid versioned requests form the documented typed command. 2. Invalid/unknown/oversize requests return stable safe errors with no domain side effects. 3. Correlation ID survives application and response. 4. Loopback default and redacted logging are verified. 5. Patient-specific requests are accepted only when A-12 authorization and the required patient-data safeguards are active and verified; otherwise the gateway fails closed. No external legal, licensing, or governance adjudication is added.
 
 Verification and evidence
 Schema positive/negative tests; body limit; unknown field; idempotency; correlation propagation; listener binding; logs checked for payload/secret leakage. Evidence: exact source hash, environment, test IDs/results, synthetic fixture hashes, report.
 
 Work package mapping
-WP-A01 in Plan Phase 8: T01 request schema/validation, T02 correlation/idempotency/error mapping, T03 API integration and evidence. Prerequisite: Phase 3 environment and applicable Phase 2 specification gate. No implementation performed.
+WP-A01 in Plan Phase 8: T01 request schema/validation, T02 correlation/idempotency/error mapping, T03 API integration and evidence. The current API now exposes Professor capability discovery and explicit capability execution. This is a bounded implementation increment; full natural-language intake, authenticated identity, protected actions and clinical workflows remain incomplete.
 
 Status
-COMPLETE — VERIFICATION PENDING
+PARTIALLY IMPLEMENTED — REQUEST GATEWAY AND PROFESSOR CAPABILITY ENDPOINTS ADDED; CLINICAL-SCOPE SAFEGUARDS AND FULL A-01 VERIFICATION PENDING
 

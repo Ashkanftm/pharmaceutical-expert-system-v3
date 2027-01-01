@@ -97,9 +97,40 @@ class LocalSourceRegistry:
         """Reconcile this process cache with persisted versions and events."""
         if self._persistence is None:
             return
-        for source, predecessor in self._persistence.list_source_versions(None):
+        metadata_loader = getattr(
+            self._persistence, "list_source_version_metadata", None
+        )
+        restored_versions = (
+            metadata_loader(None)
+            if callable(metadata_loader)
+            else self._persistence.list_source_versions(None)
+        )
+        for source, predecessor in restored_versions:
             key = (source.artifact.source_id, source.artifact.version)
             existing = self._versions.get(key)
+            if (
+                existing is not None
+                and existing.source.artifact.content
+                and not source.artifact.content
+                and existing.source.artifact.sha256 == source.artifact.sha256
+                and existing.source.artifact.parser_version
+                == source.artifact.parser_version
+            ):
+                source = existing.source
+            elif (
+                existing is not None
+                and existing.source.chunks
+                and not source.chunks
+                and existing.source.artifact.sha256 == source.artifact.sha256
+                and existing.source.artifact.parser_version
+                == source.artifact.parser_version
+            ):
+                source = IngestedSource(
+                    source.artifact,
+                    existing.source.chunks,
+                    source.diagnostics,
+                    source.raw_artifact,
+                )
             status = self._persistence.source_status(*key)
             registration = SourceRegistration(
                 source,
@@ -145,9 +176,9 @@ class LocalSourceRegistry:
         # Validate immutable artifact identity and chunk provenance in place;
         # parser output is pinned by its version and covered by parser tests.
         if source.artifact.media_type == "application/pdf":
-            from .pdf_source import PARSER_VERSION
+            from .pdf_source import is_supported_pdf_parser_version
 
-            if source.artifact.parser_version != PARSER_VERSION:
+            if not is_supported_pdf_parser_version(source.artifact.parser_version):
                 raise ValueError("PDF parser version is unsupported")
         elif source.artifact.media_type in {
             "text/html",
@@ -187,6 +218,14 @@ class LocalSourceRegistry:
         key = (source.artifact.source_id, source.artifact.version)
         with self._lock:
             existing = self._versions.get(key)
+            if (
+                existing is not None
+                and self._persistence is not None
+                and len(existing.source.artifact.content)
+                != existing.source.artifact.byte_size
+            ):
+                self.get(*key)
+                existing = self._versions.get(key)
             if existing is not None:
                 if existing.source.artifact.sha256 != source.artifact.sha256:
                     raise SourceVersionConflictError(
@@ -318,23 +357,64 @@ class LocalSourceRegistry:
             self._versions[(source_id, version)] = updated
             return updated
 
-    def latest(self, source_id: str) -> IngestedSource | None:
-        """Return the latest version by registration/acquisition lifecycle."""
+    def latest_version(self, source_id: str) -> str | None:
+        """Return the latest version ID without loading its artifact bytes."""
         with self._lock:
             self._refresh_persistence()
-            version = self._latest.get(source_id)
-            if version is None:
-                return None
-            return self._versions[(source_id, version)].source
+            return self._latest.get(source_id)
+
+    def latest(self, source_id: str) -> IngestedSource | None:
+        """Return the latest version, materializing its bytes and chunks on demand."""
+        version = self.latest_version(source_id)
+        return self.get(source_id, version) if version is not None else None
 
     def get(self, source_id: str, version: str) -> IngestedSource | None:
         with self._lock:
             self._refresh_persistence()
-            registration = self._versions.get((source_id, version))
-            return registration.source if registration is not None else None
+            key = (source_id, version)
+            registration = self._versions.get(key)
+            if registration is None:
+                return None
+            source = registration.source
+            if len(source.artifact.content) != source.artifact.byte_size:
+                loader = (
+                    getattr(self._persistence, "get_source", None)
+                    if self._persistence is not None
+                    else None
+                )
+                if not callable(loader):
+                    raise ValueError("persisted source content loader is unavailable")
+                loaded = loader(source_id, version)
+                if loaded is None:
+                    return None
+                source = loaded[0] if isinstance(loaded, tuple) else loaded
+                if (
+                    source.artifact.source_id != source_id
+                    or source.artifact.version != version
+                    or source.artifact.sha256 != registration.source.artifact.sha256
+                    or source.artifact.parser_version
+                    != registration.source.artifact.parser_version
+                    or source.artifact.byte_size
+                    != registration.source.artifact.byte_size
+                    or len(source.artifact.content) != source.artifact.byte_size
+                ):
+                    raise ValueError(
+                        "persisted source materialization failed integrity validation"
+                    )
+                self._versions[key] = SourceRegistration(
+                    source,
+                    registration.predecessor_version,
+                    registration.created,
+                    registration.ingestion_event,
+                    registration.status,
+                    registration.ingestion_status,
+                )
+            return source
 
-    def registration(self, source_id: str, version: str) -> SourceRegistration | None:
-        """Return immutable version metadata, including lifecycle status."""
+    def registration_metadata(
+        self, source_id: str, version: str
+    ) -> SourceRegistration | None:
+        """Return lifecycle/ingestion metadata without materializing source bytes."""
         with self._lock:
             self._refresh_persistence()
             key = (source_id, version)
@@ -342,7 +422,14 @@ class LocalSourceRegistry:
             if registration is None or self._persistence is None:
                 return registration
             persisted_status = self._persistence.source_status(*key)
-            if persisted_status == registration.status:
+            ingestion_state = self._persistence.source_ingestion_state(*key)
+            ingestion_status = (
+                ingestion_state[0] if ingestion_state is not None else None
+            )
+            if (
+                persisted_status == registration.status
+                and ingestion_status == registration.ingestion_status
+            ):
                 return registration
             updated = SourceRegistration(
                 registration.source,
@@ -350,15 +437,19 @@ class LocalSourceRegistry:
                 registration.created,
                 registration.ingestion_event,
                 persisted_status,
-                (
-                    state[0]
-                    if (state := self._persistence.source_ingestion_state(*key))
-                    is not None
-                    else None
-                ),
+                ingestion_status,
             )
             self._versions[key] = updated
             return updated
+
+    def registration(self, source_id: str, version: str) -> SourceRegistration | None:
+        """Return immutable version metadata and materialize the requested source."""
+        registration = self.registration_metadata(source_id, version)
+        if registration is None:
+            return None
+        self.get(source_id, version)
+        with self._lock:
+            return self._versions.get((source_id, version))
 
     def list_versions(self, source_id: str) -> tuple[SourceRegistration, ...]:
         with self._lock:

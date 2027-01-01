@@ -6,6 +6,9 @@ from pharma_expert.integrations.document_source import (
     ingest_docx_bytes,
     ingest_html_bytes,
 )
+from pharma_expert.integrations.local_source import (
+    PatientSourceProcessingDisabledError,
+)
 
 
 def make_docx() -> bytes:
@@ -86,6 +89,112 @@ class DocumentSourceTests(unittest.TestCase):
                     content=b"<h1>Alpha</h1><p>Beta gamma</p><p>Delta</p>",
                 ).chunks
             ],
+        )
+
+    def test_patient_class_is_rejected_before_html_or_docx_parsing(self):
+        with self.assertRaises(PatientSourceProcessingDisabledError):
+            ingest_html_bytes(
+                source_id="patient:html-001",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\xff",
+                declared_source_class="patient",
+            )
+        with self.assertRaises(PatientSourceProcessingDisabledError):
+            ingest_docx_bytes(
+                source_id="patient:docx-001",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+                declared_source_class="patient",
+            )
+
+    def test_html_captures_loose_text_and_extended_structural_blocks(self):
+        source = ingest_html_bytes(
+            source_id="fixture:html-loose-text",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=(
+                b"<html><body><div>Loose <strong>inline</strong> text</div>"
+                b"<h5>Subheading</h5><blockquote>Quoted text</blockquote>"
+                b"<pre>line one\nline two</pre></body></html>"
+            ),
+        )
+        self.assertEqual(
+            [chunk.locator for chunk in source.chunks],
+            [
+                "html:text:1",
+                "html:h5:1",
+                "html:blockquote:1",
+                "html:pre:1",
+            ],
+        )
+        self.assertEqual(
+            [chunk.text for chunk in source.chunks],
+            [
+                "Loose inline text",
+                "Subheading",
+                "Quoted text",
+                "line one line two",
+            ],
+        )
+
+    def test_unclosed_html_block_is_retained_with_partial_diagnostic(self):
+        source = ingest_html_bytes(
+            source_id="fixture:html-partial",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=b"<p>Retained incomplete block",
+        )
+        self.assertEqual(
+            [chunk.text for chunk in source.chunks], ["Retained incomplete block"]
+        )
+        self.assertTrue(any("Unclosed HTML <p>" in item for item in source.diagnostics))
+
+    def test_docx_extracts_header_footer_and_footnote_text(self):
+        output = BytesIO()
+        with zipfile.ZipFile(BytesIO(make_docx())) as original:
+            document_xml = original.read("word/document.xml")
+        header_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:hdr xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:p><w:r><w:t>Controlled document header</w:t></w:r></w:p>
+        </w:hdr>"""
+        footer_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:ftr xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:p><w:r><w:t>Controlled document footer</w:t></w:r></w:p>
+        </w:ftr>"""
+        footnotes_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:footnotes xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:footnote w:id='2'><w:p><w:r><w:t>Reference note</w:t></w:r></w:p></w:footnote>
+        </w:footnotes>"""
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("word/document.xml", document_xml)
+            archive.writestr("word/header1.xml", header_xml)
+            archive.writestr("word/footer1.xml", footer_xml)
+            archive.writestr("word/footnotes.xml", footnotes_xml)
+
+        source = ingest_docx_bytes(
+            source_id="fixture:docx-auxiliary",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=output.getvalue(),
+        )
+        chunks = {chunk.locator: chunk.text for chunk in source.chunks}
+        self.assertEqual(chunks["docx:paragraph:1"], "Test Heading")
+        self.assertEqual(
+            chunks["docx:header:header1:paragraph:1"],
+            "Controlled document header",
+        )
+        self.assertEqual(
+            chunks["docx:footer:footer1:paragraph:1"],
+            "Controlled document footer",
+        )
+        self.assertEqual(chunks["docx:footnote:2:paragraph:1"], "Reference note")
+        self.assertFalse(
+            any(
+                "header1.xml" in item or "footer1.xml" in item
+                for item in source.diagnostics
+            )
         )
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):

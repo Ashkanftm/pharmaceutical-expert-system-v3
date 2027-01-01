@@ -24,6 +24,87 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
         self.assertEqual(response.json()["error"]["code"], "dependency_unavailable")
         self.assertTrue(response.json()["error"]["retryable"])
 
+    def test_incremental_pdf_chunks_are_reconstructed_for_persistent_search(self):
+        from test_pdf_source import make_pdf
+
+        from pharma_expert.infrastructure.sqlite_repository import (
+            SQLiteAssessmentRepository,
+        )
+        from pharma_expert.integrations.pdf_source import ingest_pdf_resumable
+
+        with TemporaryDirectory() as directory:
+            path = str(Path(directory) / "incremental-pdf.sqlite3")
+            repository = SQLiteAssessmentRepository(path)
+            content = make_pdf(("Aspirin inhibits platelet aggregation.", ""))
+            result = ingest_pdf_resumable(
+                repository=repository,
+                source_id="resource:incremental-pdf",
+                version="v1",
+                acquired_at="2026-12-31T08:00:00Z",
+                content=content,
+                batch_size=1,
+            )
+            self.assertEqual(result["page_counts"], {"extracted": 1, "empty": 1})
+            client = TestClient(create_app(compose_local_assessment(path)))
+            response = client.post(
+                "/api/v1/sources/registered/search",
+                json={
+                    "source_id": "resource:incremental-pdf",
+                    "version": "v1",
+                    "query": "aspirin platelet",
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            body = response.json()
+            self.assertEqual(body["source"]["chunk_count"], 1)
+            self.assertEqual(body["source"]["ingestion_status"], "partial")
+            self.assertIn("partial", body["source"]["retrieval_warning"].lower())
+            self.assertEqual(
+                body["retrieval"]["hits"][0]["text"],
+                "Aspirin inhibits platelet aggregation.",
+            )
+
+    def test_registered_pdf_search_is_blocked_until_resumable_ingestion_finishes(self):
+        from test_pdf_source import make_pdf
+
+        from pharma_expert.infrastructure.sqlite_repository import (
+            SQLiteAssessmentRepository,
+        )
+        from pharma_expert.integrations.pdf_source import ingest_pdf_resumable
+
+        with TemporaryDirectory() as directory:
+            path = str(Path(directory) / "interrupted-pdf.sqlite3")
+            repository = SQLiteAssessmentRepository(path)
+
+            def interrupt_after_first_batch(processed: int, batches: int) -> None:
+                raise RuntimeError("simulated worker interruption")
+
+            with self.assertRaisesRegex(RuntimeError, "worker interruption"):
+                ingest_pdf_resumable(
+                    repository=repository,
+                    source_id="resource:interrupted-pdf",
+                    version="v1",
+                    acquired_at="2026-12-31T08:00:00Z",
+                    content=make_pdf(("Aspirin page one.", "Aspirin page two.")),
+                    batch_size=1,
+                    on_batch=interrupt_after_first_batch,
+                )
+            client = TestClient(create_app(compose_local_assessment(path)))
+            response = client.post(
+                "/api/v1/sources/registered/search",
+                json={
+                    "source_id": "resource:interrupted-pdf",
+                    "version": "v1",
+                    "query": "aspirin",
+                },
+            )
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(
+                response.json()["error"]["code"], "source_ingestion_incomplete"
+            )
+            self.assertTrue(response.json()["error"]["retryable"])
+            self.assertIn("incomplete", response.json()["error"]["message"].lower())
+
     def test_registered_source_survives_app_recreation_with_sqlite(self):
         with TemporaryDirectory() as directory:
             path = str(Path(directory) / "sources.sqlite3")
@@ -124,6 +205,11 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
         body = found.json()
         self.assertEqual(body["evidence_status"], "not_qualified")
         self.assertEqual(body["retrieval"]["hits"][0]["text"], hostile)
+        self.assertEqual(
+            body["retrieval"]["hits"][0]["content_trust"],
+            "untrusted_source_data",
+        )
+        self.assertEqual(body["retrieval"]["hits"][0]["instruction_authority"], "none")
         self.assertFalse(body["retrieval"]["hits"][0].get("qualified", False))
         self.assertNotIn("credentials", body)
         self.assertNotIn("parser_rules", body)

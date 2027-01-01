@@ -1,53 +1,79 @@
 # Pharmaceutical Expert System V3
-> **Mandatory AI-agent instruction:** Read and obey the repository-root [AGENTS.md](AGENTS.md) before planning or modifying this project.
-> **Engineering execution:** Read the canonical [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) for the execution-first implementation, verification, and evidence rules. Existing source and architecture records remain authoritative; duplicate paperwork is not an execution prerequisite.
 
-> **Controlling execution sequence:** Use the owner-adopted [V3 Main Execution Plan rev1.1](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx) and [adoption/authority record](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md) for all current phases, tasks, work packages, execution coordination, evidence, verification, and release sequencing. It controls sequence only; Catalog v1.0/D03 controls requirements and D02 rev15.13 controls architecture/technical direction. The owner-approved clinical scope expansion and its technical reconciliation status are recorded in [the controlled decision](docs/OWNER_DECISIONS/ODR-2026-12-21-CLINICAL-CDSS-SCOPE-EXPANSION.md) and [impact register](docs/OWNER-SCOPE-CHANGE-CLINICAL-CDSS-001_IMPACT_REGISTER.md). The older [execution-plan snapshot](docs/EXECUTION_PLAN.md) is historical and is not the current sequencing authority.
-> **Current technical readiness:** Owner-approved scope permits advisory patient-specific CDSS workflows, subject to qualified-professional review. Existing implementation and technical specifications have not yet been reconciled to that scope; this repository runtime is not ready for real patient records or clinical recommendations. Synthetic data remains mandatory for development, demonstrations, tests, benchmarks, and other non-production evaluations.
-> **Historical design references:** See the [dimension matrix](docs/TECHNICAL_SPECIFICATION_DIMENSION_MATRIX.csv), [2026-11-07 specification assessment](docs/TECHNICAL_SPECIFICATION_ASSESSMENT_2026-11-07.md), and [work-package readiness snapshot](docs/WORK_PACKAGE_READINESS_2026-11-07.md). These are not blanket implementation gates; current readiness is assessed per bounded task under the canonical engineering policy.
+> **Mandatory agent instructions:** Read and follow [AGENTS.md](AGENTS.md) and [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) before changing the repository.
+> **Controlling execution sequence:** Use the owner-adopted [V3 Main Execution Plan rev1.1](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/V3_AUTHORITATIVE_MAIN_EXECUTION_PLAN_rev1.1_COMPREHENSIVE.docx) and [owner adoption record](docs/controlled_sources/AUTHORITATIVE_MAIN_EXECUTION_PLAN/OWNER_ADOPTION_RECORD_2026-11-06.md). The plan controls sequence; Catalog v1.0/D03 controls product requirements; D02 rev15.13 controls architecture/technical direction.
+> **Clinical scope:** The owner-approved [clinical CDSS scope decision](docs/OWNER_DECISIONS/ODR-2026-12-21-CLINICAL-CDSS-SCOPE-EXPANSION.md) authorizes future advisory patient-specific workflows. It does not establish technical readiness; real patient-data processing and clinical recommendation generation remain gated.
 
-V3 is an early implementation of an evidence-linked pharmaceutical assessment system. It contains Python domain models, application workflows, a JSON API, local source ingestion/retrieval, persistence adapters, and a React/TypeScript interface. The owner has expanded intended scope to advisory patient-specific clinical decision support, but the current runtime does not generate clinical recommendations and is not ready to process real patient records. Existing clinical/scientific validity and production safeguards are not established.
+> Read [AGENTS.md](AGENTS.md) and follow [PROJECT_ENGINEERING_POLICY.md](PROJECT_ENGINEERING_POLICY.md) before changing the repository.
 
-## Repository structure
+V3 implements the **Pharmaceutical Professor** defined by the owner-approved Project Catalog v1.0. The Catalog defines product identity and behavior; the owner-adopted Main Execution Plan rev1.1 controls sequence; D02 rev15.13 and D04 rev15.13 provide accepted technical direction.
 
-- `backend/src/pharma_expert/domain/`: validated scientific/evidence records; no scientific recommendations are generated.
-- `backend/src/pharma_expert/application/`: use cases, repository port, and unimplemented AI orchestration port.
-- `backend/src/pharma_expert/api/`: JSON transport and local application entry point.
-- `backend/src/pharma_expert/infrastructure/`: configuration, logging, and storage adapters.
-- `frontend/`: React and TypeScript user interface.
+The Professor is intended to interpret pharmaceutical/scientific requests, select domain capabilities, plan and execute work, retrieve and assess evidence, reason with uncertainty, and deliver explainable outputs with provenance. The current runtime is an early implementation: it has a versioned capability execution kernel, structural scientific-record and evidence/claim reviews, partial source retrieval, and bounded task-DAG planning/execution. It is not yet an autonomous conversational reasoning system.
 
-## Backend
+## Current capability status
 
-Requires Python 3.11 or newer. The backend uses a `src` layout, so from the repository root set `PYTHONPATH` to `backend/src` and run the unit tests:
+- **Executable:** scientific-record structural completeness review, structural claim/evidence integrity review, bounded DAG planning and dependency-aware task execution (handler success only; acceptance checks are not yet evaluated).
+- **Partial:** registered local-source candidate retrieval with provenance.
+- **Implemented foundations:** typed scientific records, evidence/claim/assessment workflows, local source acquisition and parsing (text, HTML, DOCX, PDF), SQLite persistence and a separately tested PostgreSQL scientific-record adapter.
+- **Gated:** patient-record processing and clinical recommendation generation.
+- **Not implemented:** authenticated identity/authorization service, automatic task decomposition, durable task scheduling/queueing, free-text intent routing, LLM/provider orchestration, evidence-quality reasoning, validated scientific computation, clinical validation and qualified-professional review workflow.
 
-```powershell
-$env:PYTHONPATH = (Resolve-Path .\backend\src).Path
-python -m unittest discover -s backend/tests -v
-```
+See [Professor Architecture](docs/PROFESSOR_ARCHITECTURE.md) for the runtime map, intended behavior, safety boundaries and next engineering direction.
 
-On a POSIX shell, run the equivalent command:
+## Repository layout
+
+- `backend/src/pharma_expert/api/` — HTTP transport and local server entry points.
+- `backend/src/pharma_expert/domain/` — immutable scientific, evidence and capability contracts.
+- `backend/src/pharma_expert/application/` — Professor execution, workflows and capability handlers.
+- `backend/src/pharma_expert/integrations/` — local source acquisition, parsing, registry and retrieval adapters.
+- `backend/src/pharma_expert/infrastructure/` — configuration, logging and persistence adapters.
+- `backend/src/pharma_expert/composition/` — runtime and capability composition.
+- `frontend/` — React/TypeScript workbench.
+
+## Run the backend
+
+Requires Python 3.11–3.14. From the repository root:
 
 ```sh
-PYTHONPATH=backend/src python -m unittest discover -s backend/tests -v
+uv sync --project backend --locked
+PYTHONPATH=backend/src python -m pharma_expert.api
 ```
 
-Build a wheel with `python -m pip wheel --no-deps ./backend --wheel-dir dist`. The canonical FastAPI/Uvicorn service is started from the repository root with `python -m pharma_expert.api`; install the pinned project dependencies first (`uv sync --project backend --locked`). It binds to `127.0.0.1`. The existing standard-library compatibility server remains available as `python -m pharma_expert.api.local_server --port 8000` with its existing routes.
+The service binds to loopback by default at `127.0.0.1:8000`. Optional settings are `PHARMA_PORT`, `PHARMA_DATABASE` (explicit local SQLite path), and `PHARMA_LOG_LEVEL`. PostgreSQL is the canonical database direction but is not composed as the application's general runtime.
 
-### Runnable FastAPI service (WP-3.2)
+## Professor API
 
-The canonical service reads and validates settings before binding. Optional environment variables are `PHARMA_HOST` (default `127.0.0.1`; other hosts are rejected), `PHARMA_PORT` (default `8000`; integer `0`–`65535`, where `0` selects an OS-assigned port), `PHARMA_DATABASE` (unset means temporary in-memory storage; set to opt into local SQLite), and `PHARMA_LOG_LEVEL` (default `INFO`; `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`). PostgreSQL remains the declared canonical database but has no configured runtime; readiness describes successful local runtime composition and does not claim PostgreSQL health.
+- `GET /api/v1/professor/capabilities` — lists registered capability versions, operations, maturity and limitations.
+- `POST /api/v1/professor/plan` — validates a bounded task DAG, orders dependencies and reports blocked tasks; it does not execute them.
+- `POST /api/v1/professor/execute` — executes one explicitly selected capability.
+- `POST /api/v1/professor/execute-plan` — executes ready tasks in a bounded DAG in topological order; failed prerequisites block dependents while independent tasks can continue.
 
-`GET http://127.0.0.1:8000/health` (also `/health/live`) is storage-independent liveness. `GET http://127.0.0.1:8000/ready` (also `/health/ready`) is successful startup/composition readiness. All responses carry `X-Request-ID`; a bounded `[A-Za-z0-9._:-]` value of at most 128 characters is accepted, otherwise a random ID is generated. Errors use `{"error":{"code":"...","message":"...","request_id":"..."}}`, preserve HTTP status semantics (including 404 and 422), and omit internal exception details. Operational JSON logs include timestamp, level, event, and request metadata; request bodies and durable audit data are not logged or recorded.
+Example request for the implemented structural review:
 
-For diagnosis, run `python -m pharma_expert.api` in a terminal. Invalid configuration exits with status 2 and a `startup_error` diagnostic before a listener is created. Check `/health` for process liveness and `/ready` for successful local runtime composition.
+```json
+{
+  "command_id": "review-001",
+  "capability_id": "scientific_record_completeness_review",
+  "operation": "review",
+  "data_class": "general_scientific",
+  "payload": {
+    "record": "<versioned pharma-expert.scientific-record envelope>",
+    "required_inputs": ["assay", "yield"]
+  }
+}
+```
 
-The implemented workflow can register evidence with explicit provenance, submit claims linked to registered evidence, and record assessments with an outcome, uncertainty level, rationale, and explicit evidence conflicts. The in-memory repository is a development adapter and is not durable storage.
+The record must be a valid encoded scientific-record envelope. The response distinguishes structural completeness from scientific validity. The local retrieval capability returns candidate chunks with provenance metadata and explicitly does not qualify evidence. Unknown capabilities, unsupported operations, gated capabilities and declared patient-data requests fail closed. Both execute endpoints require an injected A-12 authorization implementation; default runtime composition denies execution because authenticated identity and scoped grants are not yet implemented. The DAG runner reports handler execution only; it does not resolve inter-task references or evaluate acceptance checks.
+
+## Safety and data use
+
+The owner-approved clinical scope allows future advisory patient-specific decision support, but approval of scope is not technical readiness. Real patient records and clinical recommendation generation remain disabled. The API's required data_class is caller-declared, not a PHI detector; do not submit patient-identifiable information by declaring it general scientific data. Synthetic data is mandatory for development, demonstrations, automated tests, benchmarks and non-production evaluation. Patient-specific data must remain separate from general scientific knowledge. Clinical outputs, when implemented, must pass technical safeguards and qualified-healthcare-professional review. External legal, licensing, ownership and governance adjudications are outside system workflows.
 
 ## Frontend
 
-Requires Node.js 20.19+ or 22.12+. From the `frontend/` directory:
+Requires Node.js 20.19+, 22.12+ or 24. From `frontend/`:
 
-```powershell
+```sh
 npm ci
 npm run typecheck
 npm run build
@@ -55,21 +81,17 @@ npm test
 npm run dev
 ```
 
-Vite prints the local development URL after `npm run dev`. No environment variables or external services are required for the current scaffold.
+## Verification
 
-## Quality checks (WP-2.3)
+Backend unit tests:
 
-Install/sync the pinned backend tools and frontend dependencies, then run the same validation command used by CI:
-
-```powershell
-uv sync --project backend --locked --extra test --extra lint --extra security --extra typecheck
-Set-Location frontend
-npm ci --include=dev --ignore-scripts
-Set-Location ..
-uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py
+```sh
+PYTHONPATH=backend/src python -m unittest discover -s backend/tests -v
 ```
 
-On POSIX shells, run from the repository root:
+Live PostgreSQL adapter integration tests run when `PHARMA_TEST_POSTGRES_DSN` is set. CI provides a digest-pinned PostgreSQL 17 service and runs Python 3.11, 3.12, 3.13 and 3.14.7.
+
+Full repository quality validation:
 
 ```sh
 uv sync --project backend --locked --extra test --extra lint --extra security --extra typecheck
@@ -77,36 +99,4 @@ uv sync --project backend --locked --extra test --extra lint --extra security --
 uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py
 ```
 
-Use Python 3.11–3.14 and Node.js 22.12+ or 24. ESLint 10.0.0 checks frontend JavaScript modules; strict TypeScript 7.0.2 checks TS/TSX syntax and types. The root validator runs Ruff format/lint, mypy, backend unittest, Prettier, ESLint, TypeScript, frontend Node tests, and lockfile dependency audits. It stops at the first failure, prints each command and exit status, and returns that failure code. If `frontend/node_modules` is absent, it prints `npm install --include=dev --ignore-scripts --cache .npm-cache-wp23` setup instructions and exits nonzero without installing dependencies. `npm ci --include=dev --ignore-scripts` is the clean CI install; local recovery used `npm install --include=dev --ignore-scripts --cache .npm-cache-wp23`. Run `uv run --project backend --locked --extra test --extra lint --extra security --extra typecheck python tools/quality_check.py --self-test` to verify failure propagation.
-
-## Current limitations
-
-The project has no authentication or authorization infrastructure, durable audit storage, or validated scientific or clinical recommendations. Optional local persistence is available only when explicitly configured; assessment records still capture a human-entered result and the software does not infer it.
-
-## Local assessment flow (WP-V3-01)
-
-Run the canonical FastAPI/Uvicorn API from the repository root (settings may also come from `PHARMA_PORT`, `PHARMA_DATABASE`, and `PHARMA_LOG_LEVEL`; host is fixed to loopback):
-
-    python -m pharma_expert.api
-
-The same entry point accepts `PHARMA_HOST` (must be `127.0.0.1`), `PHARMA_PORT` (0–65535; the supported port override), `PHARMA_DATABASE` (optional SQLite path), and `PHARMA_LOG_LEVEL` (`DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`). Invalid configuration stops startup with a clear message and nonzero exit. `/health/live` reports process liveness; `/health/ready` reports readiness only after validated startup and runtime construction. These checks do not claim PostgreSQL is connected or ready. `/api/v1/status` continues to identify PostgreSQL as canonical but not configured at runtime. Responses carry an `X-Request-ID`; a valid 1–128 character `[A-Za-z0-9._:-]` ID is preserved, otherwise a UUID is generated. Operational JSON logs include request metadata but omit request/response bodies. The legacy `python -m pharma_expert.api.local_server --port 8000` command remains available for compatibility.
-
-Run Vite from frontend/:
-
-    npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
-
-Open http://127.0.0.1:5173/. Both services bind to loopback. Vite proxies /api to the Python service; no general CORS access is enabled. By default each request uses a fresh in-memory repository, and refreshing the page or restarting the service loses records. Optional persistent mode is documented below. This existing local demo flow is not a clinical decision-support capability: use synthetic examples only, do not enter identifiable patient data, and do not rely on recorded outcomes for clinical decisions.
-
-The domain and application layers are transport-neutral. The FastAPI adapter uses the pinned FastAPI, Pydantic, and Uvicorn runtime dependencies declared in `backend/pyproject.toml`. Frontend dependencies are pinned in `frontend/package-lock.json`.
-
-The current flow records a human-entered outcome and uncertainty; it does not generate clinical recommendations or scientific conclusions. Its response still includes a non-clinical notice and sets substantiation to not_validated as an implementation limitation. A source link records provenance; it does not establish the claim.
-
-### Optional persistent local storage (WP-V3-02 engineering interpretation)
-
-The default API command above remains temporary and stores no records between requests. To opt in to a persistent local SQLite file, choose a directory you control that already exists and pass its database path:
-
-    python -m pharma_expert.api.local_server --port 8000 --database ./local-data/assessments.sqlite3
-
-Create the local-data directory yourself before starting the server. The API remains loopback-only. The status endpoint reports persistent_local_file when this mode is active, and assessment responses carry the same storage mode. Records persist across requests and service restarts. Stop the API before deleting the database file to remove those records. Use synthetic demonstration data for project examples. The owner handles external legal and permitted-use determinations; the system does not assess or record them. This option does not add encryption, authentication, backup, or retention management.
-
-The frontend reads /api/status when it loads and displays the reported storage mode. If the status request fails or returns malformed content, it says the mode is unavailable rather than claiming temporary storage.
+Green tests verify only the behaviors exercised by those tests. They do not establish scientific validity, clinical readiness, regulatory compliance or completion of the Main Execution Plan.

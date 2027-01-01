@@ -361,6 +361,64 @@ class LocalSourceRegistryTests(unittest.TestCase):
         self.assertEqual(registry.latest("resource:registered").artifact.version, "v2")
         self.assertIsNone(registry.get("resource:registered", "v1"))
 
+    def test_interrupted_source_registration_rolls_back_and_can_be_retried(self):
+        import sqlite3
+        import tempfile
+        from contextlib import closing
+        from pathlib import Path
+
+        from pharma_expert.infrastructure.sqlite_repository import (
+            SQLiteAssessmentRepository,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "interrupted-registration.sqlite"
+            repository = SQLiteAssessmentRepository(path)
+            registry = LocalSourceRegistry(repository)
+            candidate = source("v1", b"Atomic source registration fixture.")
+
+            with closing(sqlite3.connect(path)) as connection, connection:
+                connection.execute(
+                    """
+                    CREATE TRIGGER reject_source_event
+                    BEFORE INSERT ON source_ingestion_events
+                    BEGIN
+                        SELECT RAISE(ABORT, 'simulated interrupted registration');
+                    END
+                    """
+                )
+
+            with self.assertRaisesRegex(
+                sqlite3.IntegrityError, "simulated interrupted registration"
+            ):
+                registry.register(candidate)
+
+            with closing(sqlite3.connect(path)) as connection:
+                version_count = connection.execute(
+                    "SELECT COUNT(*) FROM source_versions"
+                ).fetchone()[0]
+                lifecycle_count = connection.execute(
+                    "SELECT COUNT(*) FROM source_lifecycle"
+                ).fetchone()[0]
+                event_count = connection.execute(
+                    "SELECT COUNT(*) FROM source_ingestion_events"
+                ).fetchone()[0]
+            self.assertEqual((version_count, lifecycle_count, event_count), (0, 0, 0))
+            self.assertEqual(registry.list_versions("resource:registered"), ())
+
+            with closing(sqlite3.connect(path)) as connection, connection:
+                connection.execute("DROP TRIGGER reject_source_event")
+
+            retried = registry.register(candidate)
+            self.assertTrue(retried.created)
+            self.assertEqual(
+                registry.get("resource:registered", "v1").artifact.sha256,
+                candidate.artifact.sha256,
+            )
+            self.assertEqual(
+                len(registry.list_ingestion_events("resource:registered")), 1
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

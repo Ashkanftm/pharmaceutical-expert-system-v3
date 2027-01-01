@@ -226,7 +226,9 @@ def qualify_evidence_candidate(
     elif trusted_source_status is not None:
         if trusted_source_id is None:
             integrity_status = CriterionStatus.FAIL
-            integrity_rationale = "The trusted source registry identity was not preserved."
+            integrity_rationale = (
+                "The trusted source registry identity was not preserved."
+            )
         elif trusted_source_status != "current":
             integrity_status = CriterionStatus.FAIL
             integrity_rationale = "The exact source version is not current in the trusted source registry."
@@ -280,7 +282,9 @@ def qualify_evidence_candidate(
         source_binding_rationale = "The evidence digest is not resolved against an immutable registered source artifact."
     elif trusted_source_id is None:
         source_binding_status = CriterionStatus.FAIL
-        source_binding_rationale = "The trusted source registry identity was not preserved."
+        source_binding_rationale = (
+            "The trusted source registry identity was not preserved."
+        )
     elif trusted_source_status != "current":
         source_binding_status = CriterionStatus.FAIL
         source_binding_rationale = "The exact source version is missing or not current in the trusted source registry."

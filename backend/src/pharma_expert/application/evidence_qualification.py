@@ -48,8 +48,7 @@ class QualificationCriterion:
         if not isinstance(self.status, CriterionStatus):
             raise ValueError("criterion status is invalid")
         if not self.evidence_refs or any(
-            not isinstance(item, str) or not item.strip()
-            for item in self.evidence_refs
+            not isinstance(item, str) or not item.strip() for item in self.evidence_refs
         ):
             raise ValueError("criterion evidence references must be nonblank")
         if len(self.evidence_refs) != len(set(self.evidence_refs)):

@@ -22,6 +22,10 @@ class TaskAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual(check.status, AcceptanceCheckStatus.PASSED)
 
+    def test_empty_pointer_compares_the_complete_result(self):
+        check = evaluate_acceptance_check('json-pointer: == "result"', "result")
+        self.assertEqual(check.status, AcceptanceCheckStatus.PASSED)
+
     def test_missing_pointer_fails(self):
         check = evaluate_acceptance_check(
             "json-pointer:/missing == true", {"present": True}

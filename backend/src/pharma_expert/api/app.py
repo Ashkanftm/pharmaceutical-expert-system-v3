@@ -1093,6 +1093,15 @@ def create_app(
                         ),
                         "error_code": item.error_code,
                         "error_message": item.error_message,
+                        "acceptance_status": item.acceptance_status.value,
+                        "acceptance_checks": [
+                            {
+                                "expression": check.expression,
+                                "status": check.status.value,
+                                "rationale": check.rationale,
+                            }
+                            for check in item.acceptance_checks
+                        ],
                     }
                     for item in report.items
                 ],

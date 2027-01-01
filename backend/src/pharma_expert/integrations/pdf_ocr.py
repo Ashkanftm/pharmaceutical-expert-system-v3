@@ -37,7 +37,7 @@ class PdfPageOcrAdapter(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class TesseractPdfOcrAdapter(PdfPageOcrAdapter):
+class TesseractPdfOcrAdapter:
     """Render one PDF page with Poppler and OCR it with Tesseract.
 
     No shell is used. Input, rendered image, execution time and output are
@@ -62,6 +62,7 @@ class TesseractPdfOcrAdapter(PdfPageOcrAdapter):
                 or not re.fullmatch(r"[A-Za-z0-9_]{2,16}", language)
                 for language in self.languages
             )
+            or len(self.languages) > 3
             or len(set(self.languages)) != len(self.languages)
         ):
             raise ValueError("OCR languages must be unique Tesseract language codes")
@@ -216,4 +217,4 @@ class TesseractPdfOcrAdapter(PdfPageOcrAdapter):
                 f"Could not identify the optional OCR executable: {label}"
             )
         first_line = output.splitlines()[0].strip()
-        return first_line[:80]
+        return first_line[:40]

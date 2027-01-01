@@ -336,8 +336,17 @@ class LocalSourceRegistryTests(unittest.TestCase):
         first, second = valid.chunks
         invalid_offset = replace(first, byte_start=-1)
         duplicate_locator = replace(second, locator=first.locator)
+        duplicate_ordinal = replace(second, ordinal=first.ordinal)
+        overlapping_offset = replace(
+            second, byte_start=first.byte_start, byte_end=first.byte_end
+        )
 
-        for chunks in ((invalid_offset, second), (first, duplicate_locator)):
+        for chunks in (
+            (invalid_offset, second),
+            (first, duplicate_locator),
+            (first, duplicate_ordinal),
+            (first, overlapping_offset),
+        ):
             with self.subTest(chunks=chunks):
                 forged = valid.__class__(
                     valid.artifact, chunks, valid.diagnostics, valid.raw_artifact

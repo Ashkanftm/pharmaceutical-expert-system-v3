@@ -45,6 +45,9 @@ class LocalRetrievalTests(unittest.TestCase):
         self.assertEqual(result.hits[0].matched_terms, ("platelet", "aspirin"))
         self.assertEqual(result.hits[0].source_id, "resource:retrieval")
         self.assertEqual(result.hits[0].source_version, "v1")
+        for hit in result.hits:
+            self.assertEqual(hit.content_trust, "untrusted_source_data")
+            self.assertEqual(hit.instruction_authority, "none")
         self.assertEqual(
             result.hits, retrieve_local_chunks(self.chunks, "platelet aspirin").hits
         )

@@ -50,10 +50,11 @@ class SourceArtifact:
 
 @dataclass(frozen=True, slots=True)
 class SourceChunk:
-    """Stable parsed chunk with UTF-8 byte offsets in its parser text scope.
+    """Stable parsed chunk with UTF-8 byte offsets in normalized extracted text.
 
-    PDF chunk offsets are page-local and identified by the ``page:<n>`` locator;
-    other parsers emit offsets in their source-level extracted-text coordinate space.
+    Page iterators may expose page-local PDF offsets. Assembled and registered
+    PDF sources use document-global offsets; resumable page checkpoints are
+    rebased to that same document coordinate space when rehydrated.
     """
 
     id: str

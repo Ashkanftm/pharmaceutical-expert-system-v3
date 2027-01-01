@@ -130,7 +130,7 @@ class SQLiteAssessmentRepository:
     this adapter does not create arbitrary directories on the caller's behalf.
     """
 
-    _SCHEMA_VERSION = 3
+    _SCHEMA_VERSION = 4
     _PAGE_LEASE_SECONDS = 120
 
     def list_scientific_record_ids(self) -> tuple[str, ...]:
@@ -258,7 +258,7 @@ class SQLiteAssessmentRepository:
                         "CREATE TABLE IF NOT EXISTS source_lifecycle (source_id TEXT NOT NULL, version TEXT NOT NULL, status TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', PRIMARY KEY(source_id, version), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
                     )
                     connection.execute(
-                        "CREATE TABLE IF NOT EXISTS source_page_state (source_id TEXT NOT NULL, version TEXT NOT NULL, page_number INTEGER NOT NULL CHECK(page_number > 0), parser_version TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','extracted','empty','failed','partial')), locator TEXT NOT NULL, diagnostics_json TEXT NOT NULL, processed_at TEXT NOT NULL, PRIMARY KEY(source_id, version, page_number), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
+                        "CREATE TABLE IF NOT EXISTS source_page_state (source_id TEXT NOT NULL, version TEXT NOT NULL, page_number INTEGER NOT NULL CHECK(page_number > 0), parser_version TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','extracted','empty','failed','partial')), locator TEXT NOT NULL, diagnostics_json TEXT NOT NULL, processed_at TEXT NOT NULL, text_byte_length INTEGER NOT NULL DEFAULT 0 CHECK(text_byte_length >= 0), PRIMARY KEY(source_id, version, page_number), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
                     )
                     page_columns = {
                         item[1]
@@ -269,6 +269,7 @@ class SQLiteAssessmentRepository:
                     for column, sql_type in (
                         ("lease_token", "TEXT"),
                         ("lease_expires_at", "REAL"),
+                        ("text_byte_length", "INTEGER NOT NULL DEFAULT 0"),
                     ):
                         if column not in page_columns:
                             connection.execute(
@@ -316,6 +317,7 @@ class SQLiteAssessmentRepository:
                         if len(versions) != 1 or versions[0][0] not in (
                             1,
                             2,
+                            3,
                             self._SCHEMA_VERSION,
                         ):
                             raise ValueError(
@@ -353,6 +355,7 @@ class SQLiteAssessmentRepository:
                     for column, sql_type in (
                         ("lease_token", "TEXT"),
                         ("lease_expires_at", "REAL"),
+                        ("text_byte_length", "INTEGER NOT NULL DEFAULT 0"),
                     ):
                         if column not in page_columns:
                             connection.execute(
@@ -451,6 +454,7 @@ class SQLiteAssessmentRepository:
                 "locator",
                 "diagnostics_json",
                 "processed_at",
+                "text_byte_length",
                 "lease_token",
                 "lease_expires_at",
             },
@@ -491,13 +495,23 @@ class SQLiteAssessmentRepository:
                 for table in existing:
                     table_info = list(connection.execute(f"PRAGMA table_info({table})"))
                     columns = {row[1] for row in table_info}
-                    legacy_page_schema = (
+                    legacy_page_schema_v2 = (
                         table == "source_page_state"
                         and version_rows == [(2,)]
                         and columns
-                        == required_columns[table] - {"lease_token", "lease_expires_at"}
+                        == required_columns[table]
+                        - {"lease_token", "lease_expires_at", "text_byte_length"}
                     )
-                    if columns != required_columns[table] and not legacy_page_schema:
+                    legacy_page_schema_v3 = (
+                        table == "source_page_state"
+                        and version_rows == [(3,)]
+                        and columns == required_columns[table] - {"text_byte_length"}
+                    )
+                    if (
+                        columns != required_columns[table]
+                        and not legacy_page_schema_v2
+                        and not legacy_page_schema_v3
+                    ):
                         raise ValueError(
                             "database schema is incompatible; choose a dedicated database file"
                         )
@@ -1021,9 +1035,10 @@ class SQLiteAssessmentRepository:
         pages: tuple[tuple[int, str, tuple[str, ...], tuple[Any, ...]], ...],
         *,
         lease_tokens: dict[int, str],
+        page_text_byte_lengths: dict[int, int] | None = None,
         now: float | None = None,
     ) -> None:
-        """Commit page outcomes only for live lease owners, atomically with chunks."""
+        """Commit page outcomes and normalized text lengths with their chunks."""
         if not pages:
             raise ValueError("page batch must not be empty")
         if any(
@@ -1035,8 +1050,29 @@ class SQLiteAssessmentRepository:
             raise ValueError("page numbers must be positive integers")
         if len({page_number for page_number, *_ in pages}) != len(pages):
             raise ValueError("page batch must not contain duplicate page numbers")
-        if set(lease_tokens) != {page_number for page_number, *_ in pages}:
+        page_numbers = {page_number for page_number, *_ in pages}
+        if set(lease_tokens) != page_numbers:
             raise ValueError("lease tokens must match the page batch exactly")
+        if page_text_byte_lengths is None:
+            # The ingestion service supplies exact lengths; this fallback is for
+            # low-level repository callers that persist only chunk fixtures.
+            page_text_byte_lengths = {
+                page_number: max((chunk.byte_end for chunk in chunks), default=0)
+                for page_number, _, _, chunks in pages
+            }
+        if (
+            not isinstance(page_text_byte_lengths, dict)
+            or any(
+                not isinstance(page_number, int) or isinstance(page_number, bool)
+                for page_number in page_text_byte_lengths
+            )
+            or set(page_text_byte_lengths) != page_numbers
+            or any(
+                not isinstance(length, int) or isinstance(length, bool) or length < 0
+                for length in page_text_byte_lengths.values()
+            )
+        ):
+            raise ValueError("page text byte lengths must match the page batch")
         committed_at = time.time() if now is None else now
         if not _is_finite_timestamp(committed_at):
             raise ValueError("now must be a finite numeric Unix timestamp")
@@ -1126,11 +1162,12 @@ class SQLiteAssessmentRepository:
                     ),
                 )
                 connection.execute(
-                    "UPDATE source_page_state SET status=?, diagnostics_json=?, processed_at=?,lease_token=NULL,lease_expires_at=NULL WHERE source_id=? AND version=? AND page_number=?",
+                    "UPDATE source_page_state SET status=?, diagnostics_json=?, processed_at=?, text_byte_length=?, lease_token=NULL,lease_expires_at=NULL WHERE source_id=? AND version=? AND page_number=?",
                     (
                         status,
                         json.dumps(diagnostics),
                         datetime.now().astimezone().isoformat(),
+                        page_text_byte_lengths[page_number],
                         source_id,
                         version,
                         page_number,
@@ -1269,15 +1306,148 @@ class SQLiteAssessmentRepository:
         return status
 
     def source_page_chunks(self, source_id: str, version: str) -> tuple[Any, ...]:
+        """Return page-local checkpoint chunks.
+
+        For layout-v3 sources, get_source rehydrates document-global offsets.
+        Historical parser versions retain their stored coordinate semantics.
+        """
         local_source = __import__(
             "pharma_expert.integrations.local_source", fromlist=["SourceChunk"]
         )
         with closing(self._connect()) as connection:
             rows = connection.execute(
-                "SELECT chunk_json FROM source_page_chunks WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
+                "SELECT page_number, chunk_json FROM source_page_chunks "
+                "WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
                 (source_id, version),
             ).fetchall()
-            return tuple(local_source.SourceChunk(**json.loads(row[0])) for row in rows)
+            chunks = tuple(
+                sorted(
+                    (
+                        (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
+                        for row in rows
+                    ),
+                    key=lambda item: (item[0], item[1].ordinal),
+                )
+            )
+            return tuple(chunk for _, chunk in chunks)
+
+    def _load_pdf_page_chunks(
+        self,
+        connection: sqlite3.Connection,
+        source_id: str,
+        version: str,
+        source_sha256: str,
+        parser_version: str,
+        ingestion_status: str | None,
+        total_pages: int | None,
+    ) -> tuple[Any, ...]:
+        local_source = __import__(
+            "pharma_expert.integrations.local_source", fromlist=["SourceChunk"]
+        )
+        rows = connection.execute(
+            "SELECT page_number, chunk_json FROM source_page_chunks "
+            "WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
+            (source_id, version),
+        ).fetchall()
+        raw_chunks = tuple(
+            (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
+            for row in rows
+        )
+        if any(
+            not isinstance(chunk.ordinal, int)
+            or isinstance(chunk.ordinal, bool)
+            or chunk.ordinal < 0
+            for _, chunk in raw_chunks
+        ):
+            raise ValueError("persisted PDF chunk ordinal is invalid")
+        chunks = tuple(
+            sorted(
+                raw_chunks,
+                key=lambda item: (item[0], item[1].ordinal, item[1].byte_start),
+            )
+        )
+        if "-layout-v3" not in parser_version:
+            return tuple(chunk for _, chunk in chunks)
+        if ingestion_status not in {"complete", "partial", "failed"}:
+            return ()
+        page_rows = connection.execute(
+            "SELECT page_number, status, text_byte_length FROM source_page_state "
+            "WHERE source_id=? AND version=? ORDER BY page_number",
+            (source_id, version),
+        ).fetchall()
+        if total_pages is None or len(page_rows) != total_pages:
+            raise ValueError("persisted PDF page text lengths are incomplete")
+        base_offsets: dict[int, int] = {}
+        page_lengths: dict[int, int] = {}
+        cursor = 0
+        for expected_page, page_row in enumerate(page_rows, 1):
+            page_number, status, text_byte_length = page_row
+            if (
+                page_number != expected_page
+                or status not in {"extracted", "empty", "failed", "partial"}
+                or not isinstance(text_byte_length, int)
+                or text_byte_length < 0
+            ):
+                raise ValueError("persisted PDF page text lengths are inconsistent")
+            base_offsets[page_number] = cursor
+            page_lengths[page_number] = text_byte_length
+            cursor += text_byte_length + 1
+        rebased_chunks = []
+        seen_chunk_ids: set[str] = set()
+        seen_locators: set[str] = set()
+        seen_ordinals: set[int] = set()
+        previous_end_by_page: dict[int, int] = {}
+        for page_number, chunk in chunks:
+            if (
+                page_number not in base_offsets
+                or not isinstance(chunk.id, str)
+                or not chunk.id.strip()
+                or not isinstance(chunk.locator, str)
+                or not isinstance(chunk.ordinal, int)
+                or isinstance(chunk.ordinal, bool)
+                or chunk.ordinal < 0
+                or not isinstance(chunk.byte_start, int)
+                or isinstance(chunk.byte_start, bool)
+                or chunk.byte_start < 0
+                or not isinstance(chunk.byte_end, int)
+                or isinstance(chunk.byte_end, bool)
+                or chunk.byte_end <= chunk.byte_start
+                or not isinstance(chunk.text, str)
+                or not chunk.text.strip()
+                or chunk.id in seen_chunk_ids
+                or chunk.locator in seen_locators
+                or chunk.ordinal in seen_ordinals
+                or chunk.byte_start < previous_end_by_page.get(page_number, -1)
+                or chunk.byte_end > page_lengths[page_number]
+                or chunk.source_id != source_id
+                or chunk.source_version != version
+                or chunk.source_sha256 != source_sha256
+                or chunk.parser_version != parser_version
+                or (
+                    chunk.locator != f"page:{page_number}"
+                    and not chunk.locator.startswith(f"page:{page_number}/")
+                )
+            ):
+                raise ValueError("persisted PDF chunk offsets are outside their page")
+            seen_chunk_ids.add(chunk.id)
+            seen_locators.add(chunk.locator)
+            seen_ordinals.add(chunk.ordinal)
+            previous_end_by_page[page_number] = chunk.byte_end
+            rebased_chunks.append(
+                local_source.SourceChunk(
+                    chunk.id,
+                    chunk.source_id,
+                    chunk.source_version,
+                    chunk.source_sha256,
+                    chunk.parser_version,
+                    chunk.ordinal,
+                    chunk.locator,
+                    chunk.byte_start + base_offsets[page_number],
+                    chunk.byte_end + base_offsets[page_number],
+                    chunk.text,
+                )
+            )
+        return tuple(rebased_chunks)
 
     def _decode_source(
         self,
@@ -1349,22 +1519,25 @@ class SQLiteAssessmentRepository:
         ):
             with closing(self._connect()) as connection:
                 ingestion = connection.execute(
-                    "SELECT status FROM source_ingestion_state WHERE source_id=? AND version=?",
+                    "SELECT status,total_pages FROM source_ingestion_state WHERE source_id=? AND version=?",
                     (artifact.source_id, artifact.version),
                 ).fetchone()
-                chunk_rows = connection.execute(
-                    "SELECT chunk_json FROM source_page_chunks WHERE source_id=? AND version=? ORDER BY page_number,chunk_id",
-                    (artifact.source_id, artifact.version),
-                ).fetchall()
-            if ingestion is not None:
-                stored_chunks = tuple(
-                    local_source.SourceChunk(**json.loads(item[0]))
-                    for item in chunk_rows
-                )
-                return (
-                    source_factory(artifact, stored_chunks, diagnostics, raw_artifact),
-                    row["predecessor_version"],
-                )
+                if ingestion is not None:
+                    stored_chunks = self._load_pdf_page_chunks(
+                        connection,
+                        artifact.source_id,
+                        artifact.version,
+                        artifact.sha256,
+                        artifact.parser_version,
+                        ingestion[0],
+                        ingestion[1],
+                    )
+                    return (
+                        source_factory(
+                            artifact, stored_chunks, diagnostics, raw_artifact
+                        ),
+                        row["predecessor_version"],
+                    )
         try:
             if artifact.media_type == "application/pdf":
                 pdf_ingestor = local_source.ingest_local_pdf
@@ -1411,19 +1584,24 @@ class SQLiteAssessmentRepository:
             raise ValueError("persisted source artifact is invalid") from error
         if artifact.media_type == "application/pdf":
             with closing(self._connect()) as connection:
-                chunk_rows = connection.execute(
-                    "SELECT chunk_json FROM source_page_chunks WHERE source_id=? AND version=? ORDER BY page_number,chunk_id",
+                ingestion = connection.execute(
+                    "SELECT status,total_pages FROM source_ingestion_state WHERE source_id=? AND version=?",
                     (artifact.source_id, artifact.version),
-                ).fetchall()
-            if chunk_rows:
-                stored_chunks = tuple(
-                    local_source.SourceChunk(**json.loads(item[0]))
-                    for item in chunk_rows
-                )
-                reconstructed = source_factory(
-                    reconstructed.artifact, stored_chunks, diagnostics, raw_artifact
-                )
-                source = reconstructed
+                ).fetchone()
+                if ingestion is not None:
+                    stored_chunks = self._load_pdf_page_chunks(
+                        connection,
+                        artifact.source_id,
+                        artifact.version,
+                        artifact.sha256,
+                        artifact.parser_version,
+                        ingestion[0],
+                        ingestion[1],
+                    )
+                    reconstructed = source_factory(
+                        reconstructed.artifact, stored_chunks, diagnostics, raw_artifact
+                    )
+                    source = reconstructed
         else:
             reconstructed = source_factory(
                 reconstructed.artifact, reconstructed.chunks, diagnostics, raw_artifact
@@ -1445,22 +1623,6 @@ class SQLiteAssessmentRepository:
             if not row:
                 return None
             source, predecessor = self._decode_source(row)
-            page_chunks = connection.execute(
-                "SELECT chunk_json FROM source_page_chunks WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
-                (source_id, version),
-            ).fetchall()
-            if page_chunks:
-                local_source = __import__(
-                    "pharma_expert.integrations.local_source",
-                    fromlist=["SourceChunk", "IngestedSource"],
-                )
-                chunks = tuple(
-                    local_source.SourceChunk(**json.loads(item[0]))
-                    for item in page_chunks
-                )
-                source = local_source.IngestedSource(
-                    source.artifact, chunks, source.diagnostics, source.raw_artifact
-                )
             return source, predecessor
 
     def list_sources(

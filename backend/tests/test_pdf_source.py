@@ -119,7 +119,7 @@ def make_unicode_pdf(pages: tuple[str, ...], password: str | None = None) -> byt
 
 
 class PdfSourceTests(unittest.TestCase):
-    def test_utf8_offsets_are_page_local_and_match_incremental_parser(self):
+    def test_utf8_offsets_are_page_local_for_iterator_and_global_for_document(self):
         content = make_pdf(("ASCII", "ignored", "tail"))
         page_texts = ("  Aé中\r\nB🙂  ", "\r\n", "pré\rX")
         normalized = tuple(
@@ -172,13 +172,29 @@ class PdfSourceTests(unittest.TestCase):
         self.assertEqual(local[0][3][1].byte_start, len("  Aé中\n".encode()))
         self.assertEqual(local[0][3][1].byte_end, len(normalized[0].encode()))
         local_chunks = tuple(chunk for _, _, _, chunks in local for chunk in chunks)
-        self.assertEqual(one_shot.source.chunks, local_chunks)
+        self.assertEqual(
+            [
+                (chunk.id, chunk.ordinal, chunk.locator, chunk.text)
+                for chunk in one_shot.source.chunks
+            ],
+            [
+                (chunk.id, chunk.ordinal, chunk.locator, chunk.text)
+                for chunk in local_chunks
+            ],
+        )
+        full_text = "\n".join(normalized).encode("utf-8")
         for chunk in one_shot.source.chunks:
-            page_number = int(chunk.locator.split(":", 1)[1].split("/", 1)[0])
-            page_text = normalized[page_number - 1]
             self.assertEqual(
-                page_text.encode()[chunk.byte_start : chunk.byte_end].decode().strip(),
+                full_text[chunk.byte_start : chunk.byte_end].decode().strip(),
                 chunk.text,
+            )
+        for one_shot_chunk, page_chunk in zip(
+            one_shot.source.chunks, local_chunks, strict=True
+        ):
+            page_number = int(page_chunk.locator.split(":", 1)[1].split("/", 1)[0])
+            self.assertEqual(
+                one_shot_chunk.byte_start,
+                one_shot.pages[page_number - 1].char_start + page_chunk.byte_start,
             )
         pdf_source.PdfReader = lambda *_args, **_kwargs: FakeReader()
         repeated = tuple(
@@ -836,7 +852,7 @@ class PdfSourceTests(unittest.TestCase):
         content = make_pdf(
             (
                 "first page line one\nfirst page line two",
-                "second page line one\nsecond page line two",
+                "",
                 "third page line one\nthird page line two",
             )
         )
@@ -865,8 +881,35 @@ class PdfSourceTests(unittest.TestCase):
                     stored = repository.source_page_chunks(
                         "resource:batch-offsets", "v1"
                     )
-                    actual_by_locator = {chunk.locator: chunk for chunk in stored}
+                    expected_local = {
+                        chunk.locator: chunk
+                        for _, _, _, page_chunks in iter_pdf_pages(
+                            source_id="resource:batch-offsets",
+                            version="v1",
+                            acquired_at="2027-01-02T00:00:00Z",
+                            content=content,
+                        )
+                        for chunk in page_chunks
+                    }
+                    self.assertEqual(
+                        {chunk.locator: chunk for chunk in stored}, expected_local
+                    )
+                    rehydrated, _ = repository.get_source(
+                        "resource:batch-offsets", "v1"
+                    )
+                    actual_by_locator = {
+                        chunk.locator: chunk for chunk in rehydrated.chunks
+                    }
                     self.assertEqual(actual_by_locator, expected_by_locator)
+                    registered = LocalSourceRegistry(repository).get(
+                        "resource:batch-offsets", "v1"
+                    )
+                    self.assertIsNotNone(registered)
+                    assert registered is not None
+                    self.assertEqual(
+                        {chunk.locator: chunk for chunk in registered.chunks},
+                        expected_by_locator,
+                    )
                     results.append(actual_by_locator)
         self.assertEqual(results[0], results[1])
         self.assertEqual(results[1], results[2])

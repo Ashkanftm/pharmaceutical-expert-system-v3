@@ -440,7 +440,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 (),
                 (),
                 ("a-result",),
-                ("handler returns",),
+                ("json-pointer: == \"A\"",),
                 "Stop on handler failure",
             ),
             TaskNode(
@@ -451,7 +451,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 ("a-success",),
                 ("a-result",),
                 ("b-result",),
-                ("handler completes",),
+                ("json-pointer: == \"B\"",),
                 "Stop on handler failure",
             ),
             TaskNode(
@@ -473,7 +473,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                 ("b-failure",),
                 ("b-result",),
                 ("d-result",),
-                ("prerequisite completed",),
+                ("json-pointer: == \"D\"",),
                 "Stop when prerequisite fails",
             ),
         )

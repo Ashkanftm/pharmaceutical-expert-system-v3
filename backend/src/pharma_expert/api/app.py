@@ -886,7 +886,10 @@ def create_app(
                         ):
                             continue
                         source_id = source_ids.get(evidence.id)
-                        binding: dict[str, object] = {}
+                        trusted_source_id = None
+                        trusted_source_status = None
+                        trusted_source_digest = None
+                        trusted_source_locators = None
                         if isinstance(source_id, str):
                             source_version = evidence.provenance.source_version
                             registration = (
@@ -896,30 +899,33 @@ def create_app(
                                 if source_version is not None
                                 else None
                             )
-                            binding = {
-                                "trusted_source_id": source_id,
-                                "trusted_source_status": (
-                                    registration.status
-                                    if registration is not None
-                                    else "not_found"
-                                ),
-                                "trusted_source_digest": (
-                                    registration.source.artifact.sha256
-                                    if registration is not None
-                                    else None
-                                ),
-                                "trusted_source_locators": (
-                                    tuple(
-                                        chunk.locator
-                                        for chunk in registration.source.chunks
-                                    )
-                                    if registration is not None
-                                    else ()
-                                ),
-                            }
+                            trusted_source_id = source_id
+                            trusted_source_status = (
+                                registration.status
+                                if registration is not None
+                                else "not_found"
+                            )
+                            trusted_source_digest = (
+                                registration.source.artifact.sha256
+                                if registration is not None
+                                else None
+                            )
+                            trusted_source_locators = (
+                                tuple(
+                                    chunk.locator
+                                    for chunk in registration.source.chunks
+                                )
+                                if registration is not None
+                                else ()
+                            )
                         qualification_reports.append(
                             qualify_evidence_candidate(
-                                evidence, claim.statement, **binding
+                                evidence,
+                                claim.statement,
+                                trusted_source_id=trusted_source_id,
+                                trusted_source_status=trusted_source_status,
+                                trusted_source_digest=trusted_source_digest,
+                                trusted_source_locators=trusted_source_locators,
                             )
                         )
                     payload["qualification_reports"] = tuple(qualification_reports)

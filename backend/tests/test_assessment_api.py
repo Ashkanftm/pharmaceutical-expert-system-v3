@@ -130,6 +130,7 @@ class AssessmentApiTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
 
         from fastapi.testclient import TestClient
+
         from pharma_expert.composition import compose_local_assessment
 
         with TemporaryDirectory() as directory:
@@ -245,6 +246,7 @@ class AssessmentApiTests(unittest.TestCase):
         import json
 
         from fastapi.testclient import TestClient
+
         from pharma_expert.infrastructure.logging import JsonFormatter
 
         application = _authorized_app()
@@ -291,6 +293,7 @@ class AssessmentApiTests(unittest.TestCase):
 
     def test_storage_unavailable_is_a_retryable_dependency_error(self) -> None:
         from fastapi.testclient import TestClient
+
         from pharma_expert.composition import LocalAssessmentRuntime
         from pharma_expert.infrastructure import StorageUnavailableError
 

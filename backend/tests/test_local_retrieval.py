@@ -136,7 +136,9 @@ class LocalRetrievalTests(unittest.TestCase):
         )
         expected = tuple(chunk.id for chunk in chunks[:100])
 
-        result = retrieve_local_chunks(tuple(reversed(chunks)), "aspirin platelet", limit=100)
+        result = retrieve_local_chunks(
+            tuple(reversed(chunks)), "aspirin platelet", limit=100
+        )
 
         self.assertEqual(len(result.hits), 100)
         self.assertEqual(tuple(hit.chunk_id for hit in result.hits), expected)

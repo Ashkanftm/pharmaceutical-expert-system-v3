@@ -395,9 +395,7 @@ def _extract_docx_auxiliary_parts(
             if node.text and node.text.strip()
         ]
         extracted_text = "".join(block.text for block in part_blocks)
-        unextracted_text = [
-            value for value in all_text if value not in extracted_text
-        ]
+        unextracted_text = [value for value in all_text if value not in extracted_text]
         if name in {"word/comments.xml", "word/glossary/document.xml"}:
             if all_text:
                 diagnostics.append(

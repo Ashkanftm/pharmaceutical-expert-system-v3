@@ -1191,6 +1191,7 @@ class PdfSourceTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "integrity validation"):
             LocalSourceRegistry().register(forged)
+
     def test_line_chunks_keep_page_locators_stable_offsets_and_structure(self):
         parsed = ingest_pdf_bytes(
             source_id="resource:structure",

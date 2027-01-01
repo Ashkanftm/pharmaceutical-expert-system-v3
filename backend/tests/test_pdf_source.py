@@ -1177,7 +1177,7 @@ class PdfSourceTests(unittest.TestCase):
             source_id="resource:overlap-page-offsets",
             version="v1",
             acquired_at="2027-01-02T00:00:00Z",
-            content=make_pdf(("first line\\nsecond line",)),
+            content=make_pdf(("HEADING\\nFirst paragraph line.\\nSecond paragraph line.",)),
         ).source
         first, second = source.chunks
         overlapping = replace(

@@ -901,6 +901,17 @@ class PdfSourceTests(unittest.TestCase):
                         chunk.locator: chunk for chunk in rehydrated.chunks
                     }
                     self.assertEqual(actual_by_locator, expected_by_locator)
+                    registered = LocalSourceRegistry(repository).get(
+                        "resource:batch-offsets", "v1"
+                    )
+                    self.assertIsNotNone(registered)
+                    self.assertEqual(
+                        {
+                            chunk.locator: chunk
+                            for chunk in registered.chunks
+                        },
+                        expected_by_locator,
+                    )
                     results.append(actual_by_locator)
         self.assertEqual(results[0], results[1])
         self.assertEqual(results[1], results[2])

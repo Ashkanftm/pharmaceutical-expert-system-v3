@@ -35,6 +35,7 @@ from pharma_expert.application import (
     WorkflowError,
 )
 from pharma_expert.application.authorization import (
+    AuthorizationDecision,
     AuthorizationOutcome,
     AuthorizationPort,
     AuthorizationRequest,
@@ -557,20 +558,27 @@ def create_app(
     application.state.professor = compose_professor(application.state.source_registry)
     application.state.authorization = authorization_port or DenyAllAuthorization()
 
-    def authorize_source_action(
-        http_request: Request, action: str, resource_id: str
-    ) -> None:
-        decision = application.state.authorization.authorize(
-            AuthorizationRequest(
-                http_request.state.request_id,
-                getattr(http_request.state, "principal_id", None),
-                getattr(http_request.state, "authentication_mechanism", None),
-                action,
-                "source_registry",
-                resource_id,
-                "source_registry",
-                None,
-            )
+    def authorize_action(
+        http_request: Request,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        capability_id: str,
+    ) -> AuthorizationDecision:
+        decision = cast(
+            AuthorizationDecision,
+            application.state.authorization.authorize(
+                AuthorizationRequest(
+                    http_request.state.request_id,
+                    getattr(http_request.state, "principal_id", None),
+                    getattr(http_request.state, "authentication_mechanism", None),
+                    action,
+                    resource_type,
+                    resource_id,
+                    capability_id,
+                    None,
+                )
+            ),
         )
         if decision.outcome is not AuthorizationOutcome.PERMIT:
             raise HTTPException(
@@ -582,6 +590,7 @@ def create_app(
                     "policy_version": decision.policy_version,
                 },
             )
+        return decision
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
@@ -862,32 +871,17 @@ def create_app(
 
     @application.post("/api/v1/professor/execute")
     def execute_professor_command(
-        request: ProfessorExecuteRequest,
+        request: ProfessorExecuteRequest, http_request: Request
     ) -> dict[str, Any]:
         """Run one explicitly selected, currently executable Professor capability."""
         try:
-            authorization = application.state.authorization.authorize(
-                AuthorizationRequest(
-                    request.command_id,
-                    None,
-                    None,
-                    "execute",
-                    "professor_capability",
-                    request.capability_id,
-                    request.capability_id,
-                    None,
-                )
+            authorization = authorize_action(
+                http_request,
+                "execute",
+                "professor_capability",
+                request.capability_id,
+                request.capability_id,
             )
-            if authorization.outcome is not AuthorizationOutcome.PERMIT:
-                raise HTTPException(
-                    status_code=403,
-                    detail={
-                        "code": authorization.reason_code,
-                        "message": authorization.message,
-                        "decision_id": authorization.decision_id,
-                        "policy_version": authorization.policy_version,
-                    },
-                )
             try:
                 data_class = ProfessorDataClass(request.data_class)
             except ValueError as error:
@@ -1016,7 +1010,7 @@ def create_app(
 
     @application.post("/api/v1/professor/execute-plan")
     def execute_professor_plan(
-        request: ProfessorExecutePlanRequest,
+        request: ProfessorExecutePlanRequest, http_request: Request
     ) -> dict[str, Any]:
         """Execute a bounded capability DAG with dependency-aware partial results."""
         try:
@@ -1057,28 +1051,13 @@ def create_app(
                 )
             authorization_decisions = []
             for task_id, task in ready_tasks.items():
-                authorization = application.state.authorization.authorize(
-                    AuthorizationRequest(
-                        request.request_id,
-                        None,
-                        None,
-                        task.operation,
-                        "professor_capability",
-                        task.capability_id,
-                        task.capability_id,
-                        None,
-                    )
+                authorization = authorize_action(
+                    http_request,
+                    task.operation,
+                    "professor_capability",
+                    task.capability_id,
+                    task.capability_id,
                 )
-                if authorization.outcome is not AuthorizationOutcome.PERMIT:
-                    raise HTTPException(
-                        status_code=403,
-                        detail={
-                            "code": authorization.reason_code,
-                            "message": authorization.message,
-                            "decision_id": authorization.decision_id,
-                            "policy_version": authorization.policy_version,
-                        },
-                    )
                 authorization_decisions.append(
                     {
                         "task_id": task_id,
@@ -1130,7 +1109,16 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/assessments")
-    def create_assessment(request: LocalAssessmentRequest) -> dict[str, Any]:
+    def create_assessment(
+        request: LocalAssessmentRequest, http_request: Request
+    ) -> dict[str, Any]:
+        authorize_action(
+            http_request,
+            "protected_change",
+            "claim_assessment",
+            request.claim.id,
+            "assessment_workflow",
+        )
         try:
             if not application.state.ready:
                 raise HTTPException(status_code=503, detail="Application is not ready.")
@@ -1154,7 +1142,16 @@ def create_app(
             raise HTTPException(status_code=400, detail=str(error)) from error
 
     @application.post("/api/v1/scientific-records/review")
-    def review_record(request: ScientificReviewRequest) -> dict[str, Any]:
+    def review_record(
+        request: ScientificReviewRequest, http_request: Request
+    ) -> dict[str, Any]:
+        authorize_action(
+            http_request,
+            "execute",
+            "scientific_record",
+            str(request.record.get("id", "unidentified")),
+            "scientific_record_review",
+        )
         if not application.state.ready:
             raise HTTPException(status_code=503, detail="Application is not ready.")
         try:
@@ -1181,8 +1178,12 @@ def create_app(
         submitted bytes are processed for this request only and are not retained.
         Search matches are not qualified as evidence.
         """
-        authorize_source_action(
-            http_request, "execute", f"{request.source_id}:{request.version}"
+        authorize_action(
+            http_request,
+            "execute",
+            "source_registry",
+            f"{request.source_id}:{request.version}",
+            "source_registry",
         )
         try:
             if request.media_type in {"text/plain", "text/html"}:
@@ -1284,8 +1285,12 @@ def create_app(
         request: LocalSourceRegistrationRequest, http_request: Request
     ) -> dict[str, Any]:
         """Register and retain one explicitly supplied source version in memory."""
-        authorize_source_action(
-            http_request, "write", f"{request.source_id}:{request.version}"
+        authorize_action(
+            http_request,
+            "write",
+            "source_registry",
+            f"{request.source_id}:{request.version}",
+            "source_registry",
         )
         if request.media_type != "text/plain":
             raise HTTPException(
@@ -1367,8 +1372,12 @@ def create_app(
         request: RegisteredSourceSearchRequest, http_request: Request
     ) -> dict[str, Any]:
         """Retrieve from an explicitly registered immutable source version."""
-        authorize_source_action(
-            http_request, "read", f"{request.source_id}:{request.version}"
+        authorize_action(
+            http_request,
+            "read",
+            "source_registry",
+            f"{request.source_id}:{request.version}",
+            "source_registry",
         )
         registration = application.state.source_registry.registration(
             request.source_id, request.version
@@ -1473,7 +1482,9 @@ def create_app(
         source_id: str, http_request: Request
     ) -> dict[str, Any]:
         """List retained source-version metadata without exposing raw source bytes."""
-        authorize_source_action(http_request, "read", source_id)
+        authorize_action(
+            http_request, "read", "source_registry", source_id, "source_registry"
+        )
         versions = application.state.source_registry.list_versions(source_id)
         return {
             "source_id": source_id,
@@ -1509,8 +1520,12 @@ def create_app(
         http_request: Request,
     ) -> dict[str, Any]:
         """Mark a source version withdrawn while retaining its immutable history."""
-        authorize_source_action(
-            http_request, "protected_change", f"{source_id}:{version}"
+        authorize_action(
+            http_request,
+            "protected_change",
+            "source_registry",
+            f"{source_id}:{version}",
+            "source_registry",
         )
         try:
             registration = application.state.source_registry.withdraw(
@@ -1540,7 +1555,9 @@ def create_app(
         source_id: str, http_request: Request
     ) -> dict[str, Any]:
         """Expose append-only registration attempts, including idempotent repeats."""
-        authorize_source_action(http_request, "read", source_id)
+        authorize_action(
+            http_request, "read", "source_registry", source_id, "source_registry"
+        )
         events = application.state.source_registry.list_ingestion_events(source_id)
         return {
             "source_id": source_id,

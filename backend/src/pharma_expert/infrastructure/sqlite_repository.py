@@ -130,7 +130,7 @@ class SQLiteAssessmentRepository:
     this adapter does not create arbitrary directories on the caller's behalf.
     """
 
-    _SCHEMA_VERSION = 3
+    _SCHEMA_VERSION = 4
     _PAGE_LEASE_SECONDS = 120
 
     def list_scientific_record_ids(self) -> tuple[str, ...]:
@@ -258,7 +258,7 @@ class SQLiteAssessmentRepository:
                         "CREATE TABLE IF NOT EXISTS source_lifecycle (source_id TEXT NOT NULL, version TEXT NOT NULL, status TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', PRIMARY KEY(source_id, version), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
                     )
                     connection.execute(
-                        "CREATE TABLE IF NOT EXISTS source_page_state (source_id TEXT NOT NULL, version TEXT NOT NULL, page_number INTEGER NOT NULL CHECK(page_number > 0), parser_version TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','extracted','empty','failed','partial')), locator TEXT NOT NULL, diagnostics_json TEXT NOT NULL, processed_at TEXT NOT NULL, PRIMARY KEY(source_id, version, page_number), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
+                        "CREATE TABLE IF NOT EXISTS source_page_state (source_id TEXT NOT NULL, version TEXT NOT NULL, page_number INTEGER NOT NULL CHECK(page_number > 0), parser_version TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','extracted','empty','failed','partial')), locator TEXT NOT NULL, diagnostics_json TEXT NOT NULL, processed_at TEXT NOT NULL, text_byte_length INTEGER NOT NULL DEFAULT 0 CHECK(text_byte_length >= 0), PRIMARY KEY(source_id, version, page_number), FOREIGN KEY(source_id, version) REFERENCES source_versions(source_id, version))"
                     )
                     page_columns = {
                         item[1]
@@ -269,6 +269,7 @@ class SQLiteAssessmentRepository:
                     for column, sql_type in (
                         ("lease_token", "TEXT"),
                         ("lease_expires_at", "REAL"),
+                        ("text_byte_length", "INTEGER NOT NULL DEFAULT 0"),
                     ):
                         if column not in page_columns:
                             connection.execute(
@@ -316,6 +317,7 @@ class SQLiteAssessmentRepository:
                         if len(versions) != 1 or versions[0][0] not in (
                             1,
                             2,
+                            3,
                             self._SCHEMA_VERSION,
                         ):
                             raise ValueError(
@@ -353,6 +355,7 @@ class SQLiteAssessmentRepository:
                     for column, sql_type in (
                         ("lease_token", "TEXT"),
                         ("lease_expires_at", "REAL"),
+                        ("text_byte_length", "INTEGER NOT NULL DEFAULT 0"),
                     ):
                         if column not in page_columns:
                             connection.execute(
@@ -451,6 +454,7 @@ class SQLiteAssessmentRepository:
                 "locator",
                 "diagnostics_json",
                 "processed_at",
+                "text_byte_length",
                 "lease_token",
                 "lease_expires_at",
             },
@@ -491,13 +495,23 @@ class SQLiteAssessmentRepository:
                 for table in existing:
                     table_info = list(connection.execute(f"PRAGMA table_info({table})"))
                     columns = {row[1] for row in table_info}
-                    legacy_page_schema = (
+                    legacy_page_schema_v2 = (
                         table == "source_page_state"
                         and version_rows == [(2,)]
                         and columns
-                        == required_columns[table] - {"lease_token", "lease_expires_at"}
+                        == required_columns[table]
+                        - {"lease_token", "lease_expires_at", "text_byte_length"}
                     )
-                    if columns != required_columns[table] and not legacy_page_schema:
+                    legacy_page_schema_v3 = (
+                        table == "source_page_state"
+                        and version_rows == [(3,)]
+                        and columns == required_columns[table] - {"text_byte_length"}
+                    )
+                    if (
+                        columns != required_columns[table]
+                        and not legacy_page_schema_v2
+                        and not legacy_page_schema_v3
+                    ):
                         raise ValueError(
                             "database schema is incompatible; choose a dedicated database file"
                         )

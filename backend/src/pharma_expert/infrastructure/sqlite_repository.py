@@ -1395,11 +1395,19 @@ class SQLiteAssessmentRepository:
             page_lengths[page_number] = text_byte_length
             cursor += text_byte_length + 1
         rebased_chunks = []
+        seen_chunk_ids: set[str] = set()
+        seen_locators: set[str] = set()
+        seen_ordinals: set[int] = set()
+        previous_end_by_page: dict[int, int] = {}
         for page_number, chunk in chunks:
             if (
                 page_number not in base_offsets
                 or not isinstance(chunk.id, str)
                 or not chunk.id.strip()
+                or chunk.id in seen_chunk_ids
+                or chunk.locator in seen_locators
+                or chunk.ordinal in seen_ordinals
+                or chunk.byte_start < previous_end_by_page.get(page_number, -1)
                 or chunk.source_id != source_id
                 or chunk.source_version != version
                 or chunk.source_sha256 != source_sha256
@@ -1423,6 +1431,10 @@ class SQLiteAssessmentRepository:
                 )
             ):
                 raise ValueError("persisted PDF chunk offsets are outside their page")
+            seen_chunk_ids.add(chunk.id)
+            seen_locators.add(chunk.locator)
+            seen_ordinals.add(chunk.ordinal)
+            previous_end_by_page[page_number] = chunk.byte_end
             rebased_chunks.append(
                 local_source.SourceChunk(
                     chunk.id,

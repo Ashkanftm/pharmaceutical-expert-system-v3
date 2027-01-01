@@ -774,6 +774,13 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["authorization_decisions"][0]["policy_version"],
             "test-policy-v1",
         )
+        self.assertEqual(
+            response.json()["tasks"][0]["acceptance_status"], "not_evaluable"
+        )
+        self.assertEqual(
+            response.json()["tasks"][0]["acceptance_checks"][0]["status"],
+            "not_evaluable",
+        )
 
     def test_professor_api_denies_task_plan_without_authorization(self):
         from pharma_expert.api.app import create_app
@@ -853,7 +860,11 @@ class ProfessorExecutionTests(unittest.TestCase):
         )
         professor = Professor(
             CapabilityRegistry((definition,)),
-            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+            {
+                "acceptance-echo": lambda payload: {
+                    "complete": payload["complete"]
+                }
+            },
         )
         task = TaskNode(
             "review",
@@ -879,7 +890,9 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(
             report.items[0].acceptance_status.value, "passed"
         )
-        self.assertEqual(report.items[0].acceptance_checks[0].status.value, "passed")
+        self.assertEqual(
+            report.items[0].acceptance_checks[0].status.value, "passed"
+        )
 
     def test_failed_acceptance_check_does_not_relabel_handler_execution(self):
         definition = CapabilityDefinition(
@@ -950,7 +963,9 @@ class ProfessorExecutionTests(unittest.TestCase):
         report = professor.execute_plan(
             plan, {"review": {}}, ProfessorDataClass.SYNTHETIC
         )
-        self.assertEqual(report.items[0].acceptance_status.value, "not_evaluable")
+        self.assertEqual(
+            report.items[0].acceptance_status.value, "not_evaluable"
+        )
         self.assertFalse(report.acceptance_checks_evaluated)
 
 

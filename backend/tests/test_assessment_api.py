@@ -141,7 +141,6 @@ class AssessmentApiTests(unittest.TestCase):
     def test_versioned_fastapi_rejects_extra_fields(self) -> None:
         from fastapi.testclient import TestClient
 
-        from pharma_expert.api.app import app
 
         response = TestClient(_authorized_app()).post(
             "/api/v1/assessments", json={"extra": True}

@@ -569,13 +569,13 @@ def create_app(
             AuthorizationDecision,
             application.state.authorization.authorize(
                 AuthorizationRequest(
-                http_request.state.request_id,
-                getattr(http_request.state, "principal_id", None),
-                getattr(http_request.state, "authentication_mechanism", None),
-                action,
-                resource_type,
-                resource_id,
-                capability_id,
+                    http_request.state.request_id,
+                    getattr(http_request.state, "principal_id", None),
+                    getattr(http_request.state, "authentication_mechanism", None),
+                    action,
+                    resource_type,
+                    resource_id,
+                    capability_id,
                     None,
                 )
             ),

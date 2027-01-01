@@ -1,10 +1,10 @@
-from dataclasses import replace
 import hashlib
 import io
 import sqlite3
 import tempfile
 import threading
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from pypdf import PdfWriter

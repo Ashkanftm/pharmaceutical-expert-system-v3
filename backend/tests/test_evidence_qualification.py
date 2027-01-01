@@ -221,7 +221,8 @@ class EvidenceQualificationTests(unittest.TestCase):
         legacy_criteria = tuple(
             item
             for item in report.criteria
-            if item.criterion_id not in {
+            if item.criterion_id
+            not in {
                 "source_authenticity",
                 "source_authority",
                 "source_currency",

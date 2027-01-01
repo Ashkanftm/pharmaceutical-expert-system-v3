@@ -199,6 +199,20 @@ class EvidenceQualificationTests(unittest.TestCase):
                 ),
             )
 
+    def test_qualification_criteria_must_reference_the_report_evidence(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source"),
+            "A proposition.",
+        )
+        detached = tuple(
+            replace(item, evidence_refs=("different-evidence",))
+            if item.criterion_id == "source_binding"
+            else item
+            for item in report.criteria
+        )
+        with self.assertRaisesRegex(ValueError, "must reference the report evidence"):
+            replace(report, criteria=detached)
+
 
 if __name__ == "__main__":
     unittest.main()

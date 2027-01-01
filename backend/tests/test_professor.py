@@ -955,7 +955,6 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(report.items[0].acceptance_status.value, "not_evaluable")
         self.assertFalse(report.acceptance_checks_evaluated)
 
-
     def test_failed_acceptance_blocks_only_dependent_tasks(self):
         definition = CapabilityDefinition(
             "acceptance-echo",

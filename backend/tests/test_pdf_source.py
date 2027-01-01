@@ -1172,6 +1172,25 @@ class PdfSourceTests(unittest.TestCase):
             any("Partial extraction" in item for item in parsed.source.diagnostics)
         )
 
+    def test_pdf_chunk_offsets_must_not_overlap_within_one_page(self):
+        source = ingest_pdf_bytes(
+            source_id="resource:overlap-page-offsets",
+            version="v1",
+            acquired_at="2027-01-02T00:00:00Z",
+            content=make_pdf(("first line\\nsecond line",)),
+        ).source
+        first, second = source.chunks
+        overlapping = replace(
+            second, byte_start=first.byte_start, byte_end=first.byte_end
+        )
+        forged = source.__class__(
+            source.artifact,
+            (first, overlapping),
+            source.diagnostics,
+            source.raw_artifact,
+        )
+        with self.assertRaisesRegex(ValueError, "integrity validation"):
+            LocalSourceRegistry().register(forged)
     def test_line_chunks_keep_page_locators_stable_offsets_and_structure(self):
         parsed = ingest_pdf_bytes(
             source_id="resource:structure",

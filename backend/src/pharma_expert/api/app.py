@@ -35,6 +35,7 @@ from pharma_expert.application import (
     WorkflowError,
 )
 from pharma_expert.application.authorization import (
+    AuthorizationDecision,
     AuthorizationOutcome,
     AuthorizationPort,
     AuthorizationRequest,
@@ -563,7 +564,7 @@ def create_app(
         resource_type: str,
         resource_id: str,
         capability_id: str,
-    ) -> None:
+    ) -> AuthorizationDecision:
         decision = application.state.authorization.authorize(
             AuthorizationRequest(
                 http_request.state.request_id,
@@ -586,6 +587,7 @@ def create_app(
                     "policy_version": decision.policy_version,
                 },
             )
+        return decision
 
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
@@ -866,32 +868,17 @@ def create_app(
 
     @application.post("/api/v1/professor/execute")
     def execute_professor_command(
-        request: ProfessorExecuteRequest,
+        request: ProfessorExecuteRequest, http_request: Request
     ) -> dict[str, Any]:
         """Run one explicitly selected, currently executable Professor capability."""
         try:
-            authorization = application.state.authorization.authorize(
-                AuthorizationRequest(
-                    request.command_id,
-                    None,
-                    None,
-                    "execute",
-                    "professor_capability",
-                    request.capability_id,
-                    request.capability_id,
-                    None,
-                )
+            authorization = authorize_action(
+                http_request,
+                "execute",
+                "professor_capability",
+                request.capability_id,
+                request.capability_id,
             )
-            if authorization.outcome is not AuthorizationOutcome.PERMIT:
-                raise HTTPException(
-                    status_code=403,
-                    detail={
-                        "code": authorization.reason_code,
-                        "message": authorization.message,
-                        "decision_id": authorization.decision_id,
-                        "policy_version": authorization.policy_version,
-                    },
-                )
             try:
                 data_class = ProfessorDataClass(request.data_class)
             except ValueError as error:
@@ -1020,7 +1007,7 @@ def create_app(
 
     @application.post("/api/v1/professor/execute-plan")
     def execute_professor_plan(
-        request: ProfessorExecutePlanRequest,
+        request: ProfessorExecutePlanRequest, http_request: Request
     ) -> dict[str, Any]:
         """Execute a bounded capability DAG with dependency-aware partial results."""
         try:
@@ -1061,28 +1048,13 @@ def create_app(
                 )
             authorization_decisions = []
             for task_id, task in ready_tasks.items():
-                authorization = application.state.authorization.authorize(
-                    AuthorizationRequest(
-                        request.request_id,
-                        None,
-                        None,
-                        task.operation,
-                        "professor_capability",
-                        task.capability_id,
-                        task.capability_id,
-                        None,
-                    )
+                authorization = authorize_action(
+                    http_request,
+                    task.operation,
+                    "professor_capability",
+                    task.capability_id,
+                    task.capability_id,
                 )
-                if authorization.outcome is not AuthorizationOutcome.PERMIT:
-                    raise HTTPException(
-                        status_code=403,
-                        detail={
-                            "code": authorization.reason_code,
-                            "message": authorization.message,
-                            "decision_id": authorization.decision_id,
-                            "policy_version": authorization.policy_version,
-                        },
-                    )
                 authorization_decisions.append(
                     {
                         "task_id": task_id,

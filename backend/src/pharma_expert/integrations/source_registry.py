@@ -83,6 +83,8 @@ def _valid_source_chunks(chunks: object) -> bool:
         return False
     chunk_ids: list[str] = []
     locators: list[str] = []
+    ordinals: set[int] = set()
+    previous_end = -1
     for chunk in chunks:
         if (
             not isinstance(chunk.id, str)
@@ -90,11 +92,12 @@ def _valid_source_chunks(chunks: object) -> bool:
             or not isinstance(chunk.ordinal, int)
             or isinstance(chunk.ordinal, bool)
             or chunk.ordinal < 0
+            or chunk.ordinal in ordinals
             or not isinstance(chunk.locator, str)
             or not chunk.locator.strip()
             or not isinstance(chunk.byte_start, int)
             or isinstance(chunk.byte_start, bool)
-            or chunk.byte_start < 0
+            or chunk.byte_start < previous_end
             or not isinstance(chunk.byte_end, int)
             or isinstance(chunk.byte_end, bool)
             or chunk.byte_end <= chunk.byte_start
@@ -104,6 +107,8 @@ def _valid_source_chunks(chunks: object) -> bool:
             return False
         chunk_ids.append(chunk.id)
         locators.append(chunk.locator)
+        ordinals.add(chunk.ordinal)
+        previous_end = chunk.byte_end
     return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(set(locators))
 
 

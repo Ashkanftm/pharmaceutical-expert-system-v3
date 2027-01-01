@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Literal, Protocol
 
 from pharma_expert.integrations.local_source import SourceChunk
 
@@ -27,6 +27,14 @@ class RetrievalHit:
     text: str
     matched_terms: tuple[str, ...]
     score: int
+
+    @property
+    def content_trust(self) -> Literal["untrusted_source_data"]:
+        return "untrusted_source_data"
+
+    @property
+    def instruction_authority(self) -> Literal["none"]:
+        return "none"
 
 
 @dataclass(frozen=True, slots=True)

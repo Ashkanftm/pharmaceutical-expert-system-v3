@@ -7,17 +7,17 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Protocol
 
-from pharma_expert.application.task_planner import (
-    TaskPlan,
-    TaskPlanner,
-    TaskPlanRequest,
-    TaskReadiness,
-)
 from pharma_expert.application.task_acceptance import (
     AcceptanceCheckResult,
     AcceptanceCheckStatus,
     TaskAcceptanceStatus,
     evaluate_acceptance_checks,
+)
+from pharma_expert.application.task_planner import (
+    TaskPlan,
+    TaskPlanner,
+    TaskPlanRequest,
+    TaskReadiness,
 )
 from pharma_expert.domain.capabilities import (
     CapabilityDefinition,

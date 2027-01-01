@@ -8,10 +8,25 @@ from unittest.mock import Mock, patch
 
 from pharma_expert.api import local_server
 from pharma_expert.application import AssessmentRepository, InMemoryAssessmentRepository
+from pharma_expert.application.authorization import (
+    AuthorizationDecision,
+    AuthorizationOutcome,
+    AuthorizationRequest,
+)
 from pharma_expert.infrastructure import SQLiteAssessmentRepository
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "pharma_expert"
 
+
+class _PermitAllTestAuthorization:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
+        return AuthorizationDecision(
+            f"test-permit:{request.request_id}",
+            AuthorizationOutcome.PERMIT,
+            "TEST_AUTHORIZATION_PERMIT",
+            "Test-only authorization permit.",
+            "test-policy-v1",
+        )
 
 def extract_imports(source: str, module: str, is_package: bool = False) -> set[str]:
     package = module if is_package else module.rpartition(".")[0]
@@ -270,7 +285,9 @@ def nested():
         with patch.object(
             app_module, "compose_local_assessment", return_value=runtime
         ) as compose:
-            application = app_module.create_app()
+            application = app_module.create_app(
+                authorization_port=_PermitAllTestAuthorization()
+            )
             response = TestClient(application).post(
                 "/api/v1/assessments",
                 json={

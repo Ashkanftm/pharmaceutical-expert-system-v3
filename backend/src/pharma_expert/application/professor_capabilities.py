@@ -145,6 +145,7 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
     evidence = payload.get("evidence")
     proposition = payload.get("proposition")
     source_content = payload.get("source_content")
+    trusted_source_id = payload.get("trusted_source_id")
     trusted_source_digest = payload.get("trusted_source_digest")
     trusted_source_status = payload.get("trusted_source_status")
     trusted_source_locators = payload.get("trusted_source_locators")
@@ -157,6 +158,8 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         raise TypeError("proposition must be text")
     if source_content is not None and not isinstance(source_content, str):
         raise TypeError("source_content must be text")
+    if trusted_source_id is not None and not isinstance(trusted_source_id, str):
+        raise TypeError("trusted_source_id must be text")
     if trusted_source_digest is not None and not isinstance(trusted_source_digest, str):
         raise TypeError("trusted_source_digest must be text")
     if trusted_source_status is not None and not isinstance(trusted_source_status, str):
@@ -176,6 +179,7 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         evidence,
         proposition,
         source_content=source_content,
+        trusted_source_id=trusted_source_id,
         trusted_source_digest=trusted_source_digest,
         trusted_source_status=trusted_source_status,
         trusted_source_locators=trusted_source_locators,
@@ -191,6 +195,7 @@ def qualify_evidence_capability(payload: Mapping[str, object]) -> object:
         "method_version": report.method_version,
         "provenance": {
             "source_uri": report.source_uri,
+            "registered_source_id": report.registered_source_id,
             "source_version": report.source_version,
             "source_digest": report.source_digest,
             "locator": report.locator,

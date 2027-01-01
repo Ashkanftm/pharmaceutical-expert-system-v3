@@ -410,6 +410,7 @@ def _extract_docx_auxiliary_parts(
         blocks.extend(part_blocks)
     return tuple(blocks), tuple(diagnostics)
 
+
 def ingest_docx_bytes(
     *,
     source_id: str,

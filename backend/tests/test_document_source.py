@@ -191,7 +191,10 @@ class DocumentSourceTests(unittest.TestCase):
         )
         self.assertEqual(chunks["docx:footnote:2:paragraph:1"], "Reference note")
         self.assertFalse(
-            any("header1.xml" in item or "footer1.xml" in item for item in source.diagnostics)
+            any(
+                "header1.xml" in item or "footer1.xml" in item
+                for item in source.diagnostics
+            )
         )
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):

@@ -688,7 +688,9 @@ class PdfSourceTests(unittest.TestCase):
     ):
         class _UntouchedRepository:
             def __getattr__(self, name):
-                raise AssertionError(f"repository was accessed before validation: {name}")
+                raise AssertionError(
+                    f"repository was accessed before validation: {name}"
+                )
 
         repository = _UntouchedRepository()
         content = make_pdf(("validation fixture",))

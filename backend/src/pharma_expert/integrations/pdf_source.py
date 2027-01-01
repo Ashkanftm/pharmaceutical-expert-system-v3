@@ -28,7 +28,7 @@ from .pdf_ocr import PdfOcrError, PdfPageOcrAdapter
 
 MAX_PDF_BYTES = 128 * 1024 * 1024
 MAX_PDF_PAGES = 7000
-PARSER_VERSION = "pypdf-" + pypdf.__version__ + "-layout-v1"
+PARSER_VERSION = "pypdf-" + pypdf.__version__ + "-layout-v2"
 _MAX_CHUNKS = 100_000
 _LEASE_RENEW_INTERVAL_SECONDS = 40
 _SOURCE_ID = re.compile(r"^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
@@ -762,7 +762,7 @@ def ingest_pdf_bytes(
         start, end = cursor, cursor + len(text.encode("utf-8"))
         if text.strip():
             for line_number, line_start, line_end, line_text in _normalized_line_spans(
-                text, base_offset=start
+                text
             ):
                 if not line_text:
                     continue
@@ -783,7 +783,7 @@ def ingest_pdf_bytes(
                         version,
                         digest,
                         parser_version,
-                        len(chunks),
+                        number * 100_000 + line_number,
                         locator,
                         line_start,
                         line_end,

@@ -1035,7 +1035,7 @@ class SQLiteAssessmentRepository:
         pages: tuple[tuple[int, str, tuple[str, ...], tuple[Any, ...]], ...],
         *,
         lease_tokens: dict[int, str],
-        page_text_byte_lengths: dict[int, int],
+        page_text_byte_lengths: dict[int, int] | None = None,
         now: float | None = None,
     ) -> None:
         """Commit page outcomes and normalized text lengths with their chunks."""
@@ -1053,6 +1053,11 @@ class SQLiteAssessmentRepository:
         page_numbers = {page_number for page_number, *_ in pages}
         if set(lease_tokens) != page_numbers:
             raise ValueError("lease tokens must match the page batch exactly")
+        if page_text_byte_lengths is None:
+            page_text_byte_lengths = {
+                page_number: max((chunk.byte_end for chunk in chunks), default=0)
+                for page_number, _, _, chunks in pages
+            }
         if set(page_text_byte_lengths) != page_numbers or any(
             not isinstance(length, int)
             or isinstance(length, bool)

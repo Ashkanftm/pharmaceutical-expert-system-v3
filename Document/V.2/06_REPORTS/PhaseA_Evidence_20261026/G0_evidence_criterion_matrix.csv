@@ -1,0 +1,16 @@
+﻿workstream,criterion,status,evidence,limitation
+S0-G0,S0-01,MET bounded,14_OWNER_SCOPE_AUTHORIZATION.md and 00_README_SCOPE_STATUS_v2.md,not broader archive incorporation
+S0-G0,S0-02,UNMET,01_S0G0_CRITERION_EVIDENCE_MATRIX_v2.csv,distinct qualified assessor absent
+S0-G0,S0-03,PARTIAL,03_RESOURCE_AUTHORITY_AND_PERMISSION_RECORD_v2.md,effective OS ACL not verified
+S0-G0,S0-04,MET bounded,GDODR v1.0 and scope authorization,preparatory scope only
+S0-G0,S0-05,PARTIAL,archive_identity.json and 01 matrix,outer bytes verified; member inventory failed
+S0-G0,S0-06,UNMET before dataset use,01 matrix and owner scope authorization,no dataset-specific rights
+S0-G0,S0-07,UNMET,07_RISK_AND_CONFLICT_REGISTER_v2.csv and PA-00B-016 v3,material conflicts open
+S0-G0,S0-08,MET bounded,workspace task context,third-party custody absent
+S0-G0,S0-09,CONFLICTED,09_S0G0_DECISION_RECORD_v2.md vs PA-00B-S0G0-DEC-2026-10-26 v3.0,competent successor reconciliation absent
+G0,G0-1,MET bounded,current owner instruction,documentary task only
+G0,G0-2,UNMET,archive_identity.json and PA-00B-016 v3,exact source authority conflict
+G0,G0-3,PARTIAL,matrix_inventory.json,174 IDs but source bindings unresolved
+G0,G0-4,UNMET,git status exit 128 and no root snapshot manifest,no repository/snapshot revision
+G0,G0-5,PARTIAL,PA-00B-012/013 reports and conflict register,contradictory decisions preserved
+G0,G0-6,UNMET,member inventory absent,reproducible baseline incomplete

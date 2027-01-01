@@ -1,0 +1,15 @@
+ID,Type,Status,Description,Dependency_or_impact,Proposed_owner_role,Next_action,Acceptance_criteria
+R-01,Risk,OPEN,PA-00D phase authority unclear,Formal entry/acceptance unsupported,Owner/roadmap authority,Confirm exact Roadmap authorization,Attributable decision binds clause scope and authority
+R-02,Risk,OPEN,PA-00C blockers may be mistakenly treated as closed,Downstream readiness and source authority,Competent PA-00C authorities,Preserve existing status and resolve separately,No inferred closure; separate attributable decisions
+R-03,Risk,OPEN,Proposed workflow mistaken as active control,Unauthorized action,Change-process owner,Review and approve proposal,Adoption decision and controlled version
+R-04,Risk,OPEN,Role boundaries without named appointments,Unreviewed/self-authorized work,Owner and control owners,Name scoped qualified role holders,Records show competence scope conflict and authority
+R-05,Risk,OPEN,Roadmap text extraction unavailable,PA-00D clause/criteria may be missed,Source custodian,Provide readable exact text or extraction tool,Exact text tied to approved bytes and clause locators
+R-06,Risk,OPEN,Manifest integrity does not prove semantics,False acceptance,Independent reviewer,Review content separately,Review scope findings and disposition recorded
+D-01,Dependency,OPEN,Competent Roadmap/phase decision,Needed before formal PA-00D entry,Owner/roadmap authority,Resolve R-01,Exact phase scope and criteria bound
+D-02,Dependency,OPEN,PA-00C source authority and predecessor disposition,Required for dependent work,Relevant competent authorities,Resolve under PA-00C work packages,Attributable decisions preserve conflicts/history
+D-03,Dependency,OPEN,S0-G0 then separate G0 dispositions,Canonical prerequisites,Competent gate authorities,Review in required order,Distinct criterion-level dispositions
+D-04,Dependency,OPEN,GAP-07/WP-00 and data/candidate/environment rights,Before dependent implementation or data use,Resource/data owners and candidate custodian,Resolve scope rights and candidate baseline,Permission and acceptance records bind exact scope
+D-05,Dependency,OPEN,Competent reviewer/acceptor/change process appointments,Before adoption or acceptance,Owner/delegated authority,Appoint and record roles,Competence scope and independence recorded
+WP-01,PROPOSED,NOT_AUTHORIZED,Review exact Roadmap PA-00D text and disposition,Depends D-01,Owner/roadmap authority,Bind extracted text to DOCX hash and decide phase status,Clause locators and attributable decision; no inferred approval
+WP-02,PROPOSED,NOT_AUTHORIZED,Review and approve/revise proposed ECR and evidence templates,Depends D-01 and D-05,Change-process owner,Independent documentary review and decision,Versioned adoption or rejection with findings
+WP-03,PROPOSED,NOT_AUTHORIZED,Resolve PA-00C predecessors and dependencies,Depends D-02 to D-04,Competent PA-00C authorities,Use separately scoped packages,Source/gate/rights/candidate dispositions evidenced

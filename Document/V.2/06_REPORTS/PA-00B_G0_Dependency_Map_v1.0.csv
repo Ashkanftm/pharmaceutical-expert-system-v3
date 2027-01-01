@@ -1,0 +1,9 @@
+ID,Predecessor,Successor_or_Action,Dependency,Exit_Evidence,Scope_Status
+SEQ-01,S0-G0 PASS/EXIT,D1 Exact source authority decision,S0-G0 already exited; G0 entry only,Existing final disposition,Completed prerequisite only
+SEQ-02,D1,D2 Successor inventory/register and source snapshot,Exact source/member authority decision,Complete inventory with hashes lineage authority and snapshot identity,Proposed documentary
+SEQ-03,D1,D3 174-clause extraction and traceability,Authorized exact Catalog source,174 exact source-bound rows with applicability mappings and evidence,Proposed documentary
+SEQ-04,D1,D4 Repository/reproducibility baseline,Authorized repository/archive made available,Revision or snapshot; file inventory; dependency runtime toolchain environment,Proposed documentary
+SEQ-05,D2,D5 Historical manifest reconciliation,Intended current artifact set established,Provenance review and verified authorized successor manifest,Proposed documentary
+SEQ-06,D3+D4+D5,D6 Integrated G0 criterion package,Source traceability repository and integrity evidence complete,Criterion evidence map with gaps and risk,Proposed documentary
+SEQ-07,D6,D7 Authorized G0 decision,Competent decision authority and any proportionate review recorded,Explicit bounded human G0 disposition and permitted next action,Proposed decision; no auto-progression
+SEQ-08,G0 PASS,D8 G1 entry,Only after explicit G0 exit and separate authorization,G1 entry evidence and scope authority,Not authorized now

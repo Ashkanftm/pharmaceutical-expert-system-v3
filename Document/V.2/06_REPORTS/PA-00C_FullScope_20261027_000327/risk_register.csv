@@ -1,0 +1,9 @@
+﻿Risk_ID,Risk,Status,Evidence,Mitigation,Boundary
+R-01,Wrong archive selection corrupts baseline,OPEN,Distinct archive hashes and member differences,Wait for authority binding,No archive selected
+R-02,Gate order/status misrepresented,OPEN,Historical status conflict and GDODR,Competent S0-G0 then G0 review,No gate passed
+R-03,Fabricated target IDs or mappings,OPEN,Nine candidates unresolved,Require exact authorized set and method,No IDs or scores fabricated
+R-04,Dataset use exceeds rights,OPEN,No rights assessed,Dataset-specific permission before use,No dataset accessed
+R-05,Inventory mistaken for accepted candidate baseline,OPEN,No Git candidate dependency/test baseline,Define and accept WP-00,No feature work
+R-06,Historical records overwritten,MITIGATED,No prior files touched,Preserve append-only evidence,PA-00B remains closed
+R-07,Tool execution access limits,OPEN,PowerShell shim and py launcher failures,Use safe alternate invocation and report limits,No policy changes
+R-08,Permission inferred from Supervisor configuration,OPEN,Allowed roots config and root ACL only,Obtain effective permission decision,No protected access inferred

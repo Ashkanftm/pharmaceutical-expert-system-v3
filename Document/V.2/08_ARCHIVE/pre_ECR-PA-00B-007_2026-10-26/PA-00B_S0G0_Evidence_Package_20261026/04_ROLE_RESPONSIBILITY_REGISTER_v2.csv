@@ -1,0 +1,8 @@
+﻿Role,Named_Person,Scope_and_Responsibility,Authority_or_Appointment_Evidence,Qualification_or_Conflict_Evidence,Status
+Owner/delegating principal,Owner (identity not restated),Delegated bounded PA-00B S0-G0 decision authority to Professor,Explicit current user instruction 2026-10-26,Not applicable to delegating act,DELEGATION RECORDED
+Preparer,Professor (AI task agent),Prepare package and documentary assessment,Current task instruction,Not independent assessor; no human qualification claim,ASSIGNED FOR TASK
+S0-G0 decision recorder/decider,Professor,Decide and record S0-G0 within PA-00B scope under approved criteria and gate order,Explicit current owner delegation,Decision must follow evidenced criteria; no pass inferred,DELEGATED BOUNDED AUTHORITY
+Independent qualified assessor,UNASSIGNED,Independently assess all criteria and evidence,No specific appointment,No competence/conflict/access evidence supplied,OPEN BLOCKER
+Security/privacy/data-rights specialist reviewer,UNASSIGNED,Review applicable security privacy rights and residual risks,Request only; no appointment,No specialist competence/conflict evidence supplied,OPEN AS REQUIRED
+Resource owner/permission grantor,UNVERIFIED / UNASSIGNED,Identify resource boundary and grant/deny scoped access,No owner identity or grant verified,Effective permissions only partly inspected; no grant evidence,OPEN BLOCKER
+Evidence custodian,UNASSIGNED,Maintain evidence provenance access integrity and custody,No appointment,No custody/access procedure evidence,OPEN

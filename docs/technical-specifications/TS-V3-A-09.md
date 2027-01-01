@@ -1,0 +1,1 @@
+# Superseded draft — TS-V3-A-09  This per-component draft is superseded by [TS-V3-COMPONENTS-A03-A17.md](TS-V3-COMPONENTS-A03-A17.md), which is the canonical specification for TS-V3-A-09. Retained for authoring history; do not use as current specification.

@@ -1,0 +1,698 @@
+﻿[
+    {
+        "Original_Matrix_ID":  "L01-S01-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=3); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S01-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S01-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S01-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=2); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S01-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=2); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S01-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=2); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S02-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S03-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S03-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S03-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S03-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C07",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S04-C08",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C07",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S05-C08",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C07",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S06-C08",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S07-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S08-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S08-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S08-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S08-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S08-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S09-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S09-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S09-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S09-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S09-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S10-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C07",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S11-C08",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S12-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S12-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S12-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S12-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S12-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S13-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S13-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S13-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S13-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S14-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S14-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S14-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S14-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S14-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S15-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S15-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S15-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S15-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L01-S15-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S01-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S01-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S01-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S01-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S02-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S02-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S02-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S02-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S03-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S03-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S03-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S03-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S03-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S04-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S04-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S04-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S04-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S05-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S05-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S05-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S05-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C06",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S06-C07",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S07-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S07-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S07-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S07-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S08-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S08-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S08-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S08-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S09-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S09-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S09-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S09-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S10-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S10-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S10-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L02-S10-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S01-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S01-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S01-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S01-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S02-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S02-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S02-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S02-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S03-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S03-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S03-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S03-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S04-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S04-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S04-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S04-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S05-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S05-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S05-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S05-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S06-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S06-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S06-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S06-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S07-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S07-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S07-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S07-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S08-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S08-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S08-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S08-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S09-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S09-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S09-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S09-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=2, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S10-C01",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S10-C02",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S10-C03",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S10-C04",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    },
+    {
+        "Original_Matrix_ID":  "L03-S10-C05",
+        "Original_Matrix_Text":  "UNRESOLVED: exact full-text binding not confirmed (matches=0, source headings=1); closure: independently inspect member paragraphs and reconcile text"
+    }
+]

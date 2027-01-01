@@ -1,0 +1,8 @@
+ID,Finding,Evidence,Impact,Current_Status,Required_Closure
+CON-SRC-01,PA-00A selects 584 while APR binds approval to 090,PA-00A derived archive disposition; sidecar; verification JSON; archive hashes,Controlling source authority unclear,OPEN,Competent owner decision binding exact bytes and approval scope
+CON-STATUS-01,PA-00B-012 HOLD conflicts with PA-00B-013 PASS,Decision records; DCR-014; DCR-015,Current G0 status cannot be replaced by this task,OPEN,Competent gate authority records a successor decision
+CON-CAT-01,Catalog v0.9 self-label conflicts with v1.0 package register,Member content; package version register,Version/applicability ambiguity,OPEN,Source authority determines controlling register and applicability
+GAP-TRACE-01,174 row exact wording comparison not resolved,Matrix v1.6; row comparison v3.0,No wording-difference count or acceptance possible,OPEN,Resolve source authority and occurrence policy then review all rows
+GAP-WP00-01,No Git repository or candidate revision in target/workspace root,Git status exit 128; no candidate/dependency manifest,WP-00 incomplete,Authorized owner supplies scope-bound candidate and dependencies
+GAP-S0G0-01,Prior S0-G0 records conflict in status/reliance; no new authority review,Package history; DCR-015,Precondition for G0 needs competent review,OPEN,Competent system-governance authority confirms criterion-level status
+GAP-07,No dataset used; rights not assessed or asserted,Task scope,Data-use criterion remains conditional,PROPOSED N/A ONLY,Competent authority documents no-data scope and triggers if applicable

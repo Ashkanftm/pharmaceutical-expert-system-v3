@@ -1,0 +1,10 @@
+ID,Source_locator,Criterion,Status,Evidence,Gap,Next_action
+D-01,"PA-00C Entry WP: Preconditions 2; Exit decision boundary",Roadmap expressly authorizes phase and scope,criteria,PENDING,"Entry WP says planned unless listed/approved; Roadmap extraction unavailable",No clause-level authorization or criteria,Competent authority confirms clause or approves roadmap change
+D-02,"GDODR canonical order; PA-00C Entry WP preconditions",Prerequisite decisions and dependencies satisfied in order,OPEN_HOLD,"PA-00C records preserve unresolved blockers","PA-00C closure; S0-G0/G0; archive and WP-00 gaps unresolved",Resolve through competent attributable decisions
+D-03,"GDODR gate evidence; this package",Bound PA-00D scope and criteria,PROPOSED,"Documentary package scope only",No approved criteria baseline,Approve scope and criterion set
+D-04,"PA-00C Addendum section 7; DCR-PA-00C-001",Controlled ECR/DCR process,PROPOSED,"Workflow proposal included",No adoption decision,Competent authority review and approval
+D-05,"Delegated Readiness Requirements sections 2,6-8; GDODR",Evidence identity provenance status and failure retention,PROPOSED,"Convention and template included",Not appointed or adopted,Approve convention and custodian
+D-06,"Delegated Readiness Requirements section 4",Separate ownership access process authorization protected-control authority,PARTIAL,"Role matrix included",No appointments qualifications or grants,Name scoped qualified role holders
+D-07,"PA-00C Addendum section 8; Entry WP",Open risks dependencies and bounded next packages,PARTIAL,"Registers and packages included",Predecessor blockers remain,Assign owners and authorize scoped packages
+D-08,"Execution log and receipt",Artifact identities re-read and checked,VERIFIED_IDENTITY_ONLY,"Manifest receipt",Semantic review not established,Independent review if appointed
+D-09,"GDODR no implicit pass; Entry WP exit boundary",Acceptance and next authorization evidenced,NOT_MET,"No approval or acceptance record",No appointed acceptor or phase authorization,Hold pending decision

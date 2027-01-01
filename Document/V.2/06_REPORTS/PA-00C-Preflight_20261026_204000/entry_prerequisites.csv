@@ -1,0 +1,9 @@
+ID,Prerequisite,Status,Evidence,Remaining_action,Formal_entry_effect
+P-01,Controlling archive and approved member scope,OPEN - HOLD,"090 and 584 outer identities differ; PA-00A/PA-00B lineage conflicts",Competent source authority binds exact archive and member approval scope,Blocks
+P-02,S0-G0 disposition in canonical order,NOT PASSED FOR PROGRESSION,"Roadmap v1.7 and GDODR v1.0 sequence S0-G0 before G0; S0-G0 v2 says NOT PASSED",Competent governance authority reviews evidence and records disposition,Blocks
+P-03,Current G0 disposition,UNRESOLVED - HOLD,"PA-00B-012 HOLD and PA-00B-013 PASS conflict; historical selection not current gate evidence",After P-02 competent gate authority assesses G0,Blocks
+P-04,Authoritative nine-ID traceability scope and mappings,NOT IDENTIFIED,"Matrix v1.6 has 174 rows; source binding unresolved; prior Phase A evidence lacks exact candidates",Custodian supplies authoritative IDs/candidates after P-01,Blocks
+P-05,GAP-07 rights/scope,OPEN - CONDITIONAL,"Prior bounded WP used no dataset; no data rights claimed",Competent authority records bounded no-data scope or dataset-specific rights before use,Blocks affected data work
+P-06,WP-00 executable baseline and acceptance,PARTIAL - NOT ACCEPTED,"No root repo, application candidate, applicable dependency baseline, harness or acceptance found",Supply authorized candidate/revision and complete reproducible WP-00 evidence,Blocks
+P-07,Explicit PA-00C entry authorization,NOT ESTABLISHED,"Existing entry plan/closure state not start authorization; current task permits only preflight",Competent owner issues separate dated scope/resource/role/output authorization,Blocks
+P-08,Effective permissions and required reviewer appointments,UNKNOWN,"No ACL/resource permission or current independent reviewer evidence verified",Competent control owner provides evidence where required,Blocks as applicable

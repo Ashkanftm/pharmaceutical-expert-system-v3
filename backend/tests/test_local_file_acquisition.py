@@ -93,6 +93,49 @@ class LocalFileAcquisitionTests(unittest.TestCase):
                         media_type="text/plain",
                     )
 
+    def test_rejects_actual_same_size_file_mutation_during_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.txt"
+            path.write_bytes(b"original")
+            original_open = Path.open
+
+            class _MutatingHandle:
+                def __init__(self, handle):
+                    self.handle = handle
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_args):
+                    self.handle.close()
+
+                def fileno(self):
+                    return self.handle.fileno()
+
+                def read(self, size):
+                    content = self.handle.read(size)
+                    with original_open(path, "r+b") as writer:
+                        writer.seek(0)
+                        writer.write(b"mutated!")
+                        writer.flush()
+                    return content
+
+            def patched_open(selected, mode="r", *args, **kwargs):
+                handle = original_open(selected, mode, *args, **kwargs)
+                if selected == path and mode == "rb":
+                    return _MutatingHandle(handle)
+                return handle
+
+            with patch.object(Path, "open", new=patched_open):
+                with self.assertRaisesRegex(ValueError, "changed or was interrupted"):
+                    acquire_local_file(
+                        path=path,
+                        allowed_root=root,
+                        source_id="fixture:mutating-file",
+                        version="v1",
+                        media_type="text/plain",
+                    )
     def test_local_html_structural_acquisition_preserves_original_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

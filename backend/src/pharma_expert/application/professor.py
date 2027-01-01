@@ -201,8 +201,7 @@ class Professor:
                     len(task.acceptance_checks),
                 )
             elif any(
-                dependency not in dependency_satisfied
-                for dependency in task.depends_on
+                dependency not in dependency_satisfied for dependency in task.depends_on
             ):
                 failed_dependencies = tuple(
                     dependency

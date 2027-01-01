@@ -683,6 +683,42 @@ class PdfSourceTests(unittest.TestCase):
                 len(reopened.source_page_chunks("resource:resume", "v1")), 3
             )
 
+    def test_resumable_ingestion_rejects_invalid_request_before_repository_access(
+        self,
+    ):
+        class _UntouchedRepository:
+            def __getattr__(self, name):
+                raise AssertionError(f"repository was accessed before validation: {name}")
+
+        repository = _UntouchedRepository()
+        content = make_pdf(("validation fixture",))
+        valid = {
+            "repository": repository,
+            "source_id": "resource:validation",
+            "version": "v1",
+            "acquired_at": "2026-12-22T00:00:00Z",
+            "content": content,
+        }
+
+        for batch_size in (True, False, 1.5, "2", 0, 501):
+            with self.subTest(batch_size=batch_size):
+                with self.assertRaisesRegex(ValueError, "batch_size"):
+                    ingest_pdf_resumable(**valid, batch_size=batch_size)
+
+        invalid_requests = (
+            ({"source_id": "invalid identifier"}, ValueError),
+            ({"version": " v1 "}, ValueError),
+            ({"acquired_at": "2026-12-22T00:00:00"}, ValueError),
+            ({"acquired_at": None}, ValueError),
+            ({"content": None}, PdfIngestionError),
+            ({"content": b""}, PdfIngestionError),
+        )
+        for overrides, error_type in invalid_requests:
+            with self.subTest(overrides=overrides):
+                request = {**valid, **overrides}
+                with self.assertRaises(error_type):
+                    ingest_pdf_resumable(**request)
+
     def test_page_iterator_reports_bounded_range_in_document_order(self):
         content = make_pdf(("first", "", "third"))
         outcomes = tuple(

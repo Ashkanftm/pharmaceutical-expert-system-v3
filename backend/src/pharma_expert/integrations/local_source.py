@@ -50,6 +50,12 @@ class SourceArtifact:
 
 @dataclass(frozen=True, slots=True)
 class SourceChunk:
+    """Stable parsed chunk with UTF-8 byte offsets in its parser text scope.
+
+    PDF chunk offsets are page-local and identified by the ``page:<n>`` locator;
+    other parsers emit offsets in their source-level extracted-text coordinate space.
+    """
+
     id: str
     source_id: str
     source_version: str

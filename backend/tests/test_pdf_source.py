@@ -469,6 +469,8 @@ class PdfSourceTests(unittest.TestCase):
                         repository.source_page_counts("resource:leases", "v1"),
                         {"extracted": 1},
                     )
+
+
     def test_stale_token_rolls_back_entire_multi_page_batch(self):
         with tempfile.TemporaryDirectory() as directory:
             content = make_pdf(("first", "second"))

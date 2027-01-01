@@ -99,9 +99,7 @@ class RoutePolicyTests(unittest.TestCase):
         result = select_route(policy(), routes)
         self.assertEqual(result.status, RouteSelectionStatus.NO_ELIGIBLE_ROUTE)
         self.assertIsNone(result.selected_route)
-        self.assertTrue(
-            all(item.reasons for item in result.rejections)
-        )
+        self.assertTrue(all(item.reasons for item in result.rejections))
 
     def test_cancellation_requirement_filters_routes_without_support(self):
         result = select_route(
@@ -109,7 +107,9 @@ class RoutePolicyTests(unittest.TestCase):
             (route("no-cancel", cost="0.10", cancellation=False),),
         )
         self.assertEqual(result.status, RouteSelectionStatus.NO_ELIGIBLE_ROUTE)
-        self.assertIn("route does not support required cancellation", result.rejections[0].reasons)
+        self.assertIn(
+            "route does not support required cancellation", result.rejections[0].reasons
+        )
 
     def test_no_eligible_route_is_explicit_and_has_no_selected_route(self):
         result = select_route(

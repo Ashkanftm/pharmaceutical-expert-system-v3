@@ -27,6 +27,7 @@ class RetrievalHit:
     text: str
     matched_terms: tuple[str, ...]
     score: int
+
     @property
     def content_trust(self) -> Literal["untrusted_source_data"]:
         return "untrusted_source_data"

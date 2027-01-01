@@ -1323,6 +1323,8 @@ class SQLiteAssessmentRepository:
             raise ValueError("persisted raw artifact differs from artifact content")
         source_factory = cast(_SourceFactory, local_source.IngestedSource)
         source = source_factory(artifact, chunks, diagnostics, raw_artifact)
+        if not load_content:
+            return source, row["predecessor_version"]
         if (
             artifact.media_type == "application/pdf"
             and include_page_chunks

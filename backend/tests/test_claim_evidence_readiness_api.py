@@ -99,6 +99,39 @@ class ClaimEvidenceReadinessApiTests(unittest.TestCase):
         self.assertIn("source_authority", result["evidence"][0]["unknown_criteria"])
         self.assertIn("source_currency", result["evidence"][0]["unknown_criteria"])
 
+    def test_mismatched_registered_source_metadata_blocks_readiness(self):
+        cases = (
+            ("v2", self.digest, "line:1", False),
+            ("v1", "0" * 64, "line:1", False),
+            ("v1", self.digest, "line:99", False),
+            ("v1", self.digest, "line:1", True),
+        )
+        for version, digest, locator, withdrawn in cases:
+            with self.subTest(version=version, locator=locator, withdrawn=withdrawn):
+                if withdrawn:
+                    self.app.state.source_registry.withdraw(
+                        "science:readiness-1", "v1", reason="withdrawn"
+                    )
+                payload = self.payload("science:readiness-1")
+                provenance = payload["evidence_records"][0]["provenance"]
+                provenance["source_version"] = version
+                provenance["source_digest"] = digest
+                provenance["locator"] = locator
+                response = self.client.post(
+                    "/api/v1/professor/execute",
+                    json={
+                        "command_id": f"readiness-binding-{version}-{locator}",
+                        "capability_id": "claim_evidence_readiness_review",
+                        "operation": "review",
+                        "data_class": "synthetic",
+                        "payload": payload,
+                    },
+                )
+                self.assertEqual(response.status_code, 200)
+                result = response.json()["result"]
+                self.assertEqual(result["readiness"], "blocked")
+                self.assertEqual(result["unqualified_evidence_ids"], ["e-1"])
+
     def test_unregistered_source_blocks_claim_assessment_readiness(self):
         response = self.execute("readiness-2", "science:missing")
         self.assertEqual(response.status_code, 200)

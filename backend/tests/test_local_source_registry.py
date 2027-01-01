@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from pharma_expert.integrations import (
     LocalSourceRegistry,
@@ -329,6 +330,29 @@ class LocalSourceRegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "integrity validation"):
             registry.register(forged)
         self.assertEqual(registry.list_versions("resource:registered"), ())
+
+    def test_registration_rejects_invalid_chunk_offsets_and_duplicate_locators(self):
+        valid = source("v1", b"first line\nsecond line")
+        first, second = valid.chunks
+        invalid_offset = replace(first, byte_start=-1)
+        duplicate_locator = replace(second, locator=first.locator)
+        duplicate_ordinal = replace(second, ordinal=first.ordinal)
+        overlapping_offset = replace(
+            second, byte_start=first.byte_start, byte_end=first.byte_end
+        )
+
+        for chunks in (
+            (invalid_offset, second),
+            (first, duplicate_locator),
+            (first, duplicate_ordinal),
+            (first, overlapping_offset),
+        ):
+            with self.subTest(chunks=chunks):
+                forged = valid.__class__(
+                    valid.artifact, chunks, valid.diagnostics, valid.raw_artifact
+                )
+                with self.assertRaisesRegex(ValueError, "integrity validation"):
+                    LocalSourceRegistry().register(forged)
 
     def test_versions_for_different_sources_do_not_share_predecessors(self):
         registry = LocalSourceRegistry()

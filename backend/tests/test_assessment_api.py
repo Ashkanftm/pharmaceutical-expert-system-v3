@@ -56,8 +56,6 @@ class AssessmentApiTests(unittest.TestCase):
     def test_versioned_fastapi_endpoint_and_openapi_schema(self) -> None:
         from fastapi.testclient import TestClient
 
-        from pharma_expert.api.app import create_app
-
         client = TestClient(_authorized_app())
         status = client.get("/api/v1/status")
         self.assertEqual(status.status_code, 200)
@@ -132,8 +130,6 @@ class AssessmentApiTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
 
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
         from pharma_expert.composition import compose_local_assessment
 
         with TemporaryDirectory() as directory:
@@ -165,8 +161,6 @@ class AssessmentApiTests(unittest.TestCase):
 
     def _assert_assessment_errors(self, runtime) -> None:
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
 
         client = TestClient(_authorized_app(runtime))
         payload = {
@@ -214,8 +208,6 @@ class AssessmentApiTests(unittest.TestCase):
 
         from fastapi.testclient import TestClient
 
-        from pharma_expert.api.app import create_app
-
         application = _authorized_app()
         with self.assertLogs("pharma_expert.api", level="INFO") as captured:
             with TestClient(application) as client:
@@ -255,8 +247,6 @@ class AssessmentApiTests(unittest.TestCase):
         import json
 
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
         from pharma_expert.infrastructure.logging import JsonFormatter
 
         application = _authorized_app()
@@ -303,8 +293,6 @@ class AssessmentApiTests(unittest.TestCase):
 
     def test_storage_unavailable_is_a_retryable_dependency_error(self) -> None:
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
         from pharma_expert.composition import LocalAssessmentRuntime
         from pharma_expert.infrastructure import StorageUnavailableError
 
@@ -341,8 +329,6 @@ class AssessmentApiTests(unittest.TestCase):
     def test_rejects_oversized_request_before_parsing(self) -> None:
         from fastapi.testclient import TestClient
 
-        from pharma_expert.api.app import create_app
-
         response = TestClient(_authorized_app()).post(
             "/api/v1/assessments",
             content=b"x" * 1_048_577,
@@ -361,8 +347,6 @@ class AssessmentApiTests(unittest.TestCase):
         self,
     ) -> None:
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
 
         def body():
             for _ in range(17):
@@ -421,8 +405,6 @@ class AssessmentApiTests(unittest.TestCase):
 
     def test_untrusted_request_id_is_replaced_with_safe_generated_id(self) -> None:
         from fastapi.testclient import TestClient
-
-        from pharma_expert.api.app import create_app
 
         response = TestClient(_authorized_app()).get(
             "/health/live", headers={"X-Request-ID": "bad\ninjected"}

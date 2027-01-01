@@ -761,6 +761,7 @@ class PdfSourceTests(unittest.TestCase):
             ({"acquired_at": None}, ValueError),
             ({"content": None}, PdfIngestionError),
             ({"content": b""}, PdfIngestionError),
+            ({"content": b"%PDF-1.4 broken"}, PdfIngestionError),
         )
         for overrides, error_type in invalid_requests:
             with self.subTest(overrides=overrides):

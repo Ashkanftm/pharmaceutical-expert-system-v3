@@ -307,6 +307,38 @@ class SQLiteRepositoryTests(unittest.TestCase):
                 4,
             )
 
+    def test_schema_v3_migrates_pdf_page_text_length_column(self):
+        import sqlite3
+        from contextlib import closing
+
+        SQLiteAssessmentRepository(self.database)
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            connection.execute(
+                "ALTER TABLE source_page_state RENAME TO source_page_state_v4"
+            )
+            connection.execute(
+                "CREATE TABLE source_page_state ("
+                "source_id TEXT NOT NULL, version TEXT NOT NULL, "
+                "page_number INTEGER NOT NULL, parser_version TEXT NOT NULL, "
+                "status TEXT NOT NULL, locator TEXT NOT NULL, "
+                "diagnostics_json TEXT NOT NULL, processed_at TEXT NOT NULL, "
+                "lease_token TEXT, lease_expires_at REAL, "
+                "PRIMARY KEY(source_id, version, page_number), "
+                "FOREIGN KEY(source_id, version) "
+                "REFERENCES source_versions(source_id, version))"
+            )
+            connection.execute("DROP TABLE source_page_state_v4")
+            connection.execute("UPDATE schema_version SET version=3 WHERE singleton=1")
+
+        migrated = SQLiteAssessmentRepository(self.database)
+        with closing(sqlite3.connect(self.database)) as connection:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(source_page_state)")}
+            version = connection.execute(
+                "SELECT version FROM schema_version WHERE singleton=1"
+            ).fetchone()[0]
+        self.assertIn("text_byte_length", columns)
+        self.assertEqual(version, 4)
+        self.assertIsNotNone(migrated)
     def test_duplicate_ids_are_rejected(self):
         repository = SQLiteAssessmentRepository(self.database)
         item = evidence("e-1")

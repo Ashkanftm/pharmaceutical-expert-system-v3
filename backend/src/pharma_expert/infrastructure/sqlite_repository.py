@@ -1068,9 +1068,7 @@ class SQLiteAssessmentRepository:
             )
             or set(page_text_byte_lengths) != page_numbers
             or any(
-                not isinstance(length, int)
-                or isinstance(length, bool)
-                or length < 0
+                not isinstance(length, int) or isinstance(length, bool) or length < 0
                 for length in page_text_byte_lengths.values()
             )
         ):
@@ -1535,7 +1533,9 @@ class SQLiteAssessmentRepository:
                         ingestion[1],
                     )
                     return (
-                        source_factory(artifact, stored_chunks, diagnostics, raw_artifact),
+                        source_factory(
+                            artifact, stored_chunks, diagnostics, raw_artifact
+                        ),
                         row["predecessor_version"],
                     )
         try:

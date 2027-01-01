@@ -244,6 +244,7 @@ def ingest_local_pdf(
     declared_source_class: str = "scientific",
     max_bytes: int = _MAX_PDF_BYTES,
     max_pages: int = _MAX_PDF_PAGES,
+    ocr_adapter: object | None = None,
 ) -> IngestedSource:
     """Extract PDF text through the shared bounded PDF parser."""
     if not isinstance(content, bytes) or not content:
@@ -289,4 +290,5 @@ def ingest_local_pdf(
         declared_source_class=declared_source_class,
         max_bytes=max_bytes,
         max_pages=max_pages,
+        ocr_adapter=ocr_adapter,
     ).source

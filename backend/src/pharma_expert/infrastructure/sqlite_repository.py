@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import sqlite3
 import time
@@ -43,6 +44,15 @@ from pharma_expert.infrastructure.scientific_record_codec import (
 from pharma_expert.infrastructure.scientific_record_codec import (
     encode_value as _encode,
 )
+
+
+def _is_finite_timestamp(value: object) -> bool:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _is_source_descendant(
@@ -917,14 +927,18 @@ class SQLiteAssessmentRepository:
         now: float | None = None,
     ) -> tuple[tuple[int, str], ...]:
         """Atomically lease pending/failed pages to one ingestion worker."""
-        if not 1 <= limit <= 500:
+        if (
+            not isinstance(limit, int)
+            or isinstance(limit, bool)
+            or not 1 <= limit <= 500
+        ):
             raise ValueError("page batch limit must be from 1 to 500")
         duration = self._PAGE_LEASE_SECONDS if lease_seconds is None else lease_seconds
         if not isinstance(duration, int) or isinstance(duration, bool) or duration < 1:
             raise ValueError("lease_seconds must be a positive integer")
         claimed_at = time.time() if now is None else now
-        if not isinstance(claimed_at, (int, float)) or isinstance(claimed_at, bool):
-            raise ValueError("now must be a numeric Unix timestamp")
+        if not _is_finite_timestamp(claimed_at):
+            raise ValueError("now must be a finite numeric Unix timestamp")
 
         def operation(connection: sqlite3.Connection) -> tuple[tuple[int, str], ...]:
             rows = connection.execute(
@@ -974,8 +988,8 @@ class SQLiteAssessmentRepository:
         if not isinstance(duration, int) or isinstance(duration, bool) or duration < 1:
             raise ValueError("lease_seconds must be a positive integer")
         renewed_at = time.time() if now is None else now
-        if not isinstance(renewed_at, (int, float)) or isinstance(renewed_at, bool):
-            raise ValueError("now must be a numeric Unix timestamp")
+        if not _is_finite_timestamp(renewed_at):
+            raise ValueError("now must be a finite numeric Unix timestamp")
 
         def operation(connection: sqlite3.Connection) -> None:
             for page_number, token in lease_tokens.items():
@@ -1024,8 +1038,8 @@ class SQLiteAssessmentRepository:
         if set(lease_tokens) != {page_number for page_number, *_ in pages}:
             raise ValueError("lease tokens must match the page batch exactly")
         committed_at = time.time() if now is None else now
-        if not isinstance(committed_at, (int, float)) or isinstance(committed_at, bool):
-            raise ValueError("now must be a numeric Unix timestamp")
+        if not _is_finite_timestamp(committed_at):
+            raise ValueError("now must be a finite numeric Unix timestamp")
 
         def operation(connection: sqlite3.Connection) -> None:
             for page_number, status, diagnostics, chunks in pages:

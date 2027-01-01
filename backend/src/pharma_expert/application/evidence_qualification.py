@@ -63,6 +63,7 @@ class EvidenceQualificationReport:
     policy_version: str
     method_version: str
     source_uri: str
+    registered_source_id: str | None
     source_version: str | None
     source_digest: str | None
     locator: str | None
@@ -131,6 +132,7 @@ def qualify_evidence_candidate(
     proposition: str,
     *,
     source_content: str | None = None,
+    trusted_source_id: str | None = None,
     trusted_source_digest: str | None = None,
     trusted_source_status: str | None = None,
     trusted_source_locators: tuple[str, ...] | None = None,
@@ -154,6 +156,10 @@ def qualify_evidence_candidate(
         raise TypeError("source_content must be text when supplied")
     if trusted_source_digest is not None and not isinstance(trusted_source_digest, str):
         raise TypeError("trusted_source_digest must be text when supplied")
+    if trusted_source_id is not None and (
+        not isinstance(trusted_source_id, str) or not trusted_source_id.strip()
+    ):
+        raise ValueError("trusted_source_id must be nonblank text when supplied")
     if trusted_source_status is not None and not isinstance(trusted_source_status, str):
         raise TypeError("trusted_source_status must be text when supplied")
     if trusted_source_locators is not None and (
@@ -216,7 +222,10 @@ def qualify_evidence_candidate(
         integrity_status = CriterionStatus.FAIL
         integrity_rationale = "Source digest is not a valid SHA-256 value."
     elif trusted_source_status is not None:
-        if trusted_source_status != "current":
+        if trusted_source_id is None:
+            integrity_status = CriterionStatus.FAIL
+            integrity_rationale = "The trusted source registry identity was not preserved."
+        elif trusted_source_status != "current":
             integrity_status = CriterionStatus.FAIL
             integrity_rationale = "The exact source version is not current in the trusted source registry."
         elif trusted_digest is None:
@@ -267,6 +276,9 @@ def qualify_evidence_candidate(
     if trusted_source_status is None:
         source_binding_status = CriterionStatus.UNKNOWN
         source_binding_rationale = "The evidence digest is not resolved against an immutable registered source artifact."
+    elif trusted_source_id is None:
+        source_binding_status = CriterionStatus.FAIL
+        source_binding_rationale = "The trusted source registry identity was not preserved."
     elif trusted_source_status != "current":
         source_binding_status = CriterionStatus.FAIL
         source_binding_rationale = "The exact source version is missing or not current in the trusted source registry."
@@ -358,6 +370,7 @@ def qualify_evidence_candidate(
         _POLICY_VERSION,
         _METHOD_VERSION,
         provenance.source_uri,
+        trusted_source_id,
         provenance.source_version,
         provenance.source_digest,
         provenance.locator,

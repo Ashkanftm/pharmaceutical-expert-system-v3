@@ -431,21 +431,53 @@ def ingest_pdf_resumable(
     ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> dict[str, object]:
     """Extract and checkpoint PDF pages through the SQLite repository."""
-    if not 1 <= batch_size <= 500:
-        raise ValueError("batch_size must be from 1 to 500")
-    if declared_source_class not in {"scientific", "synthetic_test"}:
+    # Validate the complete request before the first repository mutation.
+    # In particular, bool is an int subclass and must not be accepted as a
+    # page-batch size.
+    if (
+        not isinstance(batch_size, int)
+        or isinstance(batch_size, bool)
+        or not 1 <= batch_size <= 500
+    ):
+        raise ValueError("batch_size must be an integer from 1 to 500")
+    if not isinstance(declared_source_class, str) or declared_source_class not in {
+        "scientific",
+        "synthetic_test",
+    }:
         if declared_source_class == "patient":
             raise PatientSourceProcessingDisabledError(
                 "patient source processing is disabled pending verified technical controls"
             )
         raise ValueError("declared_source_class is unsupported")
-    if not content.startswith(b"%PDF-") or len(content) > MAX_PDF_BYTES:
+    if not isinstance(source_id, str) or not _SOURCE_ID.fullmatch(source_id):
+        raise ValueError("source_id must be a namespaced stable identifier")
+    if (
+        not isinstance(version, str)
+        or not version.strip()
+        or version != version.strip()
+    ):
+        raise ValueError(
+            "source version must be nonblank without surrounding whitespace"
+        )
+    if (
+        not isinstance(content, bytes)
+        or not content
+        or not content.startswith(b"%PDF-")
+        or len(content) > MAX_PDF_BYTES
+    ):
         raise PdfIngestionError("PDF is invalid or exceeds configured byte limit")
-    digest = hashlib.sha256(content).hexdigest()
-    parser_version = pdf_parser_version(ocr_adapter)
-    acquired = datetime.fromisoformat(acquired_at.replace("Z", "+00:00"))
+    if not isinstance(acquired_at, str):
+        raise ValueError("acquired_at must be a timezone-aware ISO-8601 timestamp")
+    try:
+        acquired = datetime.fromisoformat(acquired_at.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError(
+            "acquired_at must be a timezone-aware ISO-8601 timestamp"
+        ) from error
     if acquired.tzinfo is None or acquired.utcoffset() is None:
         raise ValueError("acquired_at must be timezone-aware ISO-8601")
+    digest = hashlib.sha256(content).hexdigest()
+    parser_version = pdf_parser_version(ocr_adapter)
     normalized = (
         acquired.astimezone(UTC)
         .isoformat(timespec="microseconds")

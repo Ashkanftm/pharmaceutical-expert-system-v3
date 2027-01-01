@@ -77,6 +77,7 @@ def review_claim_evidence_readiness(
         report.evidence_id
         for report in qualification_reports
         if report.evidence_id not in linked_ids
+        or report.proposition.strip() != claim.statement.strip()
         or (
             (evidence := evidence_by_id.get(report.evidence_id)) is not None
             and (

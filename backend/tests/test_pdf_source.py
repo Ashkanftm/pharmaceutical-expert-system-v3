@@ -117,6 +117,36 @@ def make_unicode_pdf(pages: tuple[str, ...], password: str | None = None) -> byt
 
 
 class PdfSourceTests(unittest.TestCase):
+    def test_resumable_ingestion_validates_request_before_repository_access(self):
+        content = make_pdf(("validation fixture",))
+
+        class UntouchedRepository:
+            def __getattr__(self, name):
+                raise AssertionError(f"repository accessed before validation: {name}")
+
+        invalid_requests = (
+            ({"batch_size": True}, ValueError, "batch_size"),
+            ({"batch_size": 1.5}, ValueError, "batch_size"),
+            ({"batch_size": 0}, ValueError, "batch_size"),
+            ({"source_id": "invalid source id"}, ValueError, "source_id"),
+            ({"version": " v1"}, ValueError, "version"),
+            ({"acquired_at": None}, ValueError, "timezone-aware"),
+            ({"acquired_at": "2026-12-22T00:00:00"}, ValueError, "timezone-aware"),
+            ({"content": None}, PdfIngestionError, "nonempty bytes"),
+            ({"content": b""}, PdfIngestionError, "nonempty bytes"),
+        )
+        for overrides, error_type, message in invalid_requests:
+            with self.subTest(overrides=overrides):
+                arguments = {
+                    "repository": UntouchedRepository(),
+                    "source_id": "resource:validation-fixture",
+                    "version": "v1",
+                    "acquired_at": "2026-12-22T00:00:00Z",
+                    "content": content,
+                }
+                arguments.update(overrides)
+                with self.assertRaisesRegex(error_type, message):
+                    ingest_pdf_resumable(**arguments)
     def test_utf8_offsets_normalization_and_page_local_vs_cumulative_paths(self):
         content = make_pdf(("ASCII", "ignored", "tail"))
         page_texts = ("  Aé中\r\nB🙂  ", "\r\n", "pré\rX")

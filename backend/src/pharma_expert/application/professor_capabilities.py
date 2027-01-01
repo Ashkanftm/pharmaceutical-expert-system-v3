@@ -1,6 +1,7 @@
 """Concrete, bounded capability handlers wired into the Professor runtime."""
 
 from collections.abc import Mapping
+from typing import cast
 
 from pharma_expert.application.claim_evidence_readiness import (
     review_claim_evidence_readiness,
@@ -78,6 +79,19 @@ def review_claim_evidence_readiness_capability(
     conflicts = payload.get("conflicts", ())
     qualification_reports = payload.get("qualification_reports")
     source_ids = payload.get("source_ids")
+    if source_ids is not None and (
+        not isinstance(source_ids, Mapping)
+        or any(
+            not isinstance(key, str)
+            or not isinstance(value, str)
+            or not value.strip()
+            for key, value in source_ids.items()
+        )
+    ):
+        raise TypeError("source_ids must map evidence IDs to nonblank source IDs")
+    typed_source_ids = (
+        cast(Mapping[str, str], source_ids) if source_ids is not None else None
+    )
     if not isinstance(claim, Claim):
         raise TypeError("claim must be a Claim")
     if not isinstance(evidence_records, tuple) or any(
@@ -102,7 +116,7 @@ def review_claim_evidence_readiness_capability(
             "qualification_reports must be a tuple of qualification reports"
         )
     report = review_claim_evidence_readiness(
-        claim, evidence_records, qualification_reports, conflicts, source_ids
+        claim, evidence_records, qualification_reports, conflicts, typed_source_ids
     )
     return {
         "claim_id": report.claim_id,

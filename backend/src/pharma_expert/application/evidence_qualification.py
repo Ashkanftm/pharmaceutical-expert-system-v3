@@ -244,7 +244,9 @@ def qualify_evidence_candidate(
             )
         elif trusted_source_status != "current":
             integrity_status = CriterionStatus.FAIL
-            integrity_rationale = "The exact source version is not active in the local source registry."
+            integrity_rationale = (
+                "The exact source version is not active in the local source registry."
+            )
         elif trusted_digest is None:
             integrity_status = CriterionStatus.FAIL
             integrity_rationale = (

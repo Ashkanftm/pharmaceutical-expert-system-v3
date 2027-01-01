@@ -1035,9 +1035,10 @@ class SQLiteAssessmentRepository:
         pages: tuple[tuple[int, str, tuple[str, ...], tuple[Any, ...]], ...],
         *,
         lease_tokens: dict[int, str],
+        page_text_byte_lengths: dict[int, int],
         now: float | None = None,
     ) -> None:
-        """Commit page outcomes only for live lease owners, atomically with chunks."""
+        """Commit page outcomes and normalized text lengths with their chunks."""
         if not pages:
             raise ValueError("page batch must not be empty")
         if any(
@@ -1049,8 +1050,16 @@ class SQLiteAssessmentRepository:
             raise ValueError("page numbers must be positive integers")
         if len({page_number for page_number, *_ in pages}) != len(pages):
             raise ValueError("page batch must not contain duplicate page numbers")
-        if set(lease_tokens) != {page_number for page_number, *_ in pages}:
+        page_numbers = {page_number for page_number, *_ in pages}
+        if set(lease_tokens) != page_numbers:
             raise ValueError("lease tokens must match the page batch exactly")
+        if set(page_text_byte_lengths) != page_numbers or any(
+            not isinstance(length, int)
+            or isinstance(length, bool)
+            or length < 0
+            for length in page_text_byte_lengths.values()
+        ):
+            raise ValueError("page text byte lengths must match the page batch")
         committed_at = time.time() if now is None else now
         if not _is_finite_timestamp(committed_at):
             raise ValueError("now must be a finite numeric Unix timestamp")
@@ -1140,11 +1149,12 @@ class SQLiteAssessmentRepository:
                     ),
                 )
                 connection.execute(
-                    "UPDATE source_page_state SET status=?, diagnostics_json=?, processed_at=?,lease_token=NULL,lease_expires_at=NULL WHERE source_id=? AND version=? AND page_number=?",
+                    "UPDATE source_page_state SET status=?, diagnostics_json=?, processed_at=?, text_byte_length=?, lease_token=NULL,lease_expires_at=NULL WHERE source_id=? AND version=? AND page_number=?",
                     (
                         status,
                         json.dumps(diagnostics),
                         datetime.now().astimezone().isoformat(),
+                        page_text_byte_lengths[page_number],
                         source_id,
                         version,
                         page_number,

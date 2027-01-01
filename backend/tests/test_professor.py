@@ -1,8 +1,10 @@
 import json
 import unittest
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from fastapi import Request, Response
 from fastapi.testclient import TestClient
 
 from pharma_expert.application import (
@@ -238,6 +240,40 @@ class ProfessorExecutionTests(unittest.TestCase):
             response.json()["result"]["record_id"], "experiment:professor-test"
         )
 
+    def test_http_execution_forwards_authenticated_request_context(self):
+        from pharma_expert.api.app import create_app
+
+        authorization = AllowTestAuthorization()
+        app = create_app(authorization_port=authorization)
+
+        @app.middleware("http")
+        async def attach_authenticated_context(
+            request: Request,
+            call_next: Callable[[Request], Awaitable[Response]],
+        ) -> Response:
+            request.state.principal_id = "principal:test-user"
+            request.state.authentication_mechanism = "test-authentication"
+            return await call_next(request)
+
+        client = TestClient(app)
+        encoded = json.loads(encode_scientific_record(sample_record()))
+        response = client.post(
+            "/api/v1/professor/execute",
+            json={
+                "command_id": "http-auth-context-1",
+                "capability_id": "scientific_record_completeness_review",
+                "operation": "review",
+                "data_class": "general_scientific",
+                "payload": {"record": encoded, "required_inputs": ["yield"]},
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(authorization.requests), 1)
+        self.assertEqual(authorization.requests[0].principal_id, "principal:test-user")
+        self.assertEqual(
+            authorization.requests[0].authentication_mechanism,
+            "test-authentication",
+        )
     def test_planner_orders_tasks_and_preserves_independent_ready_work(self):
         request = TaskPlanRequest(
             "plan-1",

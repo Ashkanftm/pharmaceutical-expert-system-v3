@@ -40,7 +40,7 @@ def pdf_parser_version(ocr_adapter: PdfPageOcrAdapter | None = None) -> str:
         return PARSER_VERSION
     identity = ocr_adapter.parser_identity
     if not isinstance(identity, str) or not re.fullmatch(
-        r"[A-Za-z0-9._+-]{1,180}", identity
+        r"[A-Za-z0-9._+-]{1,230}", identity
     ):
         raise PdfOcrError("OCR adapter parser identity is invalid")
     return f"{PARSER_VERSION}+{identity}"

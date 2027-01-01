@@ -167,7 +167,7 @@ class RouteScheduler:
                         adapter.execute(request.payload, context),
                         timeout=policy.timeout_ms / 1000,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     attempts.append(RouteAttempt(
                         number, AttemptStatus.TIMED_OUT,
                         int((monotonic() - started) * 1000), "timeout",

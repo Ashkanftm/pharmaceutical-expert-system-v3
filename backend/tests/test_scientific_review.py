@@ -25,8 +25,6 @@ from pharma_expert.infrastructure.scientific_record_codec import (
 )
 
 
-
-
 class _PermitAllTestAuthorization:
     def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
         return AuthorizationDecision(
@@ -43,6 +41,8 @@ def _authorized_app():
         compose_local_assessment(None),
         authorization_port=_PermitAllTestAuthorization(),
     )
+
+
 class ScientificReviewTests(unittest.TestCase):
     def test_scientific_record_review_api_is_default_deny(self):
         record = ScientificRecord(

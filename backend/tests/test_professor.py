@@ -842,5 +842,118 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(response.status_code, 403)
 
 
+    def test_task_acceptance_checks_are_evaluated_separately_from_execution(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("review-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-pass", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan,
+            {"review": {"complete": True}},
+            ProfessorDataClass.SYNTHETIC,
+        )
+        self.assertEqual(report.status.value, "executed")
+        self.assertTrue(report.acceptance_checks_evaluated)
+        self.assertEqual(
+            report.items[0].acceptance_status.value, "passed"
+        )
+        self.assertEqual(report.items[0].acceptance_checks[0].status.value, "passed")
+
+    def test_failed_acceptance_check_does_not_relabel_handler_execution(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": payload["complete"]}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            ("review-result",),
+            ("json-pointer:/complete == true",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-fail", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan,
+            {"review": {"complete": False}},
+            ProfessorDataClass.SYNTHETIC,
+        )
+        self.assertEqual(report.status.value, "executed")
+        self.assertTrue(report.acceptance_checks_evaluated)
+        self.assertEqual(
+            report.items[0].acceptance_status.value, "failed"
+        )
+        self.assertEqual(report.items[0].status.value, "executed")
+
+    def test_unsupported_acceptance_syntax_remains_not_evaluable(self):
+        definition = CapabilityDefinition(
+            "acceptance-echo",
+            "1.0",
+            "Acceptance echo",
+            "Return deterministic JSON result data.",
+            CapabilityState.AVAILABLE,
+            ("run",),
+        )
+        professor = Professor(
+            CapabilityRegistry((definition,)),
+            {"acceptance-echo": lambda payload: {"complete": True}},
+        )
+        task = TaskNode(
+            "review",
+            "Return a completeness result",
+            "acceptance-echo",
+            "run",
+            (),
+            (),
+            (),
+            ("the output is scientifically valid",),
+            "Stop if the handler fails",
+        )
+        plan = professor.plan(
+            TaskPlanRequest("acceptance-unknown", "Check task output", (task,))
+        )
+        report = professor.execute_plan(
+            plan, {"review": {}}, ProfessorDataClass.SYNTHETIC
+        )
+        self.assertEqual(report.items[0].acceptance_status.value, "not_evaluable")
+        self.assertFalse(report.acceptance_checks_evaluated)
+
+
+
 if __name__ == "__main__":
     unittest.main()

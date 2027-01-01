@@ -1022,11 +1022,8 @@ class ProfessorExecutionTests(unittest.TestCase):
         self.assertEqual(results["first"].status.value, "executed")
         self.assertEqual(results["first"].acceptance_status.value, "failed")
         self.assertEqual(results["dependent"].status.value, "blocked")
-        self.assertEqual(
-            results["dependent"].error_code, "DEPENDENCY_NOT_ACCEPTED"
-        )
+        self.assertEqual(results["dependent"].error_code, "DEPENDENCY_NOT_ACCEPTED")
         self.assertEqual(results["independent"].status.value, "executed")
-
 
 
 if __name__ == "__main__":

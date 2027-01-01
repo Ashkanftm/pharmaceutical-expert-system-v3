@@ -1345,6 +1345,7 @@ class SQLiteAssessmentRepository:
         if total_pages is None or len(page_rows) != total_pages:
             raise ValueError("persisted PDF page text lengths are incomplete")
         base_offsets: dict[int, int] = {}
+        page_lengths: dict[int, int] = {}
         cursor = 0
         for expected_page, page_row in enumerate(page_rows, 1):
             page_number, status, text_byte_length = page_row
@@ -1356,22 +1357,40 @@ class SQLiteAssessmentRepository:
             ):
                 raise ValueError("persisted PDF page text lengths are inconsistent")
             base_offsets[page_number] = cursor
+            page_lengths[page_number] = text_byte_length
             cursor += text_byte_length + 1
-        return tuple(
-            local_source.SourceChunk(
-                chunk.id,
-                chunk.source_id,
-                chunk.source_version,
-                chunk.source_sha256,
-                chunk.parser_version,
-                chunk.ordinal,
-                chunk.locator,
-                chunk.byte_start + base_offsets[page_number],
-                chunk.byte_end + base_offsets[page_number],
-                chunk.text,
+        rebased_chunks = []
+        for page_number, chunk in chunks:
+            if (
+                page_number not in base_offsets
+                or not isinstance(chunk.byte_start, int)
+                or isinstance(chunk.byte_start, bool)
+                or chunk.byte_start < 0
+                or not isinstance(chunk.byte_end, int)
+                or isinstance(chunk.byte_end, bool)
+                or chunk.byte_end <= chunk.byte_start
+                or chunk.byte_end > page_lengths[page_number]
+                or (
+                    chunk.locator != f"page:{page_number}"
+                    and not chunk.locator.startswith(f"page:{page_number}/")
+                )
+            ):
+                raise ValueError("persisted PDF chunk offsets are outside their page")
+            rebased_chunks.append(
+                local_source.SourceChunk(
+                    chunk.id,
+                    chunk.source_id,
+                    chunk.source_version,
+                    chunk.source_sha256,
+                    chunk.parser_version,
+                    chunk.ordinal,
+                    chunk.locator,
+                    chunk.byte_start + base_offsets[page_number],
+                    chunk.byte_end + base_offsets[page_number],
+                    chunk.text,
+                )
             )
-            for page_number, chunk in chunks
-        )
+        return tuple(rebased_chunks)
 
     def _decode_source(
         self,

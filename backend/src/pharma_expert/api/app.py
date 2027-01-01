@@ -1580,7 +1580,9 @@ def create_app(
         source_id: str, http_request: Request
     ) -> dict[str, Any]:
         """Expose append-only registration attempts, including idempotent repeats."""
-        authorize_source_action(http_request, "read", source_id)
+        authorize_action(
+            http_request, "read", "source_registry", source_id, "source_registry"
+        )
         events = application.state.source_registry.list_ingestion_events(source_id)
         return {
             "source_id": source_id,

@@ -826,10 +826,14 @@ class PdfSourceTests(unittest.TestCase):
 
         invalid_requests = (
             ({"source_id": "invalid identifier"}, ValueError),
+            ({"source_id": None}, ValueError),
             ({"version": " v1 "}, ValueError),
+            ({"version": None}, ValueError),
             ({"acquired_at": "2026-12-22T00:00:00"}, ValueError),
             ({"acquired_at": None}, ValueError),
+            ({"acquired_at": 123}, ValueError),
             ({"content": None}, PdfIngestionError),
+            ({"content": "not bytes"}, PdfIngestionError),
             ({"content": b""}, PdfIngestionError),
             ({"content": b"%PDF-1.4 broken"}, PdfIngestionError),
         )

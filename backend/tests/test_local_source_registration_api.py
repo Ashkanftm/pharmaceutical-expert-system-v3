@@ -124,6 +124,11 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
         body = found.json()
         self.assertEqual(body["evidence_status"], "not_qualified")
         self.assertEqual(body["retrieval"]["hits"][0]["text"], hostile)
+        self.assertEqual(
+            body["retrieval"]["hits"][0]["content_trust"],
+            "untrusted_source_data",
+        )
+        self.assertEqual(body["retrieval"]["hits"][0]["instruction_authority"], "none")
         self.assertFalse(body["retrieval"]["hits"][0].get("qualified", False))
         self.assertNotIn("credentials", body)
         self.assertNotIn("parser_rules", body)

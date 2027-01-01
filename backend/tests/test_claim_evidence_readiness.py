@@ -60,6 +60,7 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         return qualify_evidence_candidate(
             evidence,
             "A proposition requiring review.",
+            trusted_source_id="science:registered",
             trusted_source_digest=evidence.provenance.source_digest,
             trusted_source_status="current",
             trusted_source_locators=("line:1",),
@@ -71,6 +72,7 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
             self.make_claim(evidence.id),
             (evidence,),
             (self.qualified_report(evidence),),
+            source_ids={evidence.id: "science:registered"},
         )
         self.assertEqual(report.status, AssessmentReadinessStatus.NEEDS_REVIEW)
         self.assertEqual(report.items[0].qualification_status.value, "needs_review")
@@ -82,10 +84,14 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         unqualified = qualify_evidence_candidate(
             evidence,
             "A proposition requiring review.",
+            trusted_source_id="science:missing",
             trusted_source_status="not_found",
         )
         report = review_claim_evidence_readiness(
-            self.make_claim(evidence.id), (evidence,), (unqualified,)
+            self.make_claim(evidence.id),
+            (evidence,),
+            (unqualified,),
+            source_ids={evidence.id: "science:missing"},
         )
         self.assertEqual(report.status, AssessmentReadinessStatus.BLOCKED)
         self.assertEqual(report.unqualified_evidence_ids, (evidence.id,))
@@ -113,12 +119,28 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         report = qualify_evidence_candidate(
             evidence,
             "A different proposition.",
+            trusted_source_id="science:registered",
             trusted_source_digest=evidence.provenance.source_digest,
             trusted_source_status="current",
             trusted_source_locators=("line:1",),
         )
         readiness = review_claim_evidence_readiness(
-            self.make_claim(evidence.id), (evidence,), (report,)
+            self.make_claim(evidence.id),
+            (evidence,),
+            (report,),
+            source_ids={evidence.id: "science:registered"},
+        )
+        self.assertEqual(readiness.status, AssessmentReadinessStatus.BLOCKED)
+        self.assertEqual(readiness.invalid_qualification_ids, (evidence.id,))
+
+    def test_report_for_different_registered_source_is_invalid(self):
+        evidence = self.make_evidence()
+        report = self.qualified_report(evidence)
+        readiness = review_claim_evidence_readiness(
+            self.make_claim(evidence.id),
+            (evidence,),
+            (report,),
+            source_ids={evidence.id: "science:unexpected"},
         )
         self.assertEqual(readiness.status, AssessmentReadinessStatus.BLOCKED)
         self.assertEqual(readiness.invalid_qualification_ids, (evidence.id,))
@@ -130,7 +152,14 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         reports = (self.qualified_report(first), self.qualified_report(second))
         conflict = EvidenceConflict((first.id, second.id), "Sources disagree.")
         report = review_claim_evidence_readiness(
-            claim, (first, second), reports, (conflict,)
+            claim,
+            (first, second),
+            reports,
+            (conflict,),
+            source_ids={
+                first.id: "science:registered",
+                second.id: "science:registered",
+            },
         )
         self.assertEqual(report.status, AssessmentReadinessStatus.NEEDS_REVIEW)
         self.assertEqual(report.explicit_conflicts, (conflict,))
@@ -139,7 +168,10 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         evidence = self.make_evidence()
         claim = self.make_claim(evidence.id, "missing")
         report = review_claim_evidence_readiness(
-            claim, (evidence,), (self.qualified_report(evidence),)
+            claim,
+            (evidence,),
+            (self.qualified_report(evidence),),
+            source_ids={evidence.id: "science:registered"},
         )
         self.assertEqual(report.status, AssessmentReadinessStatus.BLOCKED)
         self.assertEqual(report.structural_integrity.value, "incomplete")

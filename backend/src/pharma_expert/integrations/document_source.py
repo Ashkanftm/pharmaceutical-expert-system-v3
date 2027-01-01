@@ -42,6 +42,45 @@ def _validate_declared_source_class(value: object) -> str:
     return value
 
 
+def _validate_document_request(
+    *,
+    source_id: object,
+    version: object,
+    acquired_at: object,
+    content: object,
+    max_bytes: object,
+) -> str:
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes < 1:
+        raise ValueError("max_bytes must be a positive integer")
+    if not isinstance(source_id, str) or not _SOURCE_ID.fullmatch(source_id):
+        raise ValueError("source_id must be a namespaced stable identifier")
+    if (
+        not isinstance(version, str)
+        or not version.strip()
+        or version != version.strip()
+    ):
+        raise ValueError(
+            "source version must be nonblank without surrounding whitespace"
+        )
+    if not isinstance(acquired_at, str) or not acquired_at.strip():
+        raise ValueError("acquired_at must be a timezone-aware ISO-8601 timestamp")
+    try:
+        acquired = datetime.fromisoformat(acquired_at.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError(
+            "acquired_at must be a timezone-aware ISO-8601 timestamp"
+        ) from error
+    if acquired.tzinfo is None or acquired.utcoffset() is None:
+        raise ValueError("acquired_at must be a timezone-aware ISO-8601 timestamp")
+    if not isinstance(content, bytes) or not content or len(content) > max_bytes:
+        raise ValueError("document content is empty or exceeds the configured byte limit")
+    return (
+        acquired.astimezone(UTC)
+        .isoformat(timespec="microseconds")
+        .replace("+00:00", "Z")
+    )
+
+
 def _make_source(
     *,
     source_id: str,

@@ -402,6 +402,7 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             ).status_code,
             403,
         )
+
     def test_register_identical_content_idempotently_and_search_preserves_provenance(
         self,
     ):

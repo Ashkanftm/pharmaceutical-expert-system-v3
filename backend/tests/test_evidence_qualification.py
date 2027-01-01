@@ -191,6 +191,52 @@ class EvidenceQualificationTests(unittest.TestCase):
         self.assertEqual(criterion.status, CriterionStatus.PASS)
         self.assertEqual(report.registered_source_id, "resource:registered")
 
+    def test_registry_binding_does_not_imply_authenticity_authority_or_currency(self):
+        evidence = self.make_evidence("source")
+        report = qualify_evidence_candidate(
+            evidence,
+            "A proposition.",
+            trusted_source_id="resource:registered",
+            trusted_source_digest=evidence.provenance.source_digest,
+            trusted_source_status="current",
+            trusted_source_locators=("page:1",),
+        )
+        criteria = {item.criterion_id: item for item in report.criteria}
+        self.assertEqual(report.policy_version, "evidence-qualification-policy:1.1.0")
+        self.assertEqual(report.method_version, "deterministic-evidence-screen:1.1.0")
+        self.assertEqual(criteria["source_binding"].status, CriterionStatus.PASS)
+        for criterion_id in (
+            "source_authenticity",
+            "source_authority",
+            "source_currency",
+        ):
+            with self.subTest(criterion_id=criterion_id):
+                self.assertEqual(criteria[criterion_id].status, CriterionStatus.UNKNOWN)
+        self.assertEqual(report.status, QualificationStatus.NEEDS_REVIEW)
+
+    def test_legacy_policy_reports_keep_their_original_required_criteria(self):
+        report = qualify_evidence_candidate(
+            self.make_evidence("source"), "A proposition."
+        )
+        legacy_criteria = tuple(
+            item
+            for item in report.criteria
+            if item.criterion_id
+            not in {
+                "source_authenticity",
+                "source_authority",
+                "source_currency",
+            }
+        )
+        legacy = replace(
+            report,
+            policy_version="evidence-qualification-policy:1.0.0",
+            method_version="deterministic-evidence-screen:1.0.0",
+            criteria=legacy_criteria,
+        )
+        self.assertEqual(len(legacy.criteria), 7)
+        self.assertEqual(legacy.status, QualificationStatus.NEEDS_REVIEW)
+
     def test_invalid_digest_is_rejected_as_integrity_failure(self):
         report = qualify_evidence_candidate(
             self.make_evidence("source", digest="not-a-sha256"),

@@ -52,7 +52,9 @@ class TesseractPdfOcrAdapterTests(unittest.TestCase):
 
     def test_maps_missing_executables_to_unavailable(self):
         adapter = TesseractPdfOcrAdapter()
-        with patch("pharma_expert.integrations.pdf_ocr.shutil.which", return_value=None):
+        with patch(
+            "pharma_expert.integrations.pdf_ocr.shutil.which", return_value=None
+        ):
             with self.assertRaises(PdfOcrUnavailableError):
                 _ = adapter.parser_identity
 
@@ -80,9 +82,7 @@ class TesseractPdfOcrAdapterTests(unittest.TestCase):
 
         def run(command, **kwargs):
             if command[0] == "pdftoppm":
-                Path(command[-1] + ".png").write_bytes(
-                    b"x" * (24 * 1024 * 1024 + 1)
-                )
+                Path(command[-1] + ".png").write_bytes(b"x" * (24 * 1024 * 1024 + 1))
             return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
 
         with patch(

@@ -49,7 +49,14 @@ def acquire_local_file(
             raise ValueError("source file exceeds the configured byte limit")
         content = handle.read(max_bytes + 1)
         after = os.fstat(handle.fileno())
-    if len(content) != before.st_size or after.st_size != before.st_size:
+    if (
+        len(content) != before.st_size
+        or after.st_size != before.st_size
+        or after.st_dev != before.st_dev
+        or after.st_ino != before.st_ino
+        or after.st_mtime_ns != before.st_mtime_ns
+        or after.st_ctime_ns != before.st_ctime_ns
+    ):
         raise ValueError("source file changed or was interrupted during acquisition")
     timestamp = acquired_at or datetime.now(UTC).isoformat().replace("+00:00", "Z")
     ingestion_limit = (

@@ -78,6 +78,8 @@ class EvidenceQualificationReport:
             raise ValueError("evidence ID and proposition must be nonblank")
         if not self.policy_version.strip() or not self.method_version.strip():
             raise ValueError("policy and method versions must be nonblank")
+        if self.registered_source_id is not None and not self.registered_source_id.strip():
+            raise ValueError("registered source ID must be nonblank when supplied")
         if not isinstance(self.status, QualificationStatus):
             raise ValueError("qualification status is invalid")
         if not isinstance(self.uncertainty, UncertaintyLevel):
@@ -293,7 +295,7 @@ def qualify_evidence_candidate(
         source_binding_rationale = "The evidence locator does not resolve to a chunk in the exact registered source version."
     else:
         source_binding_status = CriterionStatus.PASS
-        source_binding_rationale = "The evidence version, digest and locator match the exact current immutable source registration."
+        source_binding_rationale = "The registered source ID, exact version, digest and locator match the current immutable source registration."
     criteria.append(
         QualificationCriterion(
             "source_binding",

@@ -125,29 +125,50 @@ class RouteScheduler:
         selection = select_route(policy, self._routes)
         if selection.selected_route is None:
             return RouteExecutionReport(
-                request.request_id, ExecutionStatus.NO_ELIGIBLE_ROUTE,
-                selection, None, (), None, SideEffectState.NONE, selection.rationale,
+                request.request_id,
+                ExecutionStatus.NO_ELIGIBLE_ROUTE,
+                selection,
+                None,
+                (),
+                None,
+                SideEffectState.NONE,
+                selection.rationale,
             )
         route = selection.selected_route
         adapter = self._adapters.get((route.tool_id, route.tool_version))
         if adapter is None:
             return RouteExecutionReport(
-                request.request_id, ExecutionStatus.ADAPTER_UNAVAILABLE,
-                selection, None, (), None, SideEffectState.NONE,
+                request.request_id,
+                ExecutionStatus.ADAPTER_UNAVAILABLE,
+                selection,
+                None,
+                (),
+                None,
+                SideEffectState.NONE,
                 "Selected route has no explicitly injected adapter.",
             )
 
         auth_request = AuthorizationRequest(
-            request.request_id, request.principal_id,
-            request.authentication_mechanism, "tool.execute",
-            request.resource_type, request.resource_id, request.capability_id,
+            request.request_id,
+            request.principal_id,
+            request.authentication_mechanism,
+            "tool.execute",
+            request.resource_type,
+            request.resource_id,
+            request.capability_id,
             request.policy_version,
         )
         decision = self._authorization.authorize(auth_request)
         if decision.outcome is not AuthorizationOutcome.PERMIT:
             return RouteExecutionReport(
-                request.request_id, ExecutionStatus.DENIED, selection, decision,
-                (), None, SideEffectState.NONE, decision.message,
+                request.request_id,
+                ExecutionStatus.DENIED,
+                selection,
+                decision,
+                (),
+                None,
+                SideEffectState.NONE,
+                decision.message,
             )
 
         key = (policy.policy_id, policy.concurrency_limit)
@@ -158,8 +179,11 @@ class RouteScheduler:
         async with semaphore:
             for number in range(1, policy.max_attempts + 1):
                 context = ToolExecutionContext(
-                    request.request_id, route.route_id, route.tool_id,
-                    route.tool_version, policy.timeout_ms,
+                    request.request_id,
+                    route.route_id,
+                    route.tool_id,
+                    route.tool_version,
+                    policy.timeout_ms,
                 )
                 started = monotonic()
                 try:
@@ -168,32 +192,55 @@ class RouteScheduler:
                         timeout=policy.timeout_ms / 1000,
                     )
                 except TimeoutError:
-                    attempts.append(RouteAttempt(
-                        number, AttemptStatus.TIMED_OUT,
-                        int((monotonic() - started) * 1000), "timeout",
-                        SideEffectState.UNKNOWN,
-                    ))
+                    attempts.append(
+                        RouteAttempt(
+                            number,
+                            AttemptStatus.TIMED_OUT,
+                            int((monotonic() - started) * 1000),
+                            "timeout",
+                            SideEffectState.UNKNOWN,
+                        )
+                    )
                     return RouteExecutionReport(
-                        request.request_id, ExecutionStatus.TIMED_OUT, selection,
-                        decision, tuple(attempts), None, SideEffectState.UNKNOWN,
+                        request.request_id,
+                        ExecutionStatus.TIMED_OUT,
+                        selection,
+                        decision,
+                        tuple(attempts),
+                        None,
+                        SideEffectState.UNKNOWN,
                         "Timeout after adapter invocation; side effects are unknown.",
                     )
                 except asyncio.CancelledError:
-                    attempts.append(RouteAttempt(
-                        number, AttemptStatus.CANCELLED,
-                        int((monotonic() - started) * 1000), "cancelled",
-                        SideEffectState.UNKNOWN,
-                    ))
+                    attempts.append(
+                        RouteAttempt(
+                            number,
+                            AttemptStatus.CANCELLED,
+                            int((monotonic() - started) * 1000),
+                            "cancelled",
+                            SideEffectState.UNKNOWN,
+                        )
+                    )
                     return RouteExecutionReport(
-                        request.request_id, ExecutionStatus.CANCELLED, selection,
-                        decision, tuple(attempts), None, SideEffectState.UNKNOWN,
+                        request.request_id,
+                        ExecutionStatus.CANCELLED,
+                        selection,
+                        decision,
+                        tuple(attempts),
+                        None,
+                        SideEffectState.UNKNOWN,
                         "Cancellation after adapter invocation; side effects are unknown.",
                     )
                 except ToolAdapterError as exc:
-                    attempts.append(RouteAttempt(
-                        number, AttemptStatus.FAILED,
-                        int((monotonic() - started) * 1000), exc.code, exc.side_effect,
-                    ))
+                    attempts.append(
+                        RouteAttempt(
+                            number,
+                            AttemptStatus.FAILED,
+                            int((monotonic() - started) * 1000),
+                            exc.code,
+                            exc.side_effect,
+                        )
+                    )
                     retry = (
                         number < policy.max_attempts
                         and route.idempotent
@@ -203,16 +250,32 @@ class RouteScheduler:
                     if retry:
                         continue
                     return RouteExecutionReport(
-                        request.request_id, ExecutionStatus.FAILED, selection,
-                        decision, tuple(attempts), None, exc.side_effect, exc.message,
+                        request.request_id,
+                        ExecutionStatus.FAILED,
+                        selection,
+                        decision,
+                        tuple(attempts),
+                        None,
+                        exc.side_effect,
+                        exc.message,
                     )
-                attempts.append(RouteAttempt(
-                    number, AttemptStatus.SUCCEEDED,
-                    int((monotonic() - started) * 1000), None, result.side_effect,
-                ))
+                attempts.append(
+                    RouteAttempt(
+                        number,
+                        AttemptStatus.SUCCEEDED,
+                        int((monotonic() - started) * 1000),
+                        None,
+                        result.side_effect,
+                    )
+                )
                 return RouteExecutionReport(
-                    request.request_id, ExecutionStatus.SUCCEEDED, selection,
-                    decision, tuple(attempts), result.value, result.side_effect,
+                    request.request_id,
+                    ExecutionStatus.SUCCEEDED,
+                    selection,
+                    decision,
+                    tuple(attempts),
+                    result.value,
+                    result.side_effect,
                     "Adapter returned successfully; scientific validity is not implied.",
                 )
         raise RuntimeError("unreachable scheduler state")

@@ -6,6 +6,7 @@ Poppler's pdftoppm and Tesseract with the required language data.
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -96,6 +97,7 @@ class TesseractPdfOcrAdapter:
             f"-poppler-{self._safe_version(poppler)}"
             f"-lang-{'_'.join(self.languages)}-dpi-{self.dpi}"
             f"-maxdim-{self.max_dimension}-psm-3-oem-1"
+            f"-models-sha256-{self._language_data_digest()}"
         )
 
     @staticmethod
@@ -219,4 +221,68 @@ class TesseractPdfOcrAdapter:
                 f"Could not identify the optional OCR executable: {label}"
             )
         first_line = output.splitlines()[0].strip()
-        return first_line[:28]
+        return first_line[:20]
+
+    def _language_data_digest(self) -> str:
+        """Fingerprint the exact installed Tesseract models selected for OCR."""
+        try:
+            result = subprocess.run(
+                [self.tesseract_executable, "--list-langs"],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                check=False,
+                timeout=5,
+                shell=False,
+                text=True,
+            )
+        except (OSError, subprocess.TimeoutExpired, UnicodeError) as error:
+            raise PdfOcrUnavailableError(
+                "Could not identify installed Tesseract language data."
+            ) from error
+
+        output = result.stdout or result.stderr
+        header = next(
+            (
+                line.strip()
+                for line in output.splitlines()
+                if line.strip().lower().startswith(
+                    "list of available languages in "
+                )
+            ),
+            None,
+        )
+        if result.returncode != 0 or header is None:
+            raise PdfOcrUnavailableError(
+                "Tesseract did not identify its language-data directory."
+            )
+
+        location = header[header.lower().find(" in ") + 4 :]
+        location = re.sub(r"\s+\(\d+\):\s*$", "", location).strip()
+        location = location.strip("\"'")
+        try:
+            data_directory = Path(location).expanduser().resolve(strict=True)
+        except (OSError, RuntimeError) as error:
+            raise PdfOcrUnavailableError(
+                "Tesseract language-data directory is unavailable."
+            ) from error
+        if not data_directory.is_dir():
+            raise PdfOcrUnavailableError(
+                "Tesseract language-data path is not a directory."
+            )
+
+        fingerprint = hashlib.sha256()
+        for language in self.languages:
+            model_path = data_directory / f"{language}.traineddata"
+            model_hash = hashlib.sha256()
+            try:
+                with model_path.open("rb") as model:
+                    for block in iter(lambda: model.read(1024 * 1024), b""):
+                        model_hash.update(block)
+            except OSError as error:
+                raise PdfOcrUnavailableError(
+                    f"Selected Tesseract language data is unavailable: {language}"
+                ) from error
+            fingerprint.update(language.encode("ascii"))
+            fingerprint.update(b"\0")
+            fingerprint.update(model_hash.digest())
+        return fingerprint.hexdigest()

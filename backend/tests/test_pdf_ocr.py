@@ -58,6 +58,97 @@ class TesseractPdfOcrAdapterTests(unittest.TestCase):
             with self.assertRaises(PdfOcrUnavailableError):
                 _ = adapter.parser_identity
 
+    def test_parser_identity_fingerprints_selected_language_models(self):
+        adapter = TesseractPdfOcrAdapter(languages=("eng", "fas"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            data_directory = Path(directory)
+            (data_directory / "eng.traineddata").write_bytes(b"english-model-v1")
+            (data_directory / "fas.traineddata").write_bytes(b"persian-model-v1")
+
+            def run(command, **kwargs):
+                if command[0] == "pdftoppm":
+                    return SimpleNamespace(
+                        returncode=0,
+                        stdout="",
+                        stderr="pdftoppm version 24.02.0",
+                    )
+                if command[1] == "--version":
+                    return SimpleNamespace(
+                        returncode=0, stdout="tesseract 5.3.0\n", stderr=""
+                    )
+                if command[1] == "--list-langs":
+                    return SimpleNamespace(
+                        returncode=0,
+                        stdout=(
+                            f'List of available languages in "{data_directory}" (2):\n'
+                            "eng\nfas\n"
+                        ),
+                        stderr="",
+                    )
+                raise AssertionError(f"Unexpected OCR command: {command}")
+
+            with (
+                patch(
+                    "pharma_expert.integrations.pdf_ocr.shutil.which",
+                    return_value="/usr/bin/fake",
+                ),
+                patch(
+                    "pharma_expert.integrations.pdf_ocr.subprocess.run",
+                    side_effect=run,
+                ),
+            ):
+                first_identity = adapter.parser_identity
+                (data_directory / "fas.traineddata").write_bytes(
+                    b"persian-model-v2"
+                )
+                second_identity = adapter.parser_identity
+
+        self.assertIn("-models-sha256-", first_identity)
+        self.assertNotEqual(first_identity, second_identity)
+
+    def test_parser_identity_fails_closed_when_selected_language_data_is_missing(self):
+        adapter = TesseractPdfOcrAdapter(languages=("eng", "fas"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            data_directory = Path(directory)
+            (data_directory / "eng.traineddata").write_bytes(b"english-model")
+
+            def run(command, **kwargs):
+                if command[0] == "pdftoppm":
+                    return SimpleNamespace(
+                        returncode=0,
+                        stdout="",
+                        stderr="pdftoppm version 24.02.0",
+                    )
+                if command[1] == "--version":
+                    return SimpleNamespace(
+                        returncode=0, stdout="tesseract 5.3.0\n", stderr=""
+                    )
+                if command[1] == "--list-langs":
+                    return SimpleNamespace(
+                        returncode=0,
+                        stdout=(
+                            f'List of available languages in "{data_directory}" (1):\n'
+                            "eng\n"
+                        ),
+                        stderr="",
+                    )
+                raise AssertionError(f"Unexpected OCR command: {command}")
+
+            with (
+                patch(
+                    "pharma_expert.integrations.pdf_ocr.shutil.which",
+                    return_value="/usr/bin/fake",
+                ),
+                patch(
+                    "pharma_expert.integrations.pdf_ocr.subprocess.run",
+                    side_effect=run,
+                ),
+                self.assertRaises(PdfOcrUnavailableError),
+            ):
+                _ = adapter.parser_identity
+
     def test_maps_timeout_and_nonzero_exit_to_bounded_ocr_errors(self):
         adapter = TesseractPdfOcrAdapter()
         with patch(

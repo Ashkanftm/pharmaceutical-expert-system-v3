@@ -189,7 +189,9 @@ class TesseractPdfOcrAdapter:
         except subprocess.TimeoutExpired as error:
             raise PdfOcrError(f"{operation} exceeded its time limit") from error
         if result.returncode != 0:
-            raise PdfOcrError(f"{operation} failed; check OCR runtime and language data")
+            raise PdfOcrError(
+                f"{operation} failed; check OCR runtime and language data"
+            )
 
     @staticmethod
     def _version(executable: str, argument: str, label: str) -> str:

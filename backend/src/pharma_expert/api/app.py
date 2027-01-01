@@ -912,6 +912,10 @@ def create_app(
                 "limitations": list(result.limitations),
                 "professional_review_required": result.professional_review_required,
             }
+        except StorageUnavailableError as error:
+            raise HTTPException(
+                status_code=503, detail="Local source storage is unavailable."
+            ) from error
         except CapabilityNotFoundError as error:
             raise HTTPException(status_code=404, detail=str(error)) from error
         except (

@@ -145,9 +145,9 @@ class LocalSourceRegistry:
         # Validate immutable artifact identity and chunk provenance in place;
         # parser output is pinned by its version and covered by parser tests.
         if source.artifact.media_type == "application/pdf":
-            from .pdf_source import PARSER_VERSION
+            from .pdf_source import is_supported_pdf_parser_version
 
-            if source.artifact.parser_version != PARSER_VERSION:
+            if not is_supported_pdf_parser_version(source.artifact.parser_version):
                 raise ValueError("PDF parser version is unsupported")
         elif source.artifact.media_type in {
             "text/html",

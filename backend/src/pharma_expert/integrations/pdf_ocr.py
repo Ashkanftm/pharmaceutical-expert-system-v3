@@ -221,7 +221,7 @@ class TesseractPdfOcrAdapter:
                 f"Could not identify the optional OCR executable: {label}"
             )
         first_line = output.splitlines()[0].strip()
-        return first_line[:20]
+        return first_line[:28]
 
     def _language_data_digest(self) -> str:
         """Fingerprint the exact installed Tesseract models selected for OCR."""

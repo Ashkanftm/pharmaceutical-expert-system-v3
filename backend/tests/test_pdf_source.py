@@ -870,6 +870,7 @@ class PdfSourceTests(unittest.TestCase):
                     results.append(actual_by_locator)
         self.assertEqual(results[0], results[1])
         self.assertEqual(results[1], results[2])
+
     def test_incremental_ingestion_resumes_after_committed_batch(self):
         content = make_pdf(("alpha", "beta", "", "gamma"))
         with tempfile.TemporaryDirectory() as directory:

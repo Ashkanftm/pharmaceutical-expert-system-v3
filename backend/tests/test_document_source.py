@@ -151,6 +151,32 @@ class DocumentSourceTests(unittest.TestCase):
         )
         self.assertTrue(any("Unclosed HTML <p>" in item for item in source.diagnostics))
 
+    def test_docx_reports_unextracted_header_text(self):
+        output = BytesIO()
+        with zipfile.ZipFile(BytesIO(make_docx())) as original:
+            document_xml = original.read("word/document.xml")
+        header_xml = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <w:hdr xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'>
+          <w:p><w:r><w:t>Controlled document header</w:t></w:r></w:p>
+        </w:hdr>"""
+        with zipfile.ZipFile(output, "w") as archive:
+            archive.writestr("word/document.xml", document_xml)
+            archive.writestr("word/header1.xml", header_xml)
+
+        source = ingest_docx_bytes(
+            source_id="fixture:docx-header",
+            version="v1",
+            acquired_at="2026-12-22T00:00:00Z",
+            content=output.getvalue(),
+        )
+        self.assertTrue(
+            any(
+                "word/header1.xml" in item and "partially extracted" in item
+                for item in source.diagnostics
+            )
+        )
+        self.assertEqual(source.chunks[0].text, "Test Heading")
+
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

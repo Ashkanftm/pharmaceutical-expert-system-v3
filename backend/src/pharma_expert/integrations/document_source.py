@@ -282,6 +282,52 @@ def ingest_html_bytes(
     )
 
 
+def _docx_unextracted_text_part_diagnostics(
+    archive: zipfile.ZipFile,
+    infos: list[zipfile.ZipInfo],
+    namespace: dict[str, str],
+) -> tuple[str, ...]:
+    diagnostics: list[str] = []
+    known_parts = {
+        "word/footnotes.xml",
+        "word/endnotes.xml",
+        "word/comments.xml",
+        "word/glossary/document.xml",
+    }
+    candidates = sorted(
+        info.filename
+        for info in infos
+        if info.filename.endswith(".xml")
+        and (
+            info.filename.startswith(("word/header", "word/footer"))
+            or info.filename in known_parts
+        )
+    )
+    for name in candidates:
+        try:
+            root = ElementTree.fromstring(archive.read(name))
+        except (
+            KeyError,
+            OSError,
+            RuntimeError,
+            NotImplementedError,
+            zipfile.BadZipFile,
+            ElementTree.ParseError,
+        ):
+            diagnostics.append(
+                f"DOCX part {name} could not be parsed and was omitted."
+            )
+            continue
+        if any(
+            (node.text or "").strip()
+            for node in root.findall(".//w:t", namespace)
+        ):
+            diagnostics.append(
+                f"DOCX text in {name} was not extracted; source is partially extracted."
+            )
+    return tuple(diagnostics)
+
+
 def ingest_docx_bytes(
     *,
     source_id: str,
@@ -297,6 +343,8 @@ def ingest_docx_bytes(
         raise ValueError("DOCX content is empty or exceeds the configured byte limit")
     if not zipfile.is_zipfile(io.BytesIO(content)):
         raise ValueError("malformed or unsupported DOCX package")
+    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    extraction_diagnostics: tuple[str, ...] = ()
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             infos = archive.infolist()
@@ -314,9 +362,11 @@ def ingest_docx_bytes(
             if len(document) > max_uncompressed_bytes:
                 raise ValueError("DOCX document XML exceeds the resource limit")
             root = ElementTree.fromstring(document)
+            extraction_diagnostics = _docx_unextracted_text_part_diagnostics(
+                archive, infos, namespace
+            )
     except (KeyError, zipfile.BadZipFile, ElementTree.ParseError) as error:
         raise ValueError("malformed DOCX package or document XML") from error
-    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
     blocks: list[_Block] = []
     body = root.find("./w:body", namespace)
     if body is None:
@@ -367,4 +417,5 @@ def ingest_docx_bytes(
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         blocks=tuple(blocks),
         parser_version=PARSER_VERSION + "-docx",
+        extraction_diagnostics=extraction_diagnostics,
     )

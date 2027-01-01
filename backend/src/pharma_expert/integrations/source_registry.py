@@ -12,6 +12,7 @@ from uuid import uuid4
 from .local_source import (
     IngestedSource,
     PatientSourceProcessingDisabledError,
+    SourceChunk,
 )
 
 
@@ -74,6 +75,38 @@ class SourcePersistence(Protocol):
         self, source_id: str, version: str
     ) -> tuple[str, int] | None: ...
 
+
+def _valid_source_chunks(chunks: object) -> bool:
+    if not isinstance(chunks, tuple) or any(
+        not isinstance(chunk, SourceChunk) for chunk in chunks
+    ):
+        return False
+    chunk_ids: list[str] = []
+    locators: list[str] = []
+    for chunk in chunks:
+        if (
+            not isinstance(chunk.id, str)
+            or not chunk.id.strip()
+            or not isinstance(chunk.ordinal, int)
+            or isinstance(chunk.ordinal, bool)
+            or chunk.ordinal < 0
+            or not isinstance(chunk.locator, str)
+            or not chunk.locator.strip()
+            or not isinstance(chunk.byte_start, int)
+            or isinstance(chunk.byte_start, bool)
+            or chunk.byte_start < 0
+            or not isinstance(chunk.byte_end, int)
+            or isinstance(chunk.byte_end, bool)
+            or chunk.byte_end <= chunk.byte_start
+            or not isinstance(chunk.text, str)
+            or not chunk.text.strip()
+        ):
+            return False
+        chunk_ids.append(chunk.id)
+        locators.append(chunk.locator)
+    return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(
+        set(locators)
+    )
 
 class LocalSourceRegistry:
     """Retain explicitly ingested artifacts and chunks for this process lifetime.
@@ -196,6 +229,7 @@ class LocalSourceRegistry:
             source.artifact.sha256
             != hashlib.sha256(source.artifact.content).hexdigest()
             or source.artifact.byte_size != len(source.artifact.content)
+            or not _valid_source_chunks(source.chunks)
             or any(
                 chunk.source_id != source.artifact.source_id
                 or chunk.source_version != source.artifact.version

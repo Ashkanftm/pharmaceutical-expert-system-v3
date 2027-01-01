@@ -868,6 +868,66 @@ def create_app(
                     status_code=400, detail="Invalid data class."
                 ) from error
             payload = _prepare_professor_payload(request.capability_id, request.payload)
+            if request.capability_id == "claim_evidence_readiness_review":
+                claim = payload.get("claim")
+                evidence_records = payload.get("evidence_records")
+                source_ids = payload.get("source_ids")
+                if (
+                    isinstance(claim, Claim)
+                    and isinstance(evidence_records, tuple)
+                    and isinstance(source_ids, dict)
+                ):
+                    qualification_reports = []
+                    for evidence in evidence_records:
+                        if (
+                            not isinstance(evidence, Evidence)
+                            or evidence.id not in claim.evidence_ids
+                        ):
+                            continue
+                        source_id = source_ids.get(evidence.id)
+                        trusted_source_id = None
+                        trusted_source_status = None
+                        trusted_source_digest = None
+                        trusted_source_locators = None
+                        if isinstance(source_id, str):
+                            source_version = evidence.provenance.source_version
+                            registration = (
+                                application.state.source_registry.registration(
+                                    source_id, source_version
+                                )
+                                if source_version is not None
+                                else None
+                            )
+                            trusted_source_id = source_id
+                            trusted_source_status = (
+                                registration.status
+                                if registration is not None
+                                else "not_found"
+                            )
+                            trusted_source_digest = (
+                                registration.source.artifact.sha256
+                                if registration is not None
+                                else None
+                            )
+                            trusted_source_locators = (
+                                tuple(
+                                    chunk.locator
+                                    for chunk in registration.source.chunks
+                                )
+                                if registration is not None
+                                else ()
+                            )
+                        qualification_reports.append(
+                            qualify_evidence_candidate(
+                                evidence,
+                                claim.statement,
+                                trusted_source_id=trusted_source_id,
+                                trusted_source_status=trusted_source_status,
+                                trusted_source_digest=trusted_source_digest,
+                                trusted_source_locators=trusted_source_locators,
+                            )
+                        )
+                    payload["qualification_reports"] = tuple(qualification_reports)
             if request.capability_id == "evidence_qualification_screening":
                 evidence = payload.get("evidence")
                 source_id = payload.get("source_id")

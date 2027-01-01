@@ -1141,7 +1141,7 @@ def create_app(
             http_request,
             "protected_change",
             "claim_assessment",
-            str(request.claim.get("id", "unidentified")),
+            request.claim.id,
             "assessment_workflow",
         )
         try:

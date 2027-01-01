@@ -3,9 +3,9 @@ import unittest
 from decimal import Decimal
 
 from pharma_expert.application.authorization import (
-    AuthorizationDecision, AuthorizationOutcome,
+    AuthorizationDecision,\n    AuthorizationOutcome,
 )
-from pharma_expert.application.route_policy import RouteDefinition, RoutePolicy, RouteRiskLevel
+from pharma_expert.application.route_policy import (\n    RouteDefinition,\n    RoutePolicy,\n    RouteRiskLevel,\n)
 from pharma_expert.application.route_scheduler import (
     ExecutionStatus, RouteExecutionRequest, RouteScheduler, SideEffectState,
     ToolAdapterError, ToolExecutionResult,
@@ -107,7 +107,7 @@ class RouteSchedulerTests(unittest.IsolatedAsyncioTestCase):
         scheduler = RouteScheduler(
             (make_route(),), {("fake-tool", "1"): adapter}, Permit()
         )
-        report = await scheduler.execute(make_policy(max_attempts=1, retryable_error_codes=()), request())
+        report = await scheduler.execute(\n            make_policy(max_attempts=1, retryable_error_codes=()), request()\n        )
         self.assertEqual(report.status, ExecutionStatus.TIMED_OUT)
         self.assertEqual(report.side_effect, SideEffectState.UNKNOWN)
 

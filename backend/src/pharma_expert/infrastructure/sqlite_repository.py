@@ -1307,10 +1307,20 @@ class SQLiteAssessmentRepository:
         )
         with closing(self._connect()) as connection:
             rows = connection.execute(
-                "SELECT chunk_json FROM source_page_chunks WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
+                "SELECT page_number, chunk_json FROM source_page_chunks "
+                "WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
                 (source_id, version),
             ).fetchall()
-            return tuple(local_source.SourceChunk(**json.loads(row[0])) for row in rows)
+            chunks = tuple(
+                sorted(
+                    (
+                        (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
+                        for row in rows
+                    ),
+                    key=lambda item: (item[0], item[1].ordinal, item[1].byte_start),
+                )
+            )
+            return tuple(chunk for _, chunk in chunks)
 
     def _load_pdf_page_chunks(
         self,

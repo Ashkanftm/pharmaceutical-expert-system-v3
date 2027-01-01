@@ -1058,11 +1058,19 @@ class SQLiteAssessmentRepository:
                 page_number: max((chunk.byte_end for chunk in chunks), default=0)
                 for page_number, _, _, chunks in pages
             }
-        if set(page_text_byte_lengths) != page_numbers or any(
-            not isinstance(length, int)
-            or isinstance(length, bool)
-            or length < 0
-            for length in page_text_byte_lengths.values()
+        if (
+            not isinstance(page_text_byte_lengths, dict)
+            or any(
+                not isinstance(page_number, int) or isinstance(page_number, bool)
+                for page_number in page_text_byte_lengths
+            )
+            or set(page_text_byte_lengths) != page_numbers
+            or any(
+                not isinstance(length, int)
+                or isinstance(length, bool)
+                or length < 0
+                for length in page_text_byte_lengths.values()
+            )
         ):
             raise ValueError("page text byte lengths must match the page batch")
         committed_at = time.time() if now is None else now

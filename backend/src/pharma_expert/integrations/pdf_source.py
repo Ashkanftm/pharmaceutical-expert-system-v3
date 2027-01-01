@@ -24,6 +24,7 @@ from .local_source import (
     SourceArtifact,
     SourceChunk,
 )
+from .pdf_ocr import PdfOcrError, PdfPageOcrAdapter
 
 MAX_PDF_BYTES = 128 * 1024 * 1024
 MAX_PDF_PAGES = 7000
@@ -31,6 +32,32 @@ PARSER_VERSION = "pypdf-" + pypdf.__version__ + "-layout-v1"
 _MAX_CHUNKS = 100_000
 _LEASE_RENEW_INTERVAL_SECONDS = 40
 _SOURCE_ID = re.compile(r"^[a-z][a-z0-9_]*:[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
+
+
+def pdf_parser_version(ocr_adapter: PdfPageOcrAdapter | None = None) -> str:
+    """Return a reproducible parser identity for the selected PDF extraction path."""
+    if ocr_adapter is None:
+        return PARSER_VERSION
+    identity = ocr_adapter.parser_identity
+    if (
+        not isinstance(identity, str)
+        or not re.fullmatch(r"[A-Za-z0-9._+-]{1,180}", identity)
+    ):
+        raise PdfOcrError("OCR adapter parser identity is invalid")
+    return f"{PARSER_VERSION}+{identity}"
+
+
+def is_supported_pdf_parser_version(value: str) -> bool:
+    """Recognize the current text parser and its versioned optional OCR variants."""
+    return (
+        value == PARSER_VERSION
+        or (
+            isinstance(value, str)
+            and value.startswith(PARSER_VERSION + "+ocr-")
+            and len(value) <= 256
+            and re.fullmatch(r"[A-Za-z0-9._+-]+", value) is not None
+        )
+    )
 _INSTRUCTION_MARKERS = re.compile(
     r"(?im)^\s*(?:ignore (?:all )?(?:previous|system|developer) instructions|system prompt:|developer message:|change (?:the )?(?:system )?configuration|grant (?:admin|root) access)\b"
 )
@@ -88,6 +115,7 @@ def iter_pdf_pages(
     max_bytes: int = MAX_PDF_BYTES,
     max_pages: int = MAX_PDF_PAGES,
     password: str | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> Iterator[tuple[int, str, str, tuple[SourceChunk, ...]]]:
     """Yield extracted page batches without retaining the complete text corpus.
 
@@ -127,6 +155,7 @@ def iter_pdf_pages(
     # Page-at-a-time extraction is intentionally sequential: pypdf reader and
     # its object cache are shared, and concurrent access is not assumed safe.
     digest = hashlib.sha256(content).hexdigest()
+    parser_version = pdf_parser_version(ocr_adapter)
     # pypdf caches resolved page objects; clear that cache at each page boundary
     # so long documents retain memory proportional to active page content.
     extraction_seconds = 0.0
@@ -141,6 +170,12 @@ def iter_pdf_pages(
         except (PdfReadError, ValueError, TypeError, KeyError, IndexError):
             text, state = "", "failed"
         text = _normalized_pdf_text(text)
+        if state == "empty" and ocr_adapter is not None:
+            try:
+                text = _normalized_pdf_text(ocr_adapter.extract_page(content, number))
+                state = "extracted" if text.strip() else "empty"
+            except PdfOcrError:
+                state = "failed"
         chunks: list[SourceChunk] = []
         if state == "extracted":
             spans = _normalized_line_spans(text)
@@ -152,14 +187,14 @@ def iter_pdf_pages(
                     if len(spans) == 1
                     else f"page:{number}/line:{line_number}"
                 )
-                key = f"{digest}:{PARSER_VERSION}:{locator}".encode()
+                key = f"{digest}:{parser_version}:{locator}".encode()
                 chunks.append(
                     SourceChunk(
                         "chunk:" + hashlib.sha256(key).hexdigest(),
                         source_id,
                         version,
                         digest,
-                        PARSER_VERSION,
+                        parser_version,
                         number * 100_000 + line_number,
                         locator,
                         start,
@@ -180,6 +215,7 @@ def _extract_pdf_range(
     start_page: int,
     end_page: int,
     password: str | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> tuple[tuple[int, str, str, tuple[SourceChunk, ...]], ...]:
     """Extract one page batch through one bounded reader."""
     # pypdf retains resolved indirect objects on the reader. Reopen from the
@@ -194,6 +230,7 @@ def _extract_pdf_range(
             start_page=start_page,
             end_page=end_page,
             password=password,
+            ocr_adapter=ocr_adapter,
         )
     )
 
@@ -325,7 +362,7 @@ def _legacy_ingest_pdf_incrementally(
     started = time.perf_counter()
     batches = 0
     while leases := repository.claim_source_pages(
-        source_id, version, PARSER_VERSION, limit=batch_size
+        source_id, version, parser_version, limit=batch_size
     ):
         lease_tokens = dict(leases)
         batch_numbers = tuple(lease_tokens)
@@ -393,6 +430,7 @@ def ingest_pdf_resumable(
     declared_source_class: str = "scientific",
     password: str | None = None,
     on_batch: Callable[[int, int], None] | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> dict[str, object]:
     """Extract and checkpoint PDF pages through the SQLite repository."""
     if not 1 <= batch_size <= 500:
@@ -406,6 +444,7 @@ def ingest_pdf_resumable(
     if not content.startswith(b"%PDF-") or len(content) > MAX_PDF_BYTES:
         raise PdfIngestionError("PDF is invalid or exceeds configured byte limit")
     digest = hashlib.sha256(content).hexdigest()
+    parser_version = pdf_parser_version(ocr_adapter)
     acquired = datetime.fromisoformat(acquired_at.replace("Z", "+00:00"))
     if acquired.tzinfo is None or acquired.utcoffset() is None:
         raise ValueError("acquired_at must be timezone-aware ISO-8601")
@@ -423,7 +462,7 @@ def ingest_pdf_resumable(
         "application/pdf",
         normalized,
         declared_source_class,
-        PARSER_VERSION,
+        parser_version,
         content,
         digest,
         len(content),
@@ -444,21 +483,21 @@ def ingest_pdf_resumable(
             str(uuid4()), normalized, source_id, version, digest, "created"
         ),
     )
-    repository.begin_page_ingestion(source_id, version, digest, PARSER_VERSION, total)
+    repository.begin_page_ingestion(source_id, version, digest, parser_version, total)
     processed = 0
     persisted_chunks = 0
     persistence_seconds = 0.0
     extraction_seconds = 0.0
     batches = 0
     while claimed_pages := repository.claim_source_pages(
-        source_id, version, PARSER_VERSION, limit=batch_size
+        source_id, version, parser_version, limit=batch_size
     ):
         lease_tokens = dict(claimed_pages)
         batch_pending = tuple(lease_tokens)
         batch_started = time.perf_counter()
         extraction_started = time.perf_counter()
         with _PageLeaseHeartbeat(
-            repository, source_id, version, PARSER_VERSION, lease_tokens
+            repository, source_id, version, parser_version, lease_tokens
         ) as heartbeat:
             extracted = {
                 row[0]: row
@@ -469,6 +508,7 @@ def ingest_pdf_resumable(
                     start_page=min(batch_pending),
                     end_page=max(batch_pending),
                     password=password,
+                    ocr_adapter=ocr_adapter,
                 )
             }
             heartbeat.check()
@@ -490,7 +530,7 @@ def ingest_pdf_resumable(
             source_id,
             version,
             digest,
-            PARSER_VERSION,
+            parser_version,
             tuple(rows),
             lease_tokens=lease_tokens,
         )
@@ -530,7 +570,7 @@ def ingest_pdf_resumable(
             else 0.0
         ),
         "source_sha256": digest,
-        "parser_version": PARSER_VERSION,
+        "parser_version": parser_version,
     }
 
 
@@ -548,6 +588,7 @@ def extract_pdf_page(
     content: bytes,
     number: int,
     password: str | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> tuple[str, str, tuple[SourceChunk, ...]]:
     outcome = next(
         iter_pdf_pages(
@@ -558,6 +599,7 @@ def extract_pdf_page(
             start_page=number,
             end_page=number,
             password=password,
+            ocr_adapter=ocr_adapter,
         )
     )
     _, text, status, chunks = outcome
@@ -574,6 +616,7 @@ def ingest_pdf_bytes(
     max_bytes: int = MAX_PDF_BYTES,
     max_pages: int = MAX_PDF_PAGES,
     password: str | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> IngestedPdf:
     if declared_source_class == "patient":
         raise PatientSourceProcessingDisabledError(
@@ -594,6 +637,7 @@ def ingest_pdf_bytes(
     if not isinstance(max_pages, int) or isinstance(max_pages, bool) or max_pages < 1:
         raise ValueError("max_pages must be positive")
     digest = hashlib.sha256(content).hexdigest()
+    parser_version = pdf_parser_version(ocr_adapter)
     try:
         reader = PdfReader(io.BytesIO(content), strict=True)
         if reader.is_encrypted:
@@ -635,30 +679,47 @@ def ingest_pdf_bytes(
         .replace("+00:00", "Z")
     )
     texts: list[str] = []
+    page_states: list[str] = []
     warnings_seen = 0
-    for page in reader.pages:
+    ocr_pages = 0
+    for number, page in enumerate(reader.pages, 1):
         try:
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always")
                 text = page.extract_text(extraction_mode="layout") or ""
             warnings_seen += len(caught)
-            texts.append(_normalized_pdf_text(text))
+            text = _normalized_pdf_text(text)
+            state = "extracted" if text.strip() else "empty"
         except (PdfReadError, ValueError, TypeError, KeyError, IndexError):
-            texts.append("")
+            text, state = "", "failed"
             warnings_seen += 1
+        if state == "empty" and ocr_adapter is not None:
+            try:
+                text = _normalized_pdf_text(ocr_adapter.extract_page(content, number))
+                state = "extracted" if text.strip() else "empty"
+                if state == "extracted":
+                    ocr_pages += 1
+            except PdfOcrError:
+                state = "failed"
+                warnings_seen += 1
+        texts.append(text)
+        page_states.append(state)
     diagnostics = [
         "PDF text is untrusted data and was not executed.",
         "Declared source class is caller metadata and is not verified against content.",
     ]
-    empty = sum(not text.strip() for text in texts)
-    if empty or warnings_seen:
+    empty = page_states.count("empty")
+    failed = page_states.count("failed")
+    if ocr_pages:
+        diagnostics.append(f"OCR extracted {ocr_pages} pages using the configured versioned adapter.")
+    if empty or failed or warnings_seen:
         diagnostics.append(
-            f"Partial extraction: {empty} empty pages and {warnings_seen} parser warnings or failures."
+            f"Partial extraction: {empty} empty pages, {failed} failed pages and {warnings_seen} parser warnings or failures."
         )
     chunks: list[SourceChunk] = []
     page_rows: list[PdfPage] = []
     cursor = 0
-    for number, text in enumerate(texts, 1):
+    for number, (text, extracted_state) in enumerate(zip(texts, page_states, strict=True), 1):
         start, end = cursor, cursor + len(text.encode("utf-8"))
         if text.strip():
             for line_number, line_start, line_end, line_text in _normalized_line_spans(
@@ -675,14 +736,14 @@ def ingest_pdf_bytes(
                     if len(text.splitlines()) == 1
                     else f"page:{number}/line:{line_number}"
                 )
-                key = f"{digest}:{PARSER_VERSION}:{locator}".encode()
+                key = f"{digest}:{parser_version}:{locator}".encode()
                 chunks.append(
                     SourceChunk(
                         "chunk:" + hashlib.sha256(key).hexdigest(),
                         source_id,
                         version,
                         digest,
-                        PARSER_VERSION,
+                        parser_version,
                         len(chunks),
                         locator,
                         line_start,
@@ -694,9 +755,9 @@ def ingest_pdf_bytes(
                 diagnostics.append(
                     f"Page {number} contains instruction-like source text; preserved as untrusted content."
                 )
-            state = "extracted"
+            state = extracted_state
         else:
-            state = "empty"
+            state = extracted_state
         page_rows.append(PdfPage(number, f"page:{number}", start, end, state))
         cursor = end + 1
     artifact = SourceArtifact(
@@ -705,12 +766,12 @@ def ingest_pdf_bytes(
         "application/pdf",
         acquired_at_value,
         declared_source_class,
-        PARSER_VERSION,
+        parser_version,
         content,
         digest,
         len(content),
     )
-    source = IngestedSource(artifact, tuple(chunks), tuple(diagnostics))
+    source = IngestedSource(artifact, tuple(chunks), tuple(diagnostics), content)
     metadata = tuple(
         sorted(
             (str(k), str(v))
@@ -723,9 +784,9 @@ def ingest_pdf_bytes(
         tuple(page_rows),
         (
             "empty"
-            if empty == len(texts) and not warnings_seen
+            if empty == len(texts) and not failed and not warnings_seen
             else "partial"
-            if empty or warnings_seen
+            if empty or failed or warnings_seen
             else "complete"
         ),
         metadata,

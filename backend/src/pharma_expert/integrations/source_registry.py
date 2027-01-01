@@ -330,8 +330,48 @@ class LocalSourceRegistry:
     def get(self, source_id: str, version: str) -> IngestedSource | None:
         with self._lock:
             self._refresh_persistence()
-            registration = self._versions.get((source_id, version))
-            return registration.source if registration is not None else None
+            key = (source_id, version)
+            registration = self._versions.get(key)
+            if registration is None:
+                return None
+            source = registration.source
+            if (
+                self._persistence is None
+                or source.artifact.media_type != "application/pdf"
+                or source.chunks
+            ):
+                return source
+            load_chunks = getattr(self._persistence, "source_page_chunks", None)
+            if not callable(load_chunks):
+                return source
+            chunks = tuple(load_chunks(source_id, version))
+            if not chunks:
+                return source
+            if (
+                len(chunks) > 100_000
+                or len({chunk.id for chunk in chunks}) != len(chunks)
+                or any(
+                    chunk.source_id != source_id
+                    or chunk.source_version != version
+                    or chunk.source_sha256 != source.artifact.sha256
+                    or chunk.parser_version != source.artifact.parser_version
+                    or not chunk.locator.startswith("page:")
+                    for chunk in chunks
+                )
+            ):
+                raise ValueError("persisted PDF page chunks failed source integrity validation")
+            restored = IngestedSource(
+                source.artifact, chunks, source.diagnostics, source.raw_artifact
+            )
+            self._versions[key] = SourceRegistration(
+                restored,
+                registration.predecessor_version,
+                registration.created,
+                registration.ingestion_event,
+                registration.status,
+                registration.ingestion_status,
+            )
+            return restored
 
     def registration(self, source_id: str, version: str) -> SourceRegistration | None:
         """Return immutable version metadata, including lifecycle status."""

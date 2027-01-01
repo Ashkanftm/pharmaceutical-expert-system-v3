@@ -116,6 +116,7 @@ def _valid_source_chunks(chunks: object) -> bool:
         ordinals.add(chunk.ordinal)
     return len(chunk_ids) == len(set(chunk_ids)) and len(locators) == len(set(locators))
 
+
 class LocalSourceRegistry:
     """Retain explicitly ingested artifacts and chunks for this process lifetime.
 

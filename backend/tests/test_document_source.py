@@ -197,6 +197,44 @@ class DocumentSourceTests(unittest.TestCase):
             )
         )
 
+    def test_html_and_docx_validate_requests_before_parsing(self):
+        with self.assertRaisesRegex(ValueError, "source_id"):
+            ingest_html_bytes(
+                source_id=None,
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\\xff",
+            )
+        with self.assertRaisesRegex(ValueError, "max_bytes"):
+            ingest_html_bytes(
+                source_id="fixture:invalid-bound",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\\xff",
+                max_bytes=True,
+            )
+        with self.assertRaisesRegex(ValueError, "source version"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-version",
+                version=" v1 ",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+            )
+        with self.assertRaisesRegex(ValueError, "max_uncompressed_bytes"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-uncompressed-bound",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+                max_uncompressed_bytes=False,
+            )
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-timestamp",
+                version="v1",
+                acquired_at=None,
+                content=b"not a zip package",
+            )
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):
             ingest_docx_bytes(

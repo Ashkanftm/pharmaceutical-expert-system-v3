@@ -232,6 +232,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                 else None
             )
             trusted_payload = dict(payload)
+            trusted_payload["trusted_source_id"] = source_id
             if registration is None:
                 trusted_payload["trusted_source_status"] = "not_found"
             else:
@@ -295,6 +296,7 @@ def compose_professor(source_registry: LocalSourceRegistry | None = None) -> Pro
                     qualify_evidence_candidate(
                         evidence,
                         claim.statement,
+                        trusted_source_id=source_id,
                         trusted_source_digest=trusted_source_digest,
                         trusted_source_status=trusted_source_status,
                         trusted_source_locators=trusted_source_locators,

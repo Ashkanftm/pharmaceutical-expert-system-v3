@@ -1405,26 +1405,26 @@ class SQLiteAssessmentRepository:
                 or not isinstance(chunk.id, str)
                 or not chunk.id.strip()
                 or not isinstance(chunk.locator, str)
-                or chunk.id in seen_chunk_ids
-                or chunk.locator in seen_locators
-                or chunk.ordinal in seen_ordinals
-                or chunk.byte_start < previous_end_by_page.get(page_number, -1)
-                or chunk.source_id != source_id
-                or chunk.source_version != version
-                or chunk.source_sha256 != source_sha256
-                or chunk.parser_version != parser_version
                 or not isinstance(chunk.ordinal, int)
                 or isinstance(chunk.ordinal, bool)
                 or chunk.ordinal < 0
-                or not isinstance(chunk.text, str)
-                or not chunk.text.strip()
                 or not isinstance(chunk.byte_start, int)
                 or isinstance(chunk.byte_start, bool)
                 or chunk.byte_start < 0
                 or not isinstance(chunk.byte_end, int)
                 or isinstance(chunk.byte_end, bool)
                 or chunk.byte_end <= chunk.byte_start
+                or not isinstance(chunk.text, str)
+                or not chunk.text.strip()
+                or chunk.id in seen_chunk_ids
+                or chunk.locator in seen_locators
+                or chunk.ordinal in seen_ordinals
+                or chunk.byte_start < previous_end_by_page.get(page_number, -1)
                 or chunk.byte_end > page_lengths[page_number]
+                or chunk.source_id != source_id
+                or chunk.source_version != version
+                or chunk.source_sha256 != source_sha256
+                or chunk.parser_version != parser_version
                 or (
                     chunk.locator != f"page:{page_number}"
                     and not chunk.locator.startswith(f"page:{page_number}/")

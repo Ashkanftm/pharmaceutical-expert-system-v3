@@ -52,11 +52,15 @@ class RoutePolicy:
             or self.maximum_cost < 0
         ):
             raise ValueError("maximum_cost must be a nonnegative finite Decimal")
-        for name in ("maximum_latency_ms", "timeout_ms", "max_attempts", "concurrency_limit"):
+        if self.maximum_latency_ms is not None and (
+            not isinstance(self.maximum_latency_ms, int)
+            or isinstance(self.maximum_latency_ms, bool)
+            or self.maximum_latency_ms <= 0
+        ):
+            raise ValueError("maximum_latency_ms must be a positive integer")
+        for name in ("timeout_ms", "max_attempts", "concurrency_limit"):
             value = getattr(self, name)
-            if value is not None and (
-                not isinstance(value, int) or isinstance(value, bool) or value <= 0
-            ):
+            if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 raise ValueError(f"{name} must be a positive integer")
         if not isinstance(self.retryable_error_codes, tuple):
             raise TypeError("retryable_error_codes must be a tuple")
@@ -225,7 +229,7 @@ def select_route(
             RouteSelectionStatus.NO_ELIGIBLE_ROUTE,
             None,
             (),
-            tuple(rejections),
+            tuple(sorted(rejections, key=lambda item: item.route_id)),
             "No configured enabled route satisfies every policy constraint.",
         )
     selected = ordered[0]
@@ -234,7 +238,7 @@ def select_route(
         RouteSelectionStatus.SELECTED,
         selected,
         tuple(route.route_id for route in ordered),
-        tuple(rejections),
+        tuple(sorted(rejections, key=lambda item: item.route_id)),
         (
             "Selected the least-cost eligible route; ties are resolved by "
             "configured latency and then stable route ID."

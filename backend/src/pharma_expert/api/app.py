@@ -556,6 +556,32 @@ def create_app(
     application.state.professor = compose_professor(application.state.source_registry)
     application.state.authorization = authorization_port or DenyAllAuthorization()
 
+    def authorize_source_action(
+        http_request: Request, action: str, resource_id: str
+    ) -> None:
+        decision = application.state.authorization.authorize(
+            AuthorizationRequest(
+                http_request.state.request_id,
+                None,
+                None,
+                action,
+                "source_registry",
+                resource_id,
+                "source_registry",
+                None,
+            )
+        )
+        if decision.outcome is not AuthorizationOutcome.PERMIT:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": decision.reason_code,
+                    "message": decision.message,
+                    "decision_id": decision.decision_id,
+                    "policy_version": decision.policy_version,
+                },
+            )
+
     @application.middleware("http")
     async def request_context(request: Request, call_next: Any) -> Any:
         candidate = request.headers.get("x-request-id", "")
@@ -1189,9 +1215,12 @@ def create_app(
 
     @application.post("/api/v1/sources")
     def register_local_source(
-        request: LocalSourceRegistrationRequest,
+        request: LocalSourceRegistrationRequest, http_request: Request
     ) -> dict[str, Any]:
         """Register and retain one explicitly supplied source version in memory."""
+        authorize_source_action(
+            http_request, "write", f"{request.source_id}:{request.version}"
+        )
         if request.media_type != "text/plain":
             raise HTTPException(
                 status_code=415,
@@ -1269,9 +1298,12 @@ def create_app(
 
     @application.post("/api/v1/sources/registered/search")
     def search_registered_source(
-        request: RegisteredSourceSearchRequest,
+        request: RegisteredSourceSearchRequest, http_request: Request
     ) -> dict[str, Any]:
         """Retrieve from an explicitly registered immutable source version."""
+        authorize_source_action(
+            http_request, "read", f"{request.source_id}:{request.version}"
+        )
         registration = application.state.source_registry.registration(
             request.source_id, request.version
         )
@@ -1371,8 +1403,11 @@ def create_app(
         }
 
     @application.get("/api/v1/sources/{source_id}/versions")
-    def list_local_source_versions(source_id: str) -> dict[str, Any]:
+    def list_local_source_versions(
+        source_id: str, http_request: Request
+    ) -> dict[str, Any]:
         """List retained source-version metadata without exposing raw source bytes."""
+        authorize_source_action(http_request, "read", source_id)
         versions = application.state.source_registry.list_versions(source_id)
         return {
             "source_id": source_id,
@@ -1402,9 +1437,15 @@ def create_app(
 
     @application.post("/api/v1/sources/{source_id}/versions/{version}/withdraw")
     def withdraw_local_source_version(
-        source_id: str, version: str, request: SourceWithdrawalRequest
+        source_id: str,
+        version: str,
+        request: SourceWithdrawalRequest,
+        http_request: Request,
     ) -> dict[str, Any]:
         """Mark a source version withdrawn while retaining its immutable history."""
+        authorize_source_action(
+            http_request, "protected_change", f"{source_id}:{version}"
+        )
         try:
             registration = application.state.source_registry.withdraw(
                 source_id, version, reason=request.reason
@@ -1429,8 +1470,11 @@ def create_app(
         }
 
     @application.get("/api/v1/sources/{source_id}/ingestion-events")
-    def list_local_source_ingestion_events(source_id: str) -> dict[str, Any]:
+    def list_local_source_ingestion_events(
+        source_id: str, http_request: Request
+    ) -> dict[str, Any]:
         """Expose append-only registration attempts, including idempotent repeats."""
+        authorize_source_action(http_request, "read", source_id)
         events = application.state.source_registry.list_ingestion_events(source_id)
         return {
             "source_id": source_id,

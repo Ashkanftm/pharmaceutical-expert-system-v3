@@ -170,7 +170,7 @@ def iter_pdf_pages(
         except (PdfReadError, ValueError, TypeError, KeyError, IndexError):
             text, state = "", "failed"
         text = _normalized_pdf_text(text)
-        if state == "empty" and ocr_adapter is not None:
+        if state in {"empty", "failed"} and ocr_adapter is not None:
             try:
                 text = _normalized_pdf_text(ocr_adapter.extract_page(content, number))
                 state = "extracted" if text.strip() else "empty"
@@ -362,7 +362,7 @@ def _legacy_ingest_pdf_incrementally(
     started = time.perf_counter()
     batches = 0
     while leases := repository.claim_source_pages(
-        source_id, version, parser_version, limit=batch_size
+        source_id, version, PARSER_VERSION, limit=batch_size
     ):
         lease_tokens = dict(leases)
         batch_numbers = tuple(lease_tokens)
@@ -693,7 +693,7 @@ def ingest_pdf_bytes(
         except (PdfReadError, ValueError, TypeError, KeyError, IndexError):
             text, state = "", "failed"
             warnings_seen += 1
-        if state == "empty" and ocr_adapter is not None:
+        if state in {"empty", "failed"} and ocr_adapter is not None:
             try:
                 text = _normalized_pdf_text(ocr_adapter.extract_page(content, number))
                 state = "extracted" if text.strip() else "empty"

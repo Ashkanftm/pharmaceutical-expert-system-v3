@@ -431,18 +431,34 @@ def ingest_pdf_resumable(
     ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> dict[str, object]:
     """Extract and checkpoint PDF pages through the SQLite repository."""
-    if not 1 <= batch_size <= 500:
+    if (
+        not isinstance(batch_size, int)
+        or isinstance(batch_size, bool)
+        or not 1 <= batch_size <= 500
+    ):
         raise ValueError("batch_size must be from 1 to 500")
+    if not isinstance(declared_source_class, str):
+        raise ValueError("declared_source_class is unsupported")
     if declared_source_class not in {"scientific", "synthetic_test"}:
         if declared_source_class == "patient":
             raise PatientSourceProcessingDisabledError(
                 "patient source processing is disabled pending verified technical controls"
             )
         raise ValueError("declared_source_class is unsupported")
+    if not isinstance(source_id, str) or not _SOURCE_ID.fullmatch(source_id):
+        raise ValueError("source_id is invalid")
+    if (
+        not isinstance(version, str)
+        or not version
+        or version.strip() != version
+    ):
+        raise ValueError("version must be a nonblank string without surrounding whitespace")
+    if not isinstance(content, bytes) or not content:
+        raise PdfIngestionError("PDF content must be nonempty bytes")
     if not content.startswith(b"%PDF-") or len(content) > MAX_PDF_BYTES:
         raise PdfIngestionError("PDF is invalid or exceeds configured byte limit")
-    digest = hashlib.sha256(content).hexdigest()
-    parser_version = pdf_parser_version(ocr_adapter)
+    if not isinstance(acquired_at, str) or not acquired_at:
+        raise ValueError("acquired_at must be timezone-aware ISO-8601")
     acquired = datetime.fromisoformat(acquired_at.replace("Z", "+00:00"))
     if acquired.tzinfo is None or acquired.utcoffset() is None:
         raise ValueError("acquired_at must be timezone-aware ISO-8601")

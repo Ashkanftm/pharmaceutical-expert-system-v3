@@ -203,14 +203,14 @@ class DocumentSourceTests(unittest.TestCase):
                 source_id=None,
                 version="v1",
                 acquired_at="2026-12-22T00:00:00Z",
-                content=b"\\xff",
+                content=b"\xff",
             )
         with self.assertRaisesRegex(ValueError, "max_bytes"):
             ingest_html_bytes(
                 source_id="fixture:invalid-bound",
                 version="v1",
                 acquired_at="2026-12-22T00:00:00Z",
-                content=b"\\xff",
+                content=b"\xff",
                 max_bytes=True,
             )
         with self.assertRaisesRegex(ValueError, "source version"):

@@ -63,7 +63,7 @@ class DenyAllAuthorization:
             f"deny-all:{request.request_id}",
             AuthorizationOutcome.DENY,
             "AUTHENTICATED_PRINCIPAL_REQUIRED",
-            "Protected Professor execution is disabled because no authenticated "
+            "Protected operation is disabled because no authenticated "
             "principal and authorization policy are configured.",
             request.policy_version or "deny-all-v1",
         )

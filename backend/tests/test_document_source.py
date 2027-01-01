@@ -238,9 +238,7 @@ class DocumentSourceTests(unittest.TestCase):
             )
 
     def test_document_callers_cannot_raise_hard_resource_ceilings(self):
-        with patch(
-            "pharma_expert.integrations.document_source.MAX_DOCUMENT_BYTES", 4
-        ):
+        with patch("pharma_expert.integrations.document_source.MAX_DOCUMENT_BYTES", 4):
             with self.assertRaisesRegex(ValueError, "byte limit"):
                 ingest_html_bytes(
                     source_id="fixture:hard-html-limit",

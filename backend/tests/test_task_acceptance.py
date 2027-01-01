@@ -2,7 +2,6 @@ import unittest
 
 from pharma_expert.application.task_acceptance import (
     AcceptanceCheckStatus,
-    TaskAcceptanceStatus,
     evaluate_acceptance_check,
     evaluate_acceptance_checks,
 )

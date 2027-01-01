@@ -366,6 +366,13 @@ class LocalSourceRegistrationApiTests(unittest.TestCase):
             app.state.source_registry.latest_version(self.registration["source_id"])
         )
         self.assertEqual(
+            client.post(
+                "/api/v1/sources/search",
+                json=self.registration | {"query": "aspirin"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
             client.get(
                 f"/api/v1/sources/{self.registration['source_id']}/versions"
             ).status_code,

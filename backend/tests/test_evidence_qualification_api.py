@@ -87,6 +87,9 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         self.assertIn("method_version", result)
         self.assertEqual(result["uncertainty"], "not_estimated")
         self.assertEqual(result["provenance"]["source_uri"], "urn:test:qualification")
+        self.assertEqual(
+            result["provenance"]["registered_source_id"], "science:qualification-1"
+        )
         self.assertEqual(result["method"]["method_id"], "synthetic-method-v1")
 
 

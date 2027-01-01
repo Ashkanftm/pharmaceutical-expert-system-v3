@@ -165,5 +165,6 @@ class LocalFileAcquisitionTests(unittest.TestCase):
                         media_type="text/plain",
                     )
 
+
 if __name__ == "__main__":
     unittest.main()

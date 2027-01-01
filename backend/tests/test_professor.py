@@ -656,7 +656,7 @@ class ProfessorExecutionTests(unittest.TestCase):
                             {
                                 "evidence_id": "evidence-http-1",
                                 "claim_id": "claim-http-1",
-                                "relationship": "supports",
+                                "relationship": "contextualizes",
                             }
                         ],
                     },
@@ -680,7 +680,8 @@ class ProfessorExecutionTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["result"]["status"], "complete")
-        self.assertEqual(response.json()["result"]["supporting_count"], 1)
+        self.assertEqual(response.json()["result"]["supporting_count"], 0)
+        self.assertEqual(response.json()["result"]["contextualizing_count"], 1)
         self.assertTrue(response.json()["result"]["provenance_complete"])
 
     def test_professor_api_executes_authorized_task_plan(self):

@@ -6,6 +6,7 @@ from pharma_expert.application.claim_evidence_readiness import (
     AssessmentReadinessStatus,
     review_claim_evidence_readiness,
 )
+from pharma_expert.application.evidence_integrity import review_claim_evidence_integrity
 from pharma_expert.application.evidence_qualification import qualify_evidence_candidate
 from pharma_expert.domain.models import (
     Claim,
@@ -65,6 +66,30 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
             trusted_source_status="current",
             trusted_source_locators=("line:1",),
         )
+
+    def test_contextualizing_relationship_is_preserved_and_counted(self):
+        evidence = self.make_evidence()
+        claim = Claim(
+            "claim-1",
+            "A proposition requiring review.",
+            ("e-1",),
+            (
+                EvidenceClaimRelationship(
+                    "e-1",
+                    "claim-1",
+                    EvidenceRelationshipType.CONTEXTUALIZES,
+                    "line:1",
+                ),
+            ),
+            ClaimStatus.UNDER_REVIEW,
+        )
+        qualification = qualify_evidence_candidate(evidence, claim.statement)
+        report = review_claim_evidence_readiness(claim, (evidence,), (qualification,))
+        self.assertEqual(
+            report.items[0].relationship, EvidenceRelationshipType.CONTEXTUALIZES
+        )
+        integrity = review_claim_evidence_integrity(claim, (evidence,))
+        self.assertEqual(integrity.contextualizing_count, 1)
 
     def test_unknown_semantic_criteria_keep_claim_in_needs_review(self):
         evidence = self.make_evidence()

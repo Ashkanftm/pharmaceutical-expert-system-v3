@@ -34,6 +34,7 @@ class EvidenceIntegrityReport:
     contradicting_count: int
     qualifying_count: int
     derived_from_count: int
+    contextualizing_count: int
     missing_evidence_ids: tuple[str, ...]
     inactive_evidence_ids: tuple[str, ...]
     invalid_conflicts: tuple[str, ...]
@@ -127,6 +128,7 @@ def review_claim_evidence_integrity(
         relationship_counts[EvidenceRelationshipType.CONTRADICTS],
         relationship_counts[EvidenceRelationshipType.QUALIFIES],
         relationship_counts[EvidenceRelationshipType.DERIVED_FROM],
+        relationship_counts[EvidenceRelationshipType.CONTEXTUALIZES],
         missing,
         inactive,
         invalid_conflicts,

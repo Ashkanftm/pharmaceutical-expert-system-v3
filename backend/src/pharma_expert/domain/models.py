@@ -37,6 +37,7 @@ class EvidenceRelationshipType(str, Enum):
     CONTRADICTS = "contradicts"
     QUALIFIES = "qualifies"
     DERIVED_FROM = "derived_from"
+    CONTEXTUALIZES = "contextualizes"
 
 
 class EvidenceStatus(str, Enum):

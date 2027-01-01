@@ -56,6 +56,7 @@ def review_claim_evidence_integrity_capability(
         "contradicting_count": report.contradicting_count,
         "qualifying_count": report.qualifying_count,
         "derived_from_count": report.derived_from_count,
+        "contextualizing_count": report.contextualizing_count,
         "missing_evidence_ids": list(report.missing_evidence_ids),
         "inactive_evidence_ids": list(report.inactive_evidence_ids),
         "invalid_conflicts": list(report.invalid_conflicts),

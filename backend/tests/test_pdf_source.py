@@ -1,4 +1,5 @@
 import hashlib
+from dataclasses import replace
 import io
 import sqlite3
 import tempfile
@@ -326,6 +327,40 @@ class PdfSourceTests(unittest.TestCase):
                     now=223.0,
                 )
 
+    def test_page_batch_rejects_locator_from_a_different_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repository, content, digest = self._initialized_repository(directory)
+            claim = dict(
+                repository.claim_source_pages(
+                    "resource:leases", "v1", PARSER_VERSION, now=100.0
+                )
+            )
+            page = next(
+                iter_pdf_pages(
+                    source_id="resource:leases",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=content,
+                )
+            )
+            invalid_chunks = (replace(page[3][0], locator="page:10"),)
+            with self.assertRaisesRegex(ValueError, "chunk provenance"):
+                repository.persist_source_page_batch(
+                    "resource:leases",
+                    "v1",
+                    digest,
+                    PARSER_VERSION,
+                    ((1, "extracted", (), invalid_chunks),),
+                    lease_tokens=claim,
+                    now=101.0,
+                )
+            self.assertEqual(
+                repository.source_page_counts("resource:leases", "v1"),
+                {"pending": 1},
+            )
+            self.assertEqual(
+                repository.source_page_chunks("resource:leases", "v1"), ()
+            )
     def test_failed_page_can_be_reclaimed_and_retried(self):
         with tempfile.TemporaryDirectory() as directory:
             repository, content, digest = self._initialized_repository(directory)

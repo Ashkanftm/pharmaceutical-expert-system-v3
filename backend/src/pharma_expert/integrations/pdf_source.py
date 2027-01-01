@@ -54,6 +54,8 @@ def is_supported_pdf_parser_version(value: str) -> bool:
         and len(value) <= 256
         and re.fullmatch(r"[A-Za-z0-9._+-]+", value) is not None
     )
+
+
 _INSTRUCTION_MARKERS = re.compile(
     r"(?im)^\s*(?:ignore (?:all )?(?:previous|system|developer) instructions|system prompt:|developer message:|change (?:the )?(?:system )?configuration|grant (?:admin|root) access)\b"
 )

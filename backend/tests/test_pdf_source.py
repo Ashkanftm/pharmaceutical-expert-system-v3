@@ -388,6 +388,53 @@ class PdfSourceTests(unittest.TestCase):
             self.assertTrue(all(not worker.is_alive() for worker in workers))
             self.assertEqual(sum(len(result) for result in results), 1)
 
+    def test_page_batch_rejects_chunks_from_a_different_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            content = make_pdf(("first page", "second page"))
+            repository = SQLiteAssessmentRepository(Path(directory) / "leases.sqlite")
+            digest = self._register_source(repository, content, "event:page-locator")
+            repository.begin_page_ingestion(
+                "resource:leases", "v1", digest, PARSER_VERSION, 2
+            )
+            claims = dict(
+                repository.claim_source_pages(
+                    "resource:leases",
+                    "v1",
+                    PARSER_VERSION,
+                    limit=2,
+                    now=100.0,
+                )
+            )
+            extracted = tuple(
+                iter_pdf_pages(
+                    source_id="resource:leases",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=content,
+                )
+            )
+            pages = (
+                (1, extracted[0][2], (), extracted[1][3]),
+                (2, extracted[1][2], (), extracted[1][3]),
+            )
+            with self.assertRaisesRegex(ValueError, "chunk provenance"):
+                repository.persist_source_page_batch(
+                    "resource:leases",
+                    "v1",
+                    digest,
+                    PARSER_VERSION,
+                    pages,
+                    lease_tokens=claims,
+                    now=101.0,
+                )
+            self.assertEqual(
+                repository.source_page_counts("resource:leases", "v1"),
+                {"pending": 2},
+            )
+            self.assertEqual(
+                repository.source_page_chunks("resource:leases", "v1"), ()
+            )
+
     def test_stale_token_rolls_back_entire_multi_page_batch(self):
         with tempfile.TemporaryDirectory() as directory:
             content = make_pdf(("first", "second"))

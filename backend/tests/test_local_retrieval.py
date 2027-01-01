@@ -3,6 +3,7 @@ import unittest
 from pharma_expert.integrations import (
     LexicalRetrievalAdapter,
     LocalRetrievalAdapter,
+    SourceChunk,
     ingest_local_text,
     retrieve_local_chunks,
 )
@@ -116,6 +117,37 @@ class LocalRetrievalTests(unittest.TestCase):
         self.assertEqual(len(actual.hits), 7)
         self.assertEqual(tuple(hit.chunk_id for hit in actual.hits), expected)
         self.assertEqual(tuple(hit.score for hit in actual.hits), (2,) * 7)
+
+    def test_maximum_supported_corpus_keeps_deterministic_top_k_results(self):
+        chunks = tuple(
+            SourceChunk(
+                id=f"chunk:{index:05d}",
+                source_id="resource:retrieval-stress",
+                source_version="v1",
+                source_sha256="a" * 64,
+                parser_version="synthetic-retrieval-fixture:1",
+                ordinal=index,
+                locator=f"line:{index + 1}",
+                byte_start=index * 32,
+                byte_end=index * 32 + 25,
+                text="Aspirin platelet finding.",
+            )
+            for index in range(10_000)
+        )
+        expected = tuple(chunk.id for chunk in chunks[:100])
+
+        result = retrieve_local_chunks(
+            tuple(reversed(chunks)), "aspirin platelet", limit=100
+        )
+
+        self.assertEqual(len(result.hits), 100)
+        self.assertEqual(tuple(hit.chunk_id for hit in result.hits), expected)
+        self.assertEqual(
+            tuple(hit.score for hit in result.hits),
+            (2,) * 100,
+        )
+        with self.assertRaisesRegex(ValueError, "at most 10000 source chunks"):
+            retrieve_local_chunks(chunks + (chunks[0],), "aspirin", limit=100)
 
     def test_api_ingests_and_searches_explicit_source_without_qualifying_results(self):
         from fastapi.testclient import TestClient

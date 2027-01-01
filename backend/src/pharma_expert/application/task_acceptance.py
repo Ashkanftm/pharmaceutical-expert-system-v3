@@ -98,7 +98,8 @@ def evaluate_acceptance_check(expression: str, result: Any) -> AcceptanceCheckRe
             "The expected value is not a valid JSON literal.",
         )
 
-    found, actual = _resolve_pointer(result, match.group("pointer"))
+    pointer = match.group("pointer").rstrip()
+    found, actual = _resolve_pointer(result, pointer)
     if not found:
         return AcceptanceCheckResult(
             expression,

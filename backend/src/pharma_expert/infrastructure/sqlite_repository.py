@@ -1347,12 +1347,20 @@ class SQLiteAssessmentRepository:
             "WHERE source_id=? AND version=? ORDER BY page_number, chunk_id",
             (source_id, version),
         ).fetchall()
+        raw_chunks = tuple(
+            (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
+            for row in rows
+        )
+        if any(
+            not isinstance(chunk.ordinal, int)
+            or isinstance(chunk.ordinal, bool)
+            or chunk.ordinal < 0
+            for _, chunk in raw_chunks
+        ):
+            raise ValueError("persisted PDF chunk ordinal is invalid")
         chunks = tuple(
             sorted(
-                (
-                    (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
-                    for row in rows
-                ),
+                raw_chunks,
                 key=lambda item: (item[0], item[1].ordinal, item[1].byte_start),
             )
         )

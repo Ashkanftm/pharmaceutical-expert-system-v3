@@ -109,7 +109,10 @@ class ClaimEvidenceReadinessTests(unittest.TestCase):
         other = self.make_evidence(version="v2")
         report = self.qualified_report(other)
         readiness = review_claim_evidence_readiness(
-            self.make_claim(evidence.id), (evidence,), (report,)
+            self.make_claim(evidence.id),
+            (evidence,),
+            (report,),
+            source_ids={evidence.id: "science:registered"},
         )
         self.assertEqual(readiness.status, AssessmentReadinessStatus.BLOCKED)
         self.assertEqual(readiness.invalid_qualification_ids, (other.id,))

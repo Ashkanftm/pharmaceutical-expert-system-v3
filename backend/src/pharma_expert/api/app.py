@@ -469,7 +469,9 @@ class LocalSourceSearchRequest(StrictRequest):
     source_id: str
     version: str
     acquired_at: str
-    content: str | None = Field(default=None, max_length=_MAX_REQUEST_BYTES, strict=True)
+    content: str | None = Field(
+        default=None, max_length=_MAX_REQUEST_BYTES, strict=True
+    )
     content_base64: str | None = Field(
         default=None, max_length=_MAX_REQUEST_BYTES, strict=True
     )
@@ -1072,9 +1074,7 @@ def create_app(
                     raise ValueError(
                         "binary sources require content_base64 and must not supply content"
                     )
-                ingest_content = base64.b64decode(
-                    request.content_base64, validate=True
-                )
+                ingest_content = base64.b64decode(request.content_base64, validate=True)
             else:
                 raise HTTPException(
                     status_code=415, detail="Unsupported local source media type."

@@ -236,6 +236,7 @@ class EvidenceQualificationTests(unittest.TestCase):
         )
         self.assertEqual(len(legacy.criteria), 7)
         self.assertEqual(legacy.status, QualificationStatus.NEEDS_REVIEW)
+
     def test_invalid_digest_is_rejected_as_integrity_failure(self):
         report = qualify_evidence_candidate(
             self.make_evidence("source", digest="not-a-sha256"),

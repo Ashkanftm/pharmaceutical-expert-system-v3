@@ -905,6 +905,7 @@ class PdfSourceTests(unittest.TestCase):
                         "resource:batch-offsets", "v1"
                     )
                     self.assertIsNotNone(registered)
+                    assert registered is not None
                     self.assertEqual(
                         {
                             chunk.locator: chunk

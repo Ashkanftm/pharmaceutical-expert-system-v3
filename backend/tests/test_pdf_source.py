@@ -14,6 +14,7 @@ from pharma_expert.integrations.local_source import ingest_local_pdf
 from pharma_expert.integrations.pdf_source import (
     PARSER_VERSION,
     PdfIngestionError,
+    _PageLeaseHeartbeat,
     ingest_pdf_bytes,
     ingest_pdf_resumable,
     iter_pdf_pages,
@@ -257,6 +258,42 @@ class PdfSourceTests(unittest.TestCase):
         )
         return repository, content, digest
 
+    def test_page_lease_heartbeat_renews_and_surfaces_failures(self):
+        renewed = threading.Event()
+
+        class _RenewingRepository:
+            def renew_source_page_leases(self, *_args):
+                renewed.set()
+
+        with _PageLeaseHeartbeat(
+            _RenewingRepository(),
+            "resource:leases",
+            "v1",
+            PARSER_VERSION,
+            {1: "lease-token"},
+            interval_seconds=0.01,
+        ) as heartbeat:
+            self.assertTrue(renewed.wait(timeout=1))
+            heartbeat.check()
+
+        failed = threading.Event()
+
+        class _FailingRepository:
+            def renew_source_page_leases(self, *_args):
+                failed.set()
+                raise RuntimeError("storage renewal failed")
+
+        with _PageLeaseHeartbeat(
+            _FailingRepository(),
+            "resource:leases",
+            "v1",
+            PARSER_VERSION,
+            {1: "lease-token"},
+            interval_seconds=0.01,
+        ) as heartbeat:
+            self.assertTrue(failed.wait(timeout=1))
+        with self.assertRaisesRegex(PdfIngestionError, "lease renewal failed"):
+            heartbeat.check()
     def test_lease_fencing_commit_retry_and_restart_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             repository, content, digest = self._initialized_repository(directory)

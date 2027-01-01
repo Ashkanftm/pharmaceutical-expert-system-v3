@@ -1333,12 +1333,10 @@ class SQLiteAssessmentRepository:
             (int(row[0]), local_source.SourceChunk(**json.loads(row[1])))
             for row in rows
         )
-        if "-layout-v3" not in parser_version or ingestion_status not in {
-            "complete",
-            "partial",
-            "failed",
-        }:
+        if "-layout-v3" not in parser_version:
             return tuple(chunk for _, chunk in chunks)
+        if ingestion_status not in {"complete", "partial", "failed"}:
+            return ()
         page_rows = connection.execute(
             "SELECT page_number, status, text_byte_length FROM source_page_state "
             "WHERE source_id=? AND version=? ORDER BY page_number",

@@ -108,6 +108,7 @@ def _valid_source_chunks(chunks: object) -> bool:
         set(locators)
     )
 
+
 class LocalSourceRegistry:
     """Retain explicitly ingested artifacts and chunks for this process lifetime.
 

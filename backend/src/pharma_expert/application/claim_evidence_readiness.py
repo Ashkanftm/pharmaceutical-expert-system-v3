@@ -1,5 +1,6 @@
 """Conservative claim-evidence readiness review; never infers scientific truth."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -56,6 +57,7 @@ def review_claim_evidence_readiness(
     evidence_records: tuple[Evidence, ...],
     qualification_reports: tuple[EvidenceQualificationReport, ...],
     conflicts: tuple[EvidenceConflict, ...] = (),
+    source_ids: Mapping[str, str] | None = None,
 ) -> ClaimEvidenceReadinessReport:
     """Combine structural integrity with A-07 reports without deciding a claim."""
     if not isinstance(qualification_reports, tuple) or any(
@@ -68,9 +70,21 @@ def review_claim_evidence_readiness(
     report_ids = tuple(item.evidence_id for item in qualification_reports)
     if len(report_ids) != len(set(report_ids)):
         raise ValueError("qualification report evidence IDs must be unique")
+    if source_ids is not None and (
+        not isinstance(source_ids, Mapping)
+        or any(
+            not isinstance(key, str)
+            or not isinstance(value, str)
+            or not value.strip()
+            for key, value in source_ids.items()
+        )
+    ):
+        raise TypeError("source_ids must map evidence IDs to nonblank source IDs")
 
     integrity = review_claim_evidence_integrity(claim, evidence_records, conflicts)
     evidence_by_id = {item.id: item for item in evidence_records}
+    if source_ids is not None and not set(source_ids).issubset(evidence_by_id):
+        raise ValueError("source_ids contains an unknown evidence ID")
     qualification_by_id = {item.evidence_id: item for item in qualification_reports}
     linked_ids = set(claim.evidence_ids)
     invalid_reports = tuple(
@@ -78,6 +92,8 @@ def review_claim_evidence_readiness(
         for report in qualification_reports
         if report.evidence_id not in linked_ids
         or report.proposition.strip() != claim.statement.strip()
+        or report.registered_source_id
+        != (source_ids.get(report.evidence_id) if source_ids is not None else None)
         or (
             (evidence := evidence_by_id.get(report.evidence_id)) is not None
             and (

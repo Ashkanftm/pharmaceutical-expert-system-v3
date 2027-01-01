@@ -619,24 +619,27 @@ def create_app(
         }
         detail_value: object = error.detail
         detail: dict[str, Any] = detail_value if isinstance(detail_value, dict) else {}
-        if error.status_code == 403 and detail.get("code"):
+        if error.status_code in {403, 409} and detail.get("code"):
             code = str(detail["code"]).lower()
         message = (
             str(error.detail)
             if error.status_code == 400
             else str(detail.get("message"))
-            if error.status_code == 403 and detail.get("message")
+            if error.status_code in {403, 409} and detail.get("message")
             else messages.get(error.status_code, "Request could not be completed.")
         )
+        retryable = error.status_code == 503 or code == "source_ingestion_incomplete"
         payload = _error_payload(
             code,
             message,
             getattr(request.state, "request_id", ""),
-            retryable=error.status_code == 503,
+            retryable=retryable,
         )
         if error.status_code == 403:
             payload["error"]["authorization_decision_id"] = detail.get("decision_id")
             payload["error"]["policy_version"] = detail.get("policy_version")
+        if error.status_code == 409 and detail.get("next_action"):
+            payload["error"]["next_action"] = detail["next_action"]
         return JSONResponse(
             status_code=error.status_code,
             content=payload,
@@ -1250,7 +1253,14 @@ def create_app(
         if ingestion_status not in {None, "complete", "partial"}:
             raise HTTPException(
                 status_code=409,
-                detail="Registered source ingestion is incomplete; retry after ingestion finishes.",
+                detail={
+                    "code": "source_ingestion_incomplete",
+                    "message": (
+                        "Registered source ingestion is incomplete; retry after "
+                        "ingestion reaches a complete or partial state."
+                    ),
+                    "next_action": "Retry this source search after ingestion completes.",
+                },
             )
         latest = application.state.source_registry.latest(request.source_id)
         source = application.state.source_registry.get(

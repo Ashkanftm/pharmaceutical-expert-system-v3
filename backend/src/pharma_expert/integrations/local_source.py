@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from .pdf_ocr import PdfPageOcrAdapter
+
 _PARSER_VERSION = "plain-text-lines:1"
 _MAX_CHUNKS = 10_000
 _MAX_PDF_BYTES = 150 * 1024 * 1024
@@ -244,7 +246,7 @@ def ingest_local_pdf(
     declared_source_class: str = "scientific",
     max_bytes: int = _MAX_PDF_BYTES,
     max_pages: int = _MAX_PDF_PAGES,
-    ocr_adapter: object | None = None,
+    ocr_adapter: PdfPageOcrAdapter | None = None,
 ) -> IngestedSource:
     """Extract PDF text through the shared bounded PDF parser."""
     if not isinstance(content, bytes) or not content:

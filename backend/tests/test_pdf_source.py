@@ -468,9 +468,7 @@ class PdfSourceTests(unittest.TestCase):
                 repository.source_page_counts("resource:leases", "v1"),
                 {"pending": 2},
             )
-            self.assertEqual(
-                repository.source_page_chunks("resource:leases", "v1"), ()
-            )
+            self.assertEqual(repository.source_page_chunks("resource:leases", "v1"), ())
 
     def test_stale_token_rolls_back_entire_multi_page_batch(self):
         with tempfile.TemporaryDirectory() as directory:

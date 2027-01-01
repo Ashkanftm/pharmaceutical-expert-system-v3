@@ -34,14 +34,21 @@ class EvidenceQualificationApiTests(unittest.TestCase):
         )
         digest = hashlib.sha256(content).hexdigest()
         cases = (
-            ("v2", digest, "line:1"),
-            ("v1", "0" * 64, "line:1"),
-            ("v1", digest, "line:99"),
+            ("v2", digest, "line:1", False),
+            ("v1", "0" * 64, "line:1", False),
+            ("v1", digest, "line:99", False),
+            ("v1", digest, "line:1", True),
         )
-        for version, declared_digest, locator in cases:
-            with self.subTest(version=version, locator=locator):
+        for version, declared_digest, locator, withdrawn in cases:
+            with self.subTest(
+                version=version, locator=locator, withdrawn=withdrawn
+            ):
                 app = create_app(authorization_port=AllowTestAuthorization())
                 app.state.source_registry.register(registered)
+                if withdrawn:
+                    app.state.source_registry.withdraw(
+                        "science:qualification-binding", "v1", reason="withdrawn"
+                    )
                 client = TestClient(app)
                 response = client.post(
                     "/api/v1/professor/execute",

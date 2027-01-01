@@ -415,7 +415,9 @@ class LocalSourceRegistryTests(unittest.TestCase):
                 registry.get("resource:registered", "v1").artifact.sha256,
                 candidate.artifact.sha256,
             )
-            self.assertEqual(len(registry.list_ingestion_events("resource:registered")), 1)
+            self.assertEqual(
+                len(registry.list_ingestion_events("resource:registered")), 1
+            )
 
 
 if __name__ == "__main__":

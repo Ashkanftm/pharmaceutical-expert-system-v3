@@ -15,9 +15,7 @@ from pharma_expert.infrastructure import StorageUnavailableError
 
 
 class _PermitAllTestAuthorization:
-    def authorize(
-        self, request: AuthorizationRequest
-    ) -> AuthorizationDecision:
+    def authorize(self, request: AuthorizationRequest) -> AuthorizationDecision:
         return AuthorizationDecision(
             f"test-permit:{request.request_id}",
             AuthorizationOutcome.PERMIT,

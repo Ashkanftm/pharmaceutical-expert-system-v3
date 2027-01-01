@@ -34,6 +34,7 @@ class EvidenceIntegrityReport:
     contradicting_count: int
     qualifying_count: int
     derived_from_count: int
+    contextualizing_count: int
     missing_evidence_ids: tuple[str, ...]
     inactive_evidence_ids: tuple[str, ...]
     invalid_conflicts: tuple[str, ...]

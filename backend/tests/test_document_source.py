@@ -1,6 +1,7 @@
 import unittest
 import zipfile
 from io import BytesIO
+from unittest.mock import patch
 
 from pharma_expert.integrations.document_source import (
     ingest_docx_bytes,
@@ -196,6 +197,69 @@ class DocumentSourceTests(unittest.TestCase):
                 for item in source.diagnostics
             )
         )
+
+    def test_html_and_docx_validate_requests_before_parsing(self):
+        with self.assertRaisesRegex(ValueError, "source_id"):
+            ingest_html_bytes(
+                source_id=None,
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\xff",
+            )
+        with self.assertRaisesRegex(ValueError, "max_bytes"):
+            ingest_html_bytes(
+                source_id="fixture:invalid-bound",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"\xff",
+                max_bytes=True,
+            )
+        with self.assertRaisesRegex(ValueError, "source version"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-version",
+                version=" v1 ",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+            )
+        with self.assertRaisesRegex(ValueError, "max_uncompressed_bytes"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-uncompressed-bound",
+                version="v1",
+                acquired_at="2026-12-22T00:00:00Z",
+                content=b"not a zip package",
+                max_uncompressed_bytes=False,
+            )
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            ingest_docx_bytes(
+                source_id="fixture:invalid-timestamp",
+                version="v1",
+                acquired_at=None,
+                content=b"not a zip package",
+            )
+
+    def test_document_callers_cannot_raise_hard_resource_ceilings(self):
+        with patch("pharma_expert.integrations.document_source.MAX_DOCUMENT_BYTES", 4):
+            with self.assertRaisesRegex(ValueError, "byte limit"):
+                ingest_html_bytes(
+                    source_id="fixture:hard-html-limit",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=b"12345",
+                    max_bytes=100,
+                )
+        with patch(
+            "pharma_expert.integrations.document_source.MAX_DOCX_UNCOMPRESSED_BYTES",
+            4,
+        ):
+            with self.assertRaisesRegex(ValueError, "uncompressed resource limit"):
+                ingest_docx_bytes(
+                    source_id="fixture:hard-docx-limit",
+                    version="v1",
+                    acquired_at="2026-12-22T00:00:00Z",
+                    content=make_docx(),
+                    max_bytes=1024,
+                    max_uncompressed_bytes=100,
+                )
 
     def test_malformed_docx_and_invalid_html_fail_visibly(self):
         with self.assertRaisesRegex(ValueError, "malformed or unsupported DOCX"):

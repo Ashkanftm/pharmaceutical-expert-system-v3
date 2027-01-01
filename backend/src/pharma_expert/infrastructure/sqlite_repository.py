@@ -1404,6 +1404,7 @@ class SQLiteAssessmentRepository:
                 page_number not in base_offsets
                 or not isinstance(chunk.id, str)
                 or not chunk.id.strip()
+                or not isinstance(chunk.locator, str)
                 or chunk.id in seen_chunk_ids
                 or chunk.locator in seen_locators
                 or chunk.ordinal in seen_ordinals
@@ -1424,7 +1425,6 @@ class SQLiteAssessmentRepository:
                 or isinstance(chunk.byte_end, bool)
                 or chunk.byte_end <= chunk.byte_start
                 or chunk.byte_end > page_lengths[page_number]
-                or not isinstance(chunk.locator, str)
                 or (
                     chunk.locator != f"page:{page_number}"
                     and not chunk.locator.startswith(f"page:{page_number}/")

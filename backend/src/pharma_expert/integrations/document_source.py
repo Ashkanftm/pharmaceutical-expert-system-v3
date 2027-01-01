@@ -246,6 +246,7 @@ class _HtmlBlocks(HTMLParser):
                 "Unclosed HTML active-content element; remaining content was ignored."
             )
 
+
 def ingest_html_bytes(
     *,
     source_id: str,
